@@ -131,10 +131,10 @@
   },
   {
     "id": 2070016,
-    "name": "크리스탈 일비 표창 (임시)",
+    "name": "크리스탈 일비 표창",
     "slot": "throwingStar",
     "effects": {
-      "pad": 29
+      "pad": 30
     },
     "reqLevel": 120,
     "iconUrl": "https://maplestory.io/api/jms/368/item/2070016/icon"
