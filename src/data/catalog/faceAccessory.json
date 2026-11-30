@@ -1,11 +1,63 @@
 [
   {
-    "id": 1012015,
-    "name": "루돌프의 빨간코",
+    "id": 91012015,
+    "name": "루돌프의 빨간코 (공격력)",
     "slot": "faceAccessory",
-    "effects": {},
+    "effects": {
+      "pad": 1
+    },
     "iconUrl": "https://maplestory.io/api/gms/62/item/1012015/icon",
-    "tuc": 0
+    "tuc": 5
+  },
+  {
+    "id": 92012015,
+    "name": "루돌프의 빨간코 (마력)",
+    "slot": "faceAccessory",
+    "effects": {
+      "mad": 1
+    },
+    "iconUrl": "https://maplestory.io/api/gms/62/item/1012015/icon",
+    "tuc": 5
+  },
+  {
+    "id": 93012015,
+    "name": "루돌프의 빨간코 (STR)",
+    "slot": "faceAccessory",
+    "effects": {
+      "STR": 1
+    },
+    "iconUrl": "https://maplestory.io/api/gms/62/item/1012015/icon",
+    "tuc": 5
+  },
+  {
+    "id": 94012015,
+    "name": "루돌프의 빨간코 (DEX)",
+    "slot": "faceAccessory",
+    "effects": {
+      "DEX": 1
+    },
+    "iconUrl": "https://maplestory.io/api/gms/62/item/1012015/icon",
+    "tuc": 5
+  },
+  {
+    "id": 95012015,
+    "name": "루돌프의 빨간코 (INT)",
+    "slot": "faceAccessory",
+    "effects": {
+      "INT": 1
+    },
+    "iconUrl": "https://maplestory.io/api/gms/62/item/1012015/icon",
+    "tuc": 5
+  },
+  {
+    "id": 96012015,
+    "name": "루돌프의 빨간코 (LUK)",
+    "slot": "faceAccessory",
+    "effects": {
+      "LUK": 1
+    },
+    "iconUrl": "https://maplestory.io/api/gms/62/item/1012015/icon",
+    "tuc": 5
   },
   {
     "id": 1012098,
