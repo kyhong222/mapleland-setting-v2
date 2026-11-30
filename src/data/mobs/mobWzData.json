@@ -8955,6 +8955,48 @@
       }
     }
   },
+  "9400112": {
+    "id": 9400112,
+    "level": 152,
+    "PADamage": 1450,
+    "MADamage": 0,
+    "PDDamage": 3600,
+    "MDDamage": 1300,
+    "acc": 300,
+    "eva": 40,
+    "exp": 13800000,
+    "maxHP": 400000000,
+    "boss": 1,
+    "elemAttr": "F3S1"
+  },
+  "9400113": {
+    "id": 9400113,
+    "level": 155,
+    "PADamage": 1300,
+    "MADamage": 1200,
+    "PDDamage": 3100,
+    "MDDamage": 2000,
+    "acc": 310,
+    "eva": 50,
+    "exp": 10500000,
+    "maxHP": 500000000,
+    "boss": 1,
+    "elemAttr": "I3"
+  },
+  "9400121": {
+    "id": 9400121,
+    "level": 130,
+    "PADamage": 1200,
+    "MADamage": 830,
+    "PDDamage": 3000,
+    "MDDamage": 1250,
+    "acc": 280,
+    "eva": 43,
+    "exp": 3900000,
+    "maxHP": 75000000,
+    "boss": 1,
+    "elemAttr": "L3H3"
+  },
   "9400205": {
     "id": 9400205,
     "level": 90,
@@ -9449,6 +9491,20 @@
     "maxHP": 100000,
     "elemAttr": "F1L1I1S1H1"
   },
+  "9400300": {
+    "id": 9400300,
+    "level": 175,
+    "PADamage": 1600,
+    "MADamage": 1350,
+    "PDDamage": 5000,
+    "MDDamage": 4300,
+    "acc": 300,
+    "eva": 120,
+    "exp": 17500000,
+    "maxHP": 150000000,
+    "boss": 1,
+    "elemAttr": "F3"
+  },
   "9400376": {
     "id": 9400376,
     "wzRegion": "jms",
@@ -9628,6 +9684,24 @@
         "PADamage": 320
       }
     }
+  },
+  "9400409": {
+    "id": 9400409,
+    "level": 180,
+    "PADamage": 1520,
+    "MADamage": 1360,
+    "PDDamage": 4300,
+    "MDDamage": 2900,
+    "acc": 330,
+    "eva": 45,
+    "exp": 25300000,
+    "maxHP": 450000000,
+    "boss": 1,
+    "elemAttr": "S1",
+    "castSkills": [
+      141,
+      200
+    ]
   },
   "9400538": {
     "id": 9400538,

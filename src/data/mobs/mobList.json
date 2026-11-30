@@ -4004,6 +4004,16 @@
     ]
   },
   {
+    "id": 9400121,
+    "name": "Female Boss",
+    "koreanName": "여두목",
+    "level": 130,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
     "id": 9400255,
     "name": "Protoroad",
     "koreanName": "프로토로드",
@@ -4144,6 +4154,26 @@
     ]
   },
   {
+    "id": 9400112,
+    "name": "Bodyguard A",
+    "koreanName": "보디가드 A",
+    "level": 152,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400113,
+    "name": "Bodyguard B",
+    "koreanName": "보디가드 B",
+    "level": 155,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
     "id": 9400288,
     "name": "Royal Guard",
     "koreanName": "로얄 가드",
@@ -4271,6 +4301,16 @@
     "isBoss": true,
     "foundAt": [
       "최상층"
+    ]
+  },
+  {
+    "id": 9400300,
+    "name": "The Boss",
+    "koreanName": "대두목",
+    "level": 175,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
     ]
   },
   {
@@ -5791,6 +5831,16 @@
     "isBoss": true,
     "foundAt": [
       "무릉도장"
+    ]
+  },
+  {
+    "id": 9400409,
+    "name": "Castellan Toad",
+    "koreanName": "두꺼비 영주",
+    "level": 180,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
     ]
   }
 ]
