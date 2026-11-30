@@ -16,6 +16,12 @@ async function main() {
     const scrolls = it ? listScrollsForItem(it) : []
     console.log(`${it?.name}(${id}) 적용가능 주문서:`, scrolls.map((s) => `${s.name} ${JSON.stringify(s.options[0].effects)}`))
   }
+  // 루돌프의 빨간코 6종 → 6스탯 × (+1/+2) 빨간코 반창고 12종을 모두 (업횟 5)
+  for (const id of [91012015, 92012015, 93012015, 94012015, 95012015, 96012015]) {
+    const it = await getItem(id)
+    const scrolls = it ? listScrollsForItem(it) : []
+    console.log(`${it?.name}(${id}) ${JSON.stringify(it?.effects)} 업횟 ${it?.tuc} 반창고 ${scrolls.length}종:`, scrolls.map((s) => JSON.stringify(s.options[0].effects)).join(' '))
+  }
   // 메이플 모자 전 단계 → 투구 주문서 + 메이플 투구 주문서, 일반 모자 → 메이플 투구 주문서 없음
   for (const id of [1002508, 1002509, 1002510, 1002511, 1002758, 1002357]) {
     const it = await getItem(id)
