@@ -8878,7 +8878,6 @@
     "exp": 0,
     "maxHP": 10000,
     "boss": 1,
-    "elemAttr": "F1L1",
     "skills": {
       "attack1": {
         "type": 0,

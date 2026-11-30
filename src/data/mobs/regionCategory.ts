@@ -47,8 +47,6 @@ export const REGION_CATEGORIES: RegionCategory[] = [
     { name: '엘나스', icon: ic(200081600) },
     { name: '오르비스', icon: ic(200080200) },
     { name: '아쿠아리움', icon: ic(230030100) },
-    // 메랜 퀘스트 전용 맵(위험한 바다) — 맵 마크가 따로 없어 아쿠아리움 아이콘을 같이 쓴다
-    { name: '위험에 빠진 켄타', icon: ic(230030100) },
     { name: '폐광', icon: ic(211041100) },
   ] },
   { name: '무릉도원', regions: [
@@ -76,6 +74,8 @@ export const REGION_CATEGORIES: RegionCategory[] = [
     // 몬카2 대기실(980030000)의 맵 마크가 몬카1과 같은 그림이라 아이콘을 같이 쓴다
     { name: '몬스터 카니발 2', icon: ic(980000101) },
     { name: '루디브리엄 파퀘', icon: ic(922010100) },
+    // 메랜 파티퀘스트(위험한 바다) — 맵 마크가 따로 없어 아쿠아리움 아이콘을 같이 쓴다
+    { name: '위험에 빠진 켄타', icon: ic(230030100) },
   ] },
 ]
 
