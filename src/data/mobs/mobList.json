@@ -3324,6 +3324,16 @@
     ]
   },
   {
+    "id": 9300448,
+    "name": "Bloody Boom",
+    "koreanName": "[켄타] 블러드붐",
+    "level": 75,
+    "isBoss": true,
+    "foundAt": [
+      "위험에 빠진 켄타"
+    ]
+  },
+  {
     "id": 7130003,
     "name": "Dual Beetle",
     "koreanName": "듀얼 비틀",
@@ -3844,6 +3854,16 @@
     ]
   },
   {
+    "id": 9300443,
+    "name": "Bone Fish",
+    "koreanName": "[켄타] 본피쉬",
+    "level": 92,
+    "isBoss": false,
+    "foundAt": [
+      "위험에 빠진 켄타"
+    ]
+  },
+  {
     "id": 8140701,
     "name": "Red Dragon Turtle",
     "koreanName": "레드 드래곤터틀",
@@ -3891,6 +3911,16 @@
     "isBoss": false,
     "foundAt": [
       "해외여행: 말레이시아"
+    ]
+  },
+  {
+    "id": 9300444,
+    "name": "Squid",
+    "koreanName": "[켄타] 스퀴드",
+    "level": 94,
+    "isBoss": false,
+    "foundAt": [
+      "위험에 빠진 켄타"
     ]
   },
   {
@@ -3954,6 +3984,16 @@
     ]
   },
   {
+    "id": 9300445,
+    "name": "Risell Squid",
+    "koreanName": "[켄타] 리셀스퀴드",
+    "level": 97,
+    "isBoss": false,
+    "foundAt": [
+      "위험에 빠진 켄타"
+    ]
+  },
+  {
     "id": 8141100,
     "name": "Gigantic Spirit Viking",
     "koreanName": "기간틱 바이킹",
@@ -3994,6 +4034,16 @@
     ]
   },
   {
+    "id": 9300462,
+    "name": "Shark",
+    "koreanName": "[켄타] 샤크",
+    "level": 100,
+    "isBoss": false,
+    "foundAt": [
+      "위험에 빠진 켄타"
+    ]
+  },
+  {
     "id": 8200004,
     "name": "",
     "koreanName": "추억의 수호대장",
@@ -4001,6 +4051,16 @@
     "isBoss": false,
     "foundAt": [
       "시간의 신전"
+    ]
+  },
+  {
+    "id": 9300463,
+    "name": "Cold Shark",
+    "koreanName": "[켄타] 콜드샤크",
+    "level": 102,
+    "isBoss": false,
+    "foundAt": [
+      "위험에 빠진 켄타"
     ]
   },
   {

@@ -8796,6 +8796,143 @@
     "maxHP": 12500,
     "elemAttr": "F2L3"
   },
+  "9300443": {
+    "id": 9300443,
+    "level": 92,
+    "PADamage": 420,
+    "MADamage": 460,
+    "PDDamage": 840,
+    "MDDamage": 540,
+    "acc": 197,
+    "eva": 38,
+    "exp": 0,
+    "maxHP": 42500,
+    "elemAttr": "F2H3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "magic": 1,
+        "conMP": 2
+      }
+    },
+    "undead": true,
+    "castSkills": [
+      140,
+      141
+    ]
+  },
+  "9300444": {
+    "id": 9300444,
+    "level": 94,
+    "PADamage": 430,
+    "MADamage": 485,
+    "PDDamage": 830,
+    "MDDamage": 525,
+    "acc": 200,
+    "eva": 37,
+    "exp": 0,
+    "maxHP": 46000,
+    "elemAttr": "S2F2",
+    "skills": {
+      "attack1": {
+        "type": 1,
+        "PADamage": 145
+      }
+    },
+    "castSkills": [
+      131
+    ]
+  },
+  "9300445": {
+    "id": 9300445,
+    "level": 97,
+    "PADamage": 445,
+    "MADamage": 500,
+    "PDDamage": 830,
+    "MDDamage": 550,
+    "acc": 203,
+    "eva": 37,
+    "exp": 0,
+    "maxHP": 49000,
+    "elemAttr": "F2L2",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 300
+      },
+      "attack2": {
+        "type": 0,
+        "PADamage": 300
+      }
+    }
+  },
+  "9300448": {
+    "id": 9300448,
+    "level": 75,
+    "PADamage": 500,
+    "MADamage": 0,
+    "PDDamage": 300,
+    "MDDamage": 400,
+    "acc": 220,
+    "eva": 20,
+    "exp": 0,
+    "maxHP": 10000,
+    "boss": 1,
+    "elemAttr": "F1L1",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 1100
+      }
+    }
+  },
+  "9300462": {
+    "id": 9300462,
+    "level": 100,
+    "PADamage": 490,
+    "MADamage": 530,
+    "PDDamage": 850,
+    "MDDamage": 570,
+    "acc": 205,
+    "eva": 38,
+    "exp": 0,
+    "maxHP": 56000,
+    "elemAttr": "F2",
+    "skills": {
+      "attack1": {
+        "type": 2,
+        "magic": 1,
+        "conMP": 2
+      }
+    },
+    "castSkills": [
+      101,
+      127
+    ]
+  },
+  "9300463": {
+    "id": 9300463,
+    "level": 102,
+    "PADamage": 500,
+    "MADamage": 535,
+    "PDDamage": 855,
+    "MDDamage": 575,
+    "acc": 205,
+    "eva": 38,
+    "exp": 0,
+    "maxHP": 58500,
+    "elemAttr": "F2I2",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "magic": 1,
+        "conMP": 2
+      }
+    },
+    "castSkills": [
+      126
+    ]
+  },
   "9400000": {
     "id": 9400000,
     "level": 25,
