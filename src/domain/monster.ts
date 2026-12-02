@@ -227,3 +227,17 @@ export function elementReaction(
   if (!entry) return 'none'
   return entry.effect === '약점' ? 'weak' : entry.effect === '반감' ? 'half' : 'immune'
 }
+
+/**
+ * 버프가 반영된 몬스터 물리방어력.
+ *
+ * 쇼다운(나이트로드·섀도어 4121003/4221003)은 적을 도발해 방어력을 x% 올린다(마스터 40%).
+ * 경험치·드롭률 상승이 본래 목적이라 데미지 쪽에서는 디메리트만 남는다.
+ * 스킬 설명이 "적의 방어력"이라 물리방어(PDD)에만 적용하고 마법방어는 건드리지 않는다.
+ * 몬스터 수치는 정수라 내림한다.
+ */
+export function effectivePDDamage(m: Monster, effects: { monsterPdefP?: number }): number {
+  const base = m.PDDamage ?? 0
+  const p = effects.monsterPdefP ?? 0
+  return p > 0 ? Math.floor(base * (1 + p / 100)) : base
+}
