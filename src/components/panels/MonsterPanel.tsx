@@ -17,7 +17,7 @@ import { aggregateBuild, activeBuffEntries } from '../../store/aggregate'
 import { useActiveEquippedBuilts } from '../../store/activation'
 import { useBuffContext, useBuffEffects } from '../../store/useBuffEffects'
 import { getMonster } from '../../data/mobs'
-import { effectivePDDamage, monsterLabel, parseElemAttr, monsterPatterns } from '../../domain/monster'
+import { effectiveExp, effectivePDDamage, monsterLabel, parseElemAttr, monsterPatterns } from '../../domain/monster'
 import type { Monster } from '../../domain/monster'
 import { computeVsMonster } from '../../domain/combat'
 import type { VsMonsterResult } from '../../domain/combat'
@@ -140,10 +140,16 @@ const MAGIC_EVADE_HELP = (
 
 /** 몬스터 기본 정보 카드 */
 /**
- * pdefP: 쇼다운 등 몬스터 물리방어 증가% — 적용된 값을 보여주고, 영향을 준 스킬은 아이콘(pdefBadges)으로 표시한다
+ * mods: 몬스터 수치를 바꾸는 버프 효과(쇼다운의 물리방어 · 경험치 증가%).
+ * 적용된 값을 보여주고, 영향을 준 스킬은 아이콘(pdefBadges · expBadges)으로 표시한다
  * (회피확률 행의 위협·페이크 아이콘과 같은 방식)
  */
-function MonsterInfo({ m, pdefP = 0, pdefBadges }: { m: Monster; pdefP?: number; pdefBadges?: EvadeBadge[] }) {
+function MonsterInfo({ m, mods = {}, pdefBadges, expBadges }: {
+  m: Monster
+  mods?: { monsterPdefP?: number; monsterExpP?: number }
+  pdefBadges?: EvadeBadge[]
+  expBadges?: EvadeBadge[]
+}) {
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
@@ -180,12 +186,8 @@ function MonsterInfo({ m, pdefP = 0, pdefBadges }: { m: Monster; pdefP?: number;
       )}
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.25 }}>
         <StatLine label="HP" value={m.maxHP?.toLocaleString()} />
-        <StatLine label="EXP" value={m.exp?.toLocaleString()} />
-        <StatLine
-          label="물리방어"
-          value={pdefP > 0 && m.PDDamage != null ? effectivePDDamage(m, { monsterPdefP: pdefP }) : m.PDDamage}
-          badges={pdefBadges}
-        />
+        <StatLine label="EXP" value={effectiveExp(m, mods)?.toLocaleString()} badges={expBadges} />
+        <StatLine label="물리방어" value={m.PDDamage != null ? effectivePDDamage(m, mods) : undefined} badges={pdefBadges} />
         <StatLine label="마법방어" value={m.MDDamage} />
         <StatLine label="몬스터 명중" value={m.acc} />
         <StatLine label="몬스터 회피" value={m.eva} />
@@ -246,10 +248,12 @@ export default function MonsterPanel() {
       (eff.addEvadeP ?? 0) > 0 || (eff.evadeRateP ?? 0) > 0 || (eff.blockRate ?? 0) > 0 || (eff.monsterAccReduceP ?? 0) > 0)
     .map(({ buff: b }) => ({ id: b.id, name: b.name, icon: b.icon }))
 
-  // 몬스터 물리방어를 올리는 스킬(쇼다운) 배지 — 나이트로드/섀도어는 아이콘이 달라 직업별 아이콘을 쓴다
-  const pdefBadges: EvadeBadge[] = buffEntries
-    .filter(({ effects: eff }) => (eff.monsterPdefP ?? 0) > 0)
+  // 몬스터 물리방어 · 경험치를 올리는 스킬(쇼다운) 배지 — 나이트로드/섀도어는 아이콘이 달라 직업별 아이콘을 쓴다
+  const badgesFor = (key: 'monsterPdefP' | 'monsterExpP'): EvadeBadge[] => buffEntries
+    .filter(({ effects: eff }) => (eff[key] ?? 0) > 0)
     .map(({ buff: b }) => ({ id: b.id, name: b.name, icon: buffIconUrl(b, jobId) }))
+  const pdefBadges = badgesFor('monsterPdefP')
+  const expBadges = badgesFor('monsterExpP')
 
   let vsResult: VsMonsterResult | null = null
   if (jobId && selected) {
@@ -269,7 +273,7 @@ export default function MonsterPanel() {
     >
       {selected ? (
         <>
-          <MonsterInfo m={selected} pdefP={buffEffects.monsterPdefP ?? 0} pdefBadges={pdefBadges} />
+          <MonsterInfo m={selected} mods={buffEffects} pdefBadges={pdefBadges} expBadges={expBadges} />
           <Divider sx={{ my: 1 }} />
           <VsPerformance result={vsResult} evadeBadges={evadeBadges} />
         </>
