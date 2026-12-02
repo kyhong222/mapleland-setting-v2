@@ -228,5 +228,27 @@
         "scale": -1
       }
     }
+  },
+  {
+    "id": "4121003",
+    "type": "skill",
+    "name": "쇼다운",
+    "scope": "party",
+    "mode": "active",
+    "masterLevel": 30,
+    "icon": "/skill-icons/4121003.png",
+    "owners": [
+      "nightLord",
+      "shadower"
+    ],
+    "iconByJob": {
+      "nightLord": "/skill-icons/4121003.png",
+      "shadower": "/skill-icons/4221003.png"
+    },
+    "derive": {
+      "monsterPdefP": {
+        "field": "x"
+      }
+    }
   }
 ]

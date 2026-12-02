@@ -32,7 +32,7 @@ import type { DamageRange } from '../../domain/attackPower'
 import { healRecovery, healTargetMult, HEAL_TARGETS_MIN, HEAL_TARGETS_MAX } from '../../domain/heal'
 import { JOBS } from '../../domain/jobs'
 import { getMonster } from '../../data/mobs'
-import { elementReaction, formatElements, PHYSICAL_ELEMENT } from '../../domain/monster'
+import { effectivePDDamage, elementReaction, formatElements, PHYSICAL_ELEMENT } from '../../domain/monster'
 import type { ElementReaction } from '../../domain/damage'
 import {
   skillAttackAt, skillLineCount, comboFinalDamageP, COMBO_SKILLS, findSkillById, skillNumAt, chargeStats, skillElements, HEAL_SKILL_ID,
@@ -271,7 +271,7 @@ export default function NhitPanel() {
         cast: computeDotCast(
           calcVenom(finalStats.STR, finalStats.LUK, finalStats.DEX, venomAtk),
           reaction,
-          { kind: 'physical', def: monster.PDDamage ?? 0, levelPenalty: levelPenalty(monster.level, level) },
+          { kind: 'physical', def: effectivePDDamage(monster, effects), levelPenalty: levelPenalty(monster.level, level) },
           venomStacks(sk.id),
         ),
         att,
@@ -370,7 +370,7 @@ export default function NhitPanel() {
     const D = levelPenalty(monster.level, level)
     const defense = isMagic
       ? { kind: 'magic' as const, def: monster.MDDamage ?? 0, levelPenalty: D }
-      : { kind: 'physical' as const, def: monster.PDDamage ?? 0, levelPenalty: D }
+      : { kind: 'physical' as const, def: effectivePDDamage(monster, effects), levelPenalty: D }
 
     // 콤보 어택: 콤보+어드밴스드 레벨의 결합공식(별도 합산)
     const cs = jobId ? COMBO_SKILLS[jobId] : undefined

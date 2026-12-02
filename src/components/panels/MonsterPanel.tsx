@@ -17,7 +17,7 @@ import { aggregateBuild, activeBuffEntries } from '../../store/aggregate'
 import { useActiveEquippedBuilts } from '../../store/activation'
 import { useBuffContext, useBuffEffects } from '../../store/useBuffEffects'
 import { getMonster } from '../../data/mobs'
-import { monsterLabel, parseElemAttr, monsterPatterns } from '../../domain/monster'
+import { effectivePDDamage, monsterLabel, parseElemAttr, monsterPatterns } from '../../domain/monster'
 import type { Monster } from '../../domain/monster'
 import { computeVsMonster } from '../../domain/combat'
 import type { VsMonsterResult } from '../../domain/combat'
@@ -138,7 +138,8 @@ const MAGIC_EVADE_HELP = (
 )
 
 /** 몬스터 기본 정보 카드 */
-function MonsterInfo({ m }: { m: Monster }) {
+/** pdefP: 쇼다운 등 몬스터 물리방어 증가% — 0보다 크면 "원래값 → 적용값"으로 보여준다 */
+function MonsterInfo({ m, pdefP = 0 }: { m: Monster; pdefP?: number }) {
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
@@ -176,7 +177,11 @@ function MonsterInfo({ m }: { m: Monster }) {
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.25 }}>
         <StatLine label="HP" value={m.maxHP?.toLocaleString()} />
         <StatLine label="EXP" value={m.exp?.toLocaleString()} />
-        <StatLine label="물리방어" value={m.PDDamage} />
+        <StatLine
+          label="물리방어"
+          value={pdefP > 0 && m.PDDamage != null ? `${m.PDDamage} → ${effectivePDDamage(m, { monsterPdefP: pdefP })}` : m.PDDamage}
+          help={pdefP > 0 ? `쇼다운: 몬스터 물리방어 +${pdefP}%` : undefined}
+        />
         <StatLine label="마법방어" value={m.MDDamage} />
         <StatLine label="몬스터 명중" value={m.acc} />
         <StatLine label="몬스터 회피" value={m.eva} />
@@ -254,7 +259,7 @@ export default function MonsterPanel() {
     >
       {selected ? (
         <>
-          <MonsterInfo m={selected} />
+          <MonsterInfo m={selected} pdefP={buffEffects.monsterPdefP ?? 0} />
           <Divider sx={{ my: 1 }} />
           <VsPerformance result={vsResult} evadeBadges={evadeBadges} />
         </>
