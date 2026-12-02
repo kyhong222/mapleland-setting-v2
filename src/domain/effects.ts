@@ -54,6 +54,7 @@ export type EffectId =
   | 'monsterAttackReduceP'
   | 'monsterAccReduceP'
   | 'monsterPdefP'
+  | 'monsterExpP'
   | 'coldDamageP'
   | 'fireDamageP'
   | 'lightningDamageP'
@@ -154,6 +155,7 @@ export const EFFECTS: Record<EffectId, EffectDef> = {
   monsterAttackReduceP: { id: 'monsterAttackReduceP', label: '몬스터 공격력 감소%', category: 'defense', unit: 'percent', appliesToItem: false },
   monsterAccReduceP: { id: 'monsterAccReduceP', label: '몬스터 명중 감소%', category: 'defense', unit: 'percent', appliesToItem: false },
   monsterPdefP: { id: 'monsterPdefP', label: '몬스터 방어력 증가%', category: 'offense', unit: 'percent', appliesToItem: false },
+  monsterExpP: { id: 'monsterExpP', label: '몬스터 경험치 증가%', category: 'offense', unit: 'percent', appliesToItem: false },
   coldDamageP: { id: 'coldDamageP', label: '냉기속성추가피해%', category: 'offense', unit: 'percent', appliesToItem: true },
   fireDamageP: { id: 'fireDamageP', label: '화염속성추가피해%', category: 'offense', unit: 'percent', appliesToItem: true },
   lightningDamageP: { id: 'lightningDamageP', label: '번개속성추가피해%', category: 'offense', unit: 'percent', appliesToItem: true },

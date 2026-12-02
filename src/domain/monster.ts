@@ -241,3 +241,13 @@ export function effectivePDDamage(m: Monster, effects: { monsterPdefP?: number }
   const p = effects.monsterPdefP ?? 0
   return p > 0 ? Math.floor(base * (1 + p / 100)) : base
 }
+
+/**
+ * 버프가 반영된 몬스터 경험치 — 쇼다운의 획득 경험치 x% 상승(마스터 40%).
+ * 경험치는 정수라 내림한다. (드롭률 상승은 몬스터 정보에 표시할 항목이 없어 다루지 않는다)
+ */
+export function effectiveExp(m: Monster, effects: { monsterExpP?: number }): number | undefined {
+  if (m.exp == null) return undefined
+  const p = effects.monsterExpP ?? 0
+  return p > 0 ? Math.floor(m.exp * (1 + p / 100)) : m.exp
+}

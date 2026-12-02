@@ -248,6 +248,9 @@
     "derive": {
       "monsterPdefP": {
         "field": "x"
+      },
+      "monsterExpP": {
+        "field": "x"
       }
     }
   }
