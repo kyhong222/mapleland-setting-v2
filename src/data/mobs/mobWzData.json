@@ -8796,6 +8796,142 @@
     "maxHP": 12500,
     "elemAttr": "F2L3"
   },
+  "9300443": {
+    "id": 9300443,
+    "level": 92,
+    "PADamage": 420,
+    "MADamage": 460,
+    "PDDamage": 840,
+    "MDDamage": 540,
+    "acc": 197,
+    "eva": 38,
+    "exp": 0,
+    "maxHP": 42500,
+    "elemAttr": "F2H3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "magic": 1,
+        "conMP": 2
+      }
+    },
+    "undead": true,
+    "castSkills": [
+      140,
+      141
+    ]
+  },
+  "9300444": {
+    "id": 9300444,
+    "level": 94,
+    "PADamage": 430,
+    "MADamage": 485,
+    "PDDamage": 830,
+    "MDDamage": 525,
+    "acc": 200,
+    "eva": 37,
+    "exp": 0,
+    "maxHP": 46000,
+    "elemAttr": "S2F2",
+    "skills": {
+      "attack1": {
+        "type": 1,
+        "PADamage": 145
+      }
+    },
+    "castSkills": [
+      131
+    ]
+  },
+  "9300445": {
+    "id": 9300445,
+    "level": 97,
+    "PADamage": 445,
+    "MADamage": 500,
+    "PDDamage": 830,
+    "MDDamage": 550,
+    "acc": 203,
+    "eva": 37,
+    "exp": 0,
+    "maxHP": 49000,
+    "elemAttr": "F2L2",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 300
+      },
+      "attack2": {
+        "type": 0,
+        "PADamage": 300
+      }
+    }
+  },
+  "9300448": {
+    "id": 9300448,
+    "level": 75,
+    "PADamage": 500,
+    "MADamage": 0,
+    "PDDamage": 300,
+    "MDDamage": 400,
+    "acc": 220,
+    "eva": 20,
+    "exp": 0,
+    "maxHP": 10000,
+    "boss": 1,
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 1100
+      }
+    }
+  },
+  "9300462": {
+    "id": 9300462,
+    "level": 100,
+    "PADamage": 490,
+    "MADamage": 530,
+    "PDDamage": 850,
+    "MDDamage": 570,
+    "acc": 205,
+    "eva": 38,
+    "exp": 0,
+    "maxHP": 56000,
+    "elemAttr": "F2",
+    "skills": {
+      "attack1": {
+        "type": 2,
+        "magic": 1,
+        "conMP": 2
+      }
+    },
+    "castSkills": [
+      101,
+      127
+    ]
+  },
+  "9300463": {
+    "id": 9300463,
+    "level": 102,
+    "PADamage": 500,
+    "MADamage": 535,
+    "PDDamage": 855,
+    "MDDamage": 575,
+    "acc": 205,
+    "eva": 38,
+    "exp": 0,
+    "maxHP": 58500,
+    "elemAttr": "F2I2",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "magic": 1,
+        "conMP": 2
+      }
+    },
+    "castSkills": [
+      126
+    ]
+  },
   "9400000": {
     "id": 9400000,
     "level": 25,
@@ -8954,6 +9090,48 @@
         "type": 0
       }
     }
+  },
+  "9400112": {
+    "id": 9400112,
+    "level": 152,
+    "PADamage": 1450,
+    "MADamage": 0,
+    "PDDamage": 3600,
+    "MDDamage": 1300,
+    "acc": 300,
+    "eva": 40,
+    "exp": 13800000,
+    "maxHP": 400000000,
+    "boss": 1,
+    "elemAttr": "F3S1"
+  },
+  "9400113": {
+    "id": 9400113,
+    "level": 155,
+    "PADamage": 1300,
+    "MADamage": 1200,
+    "PDDamage": 3100,
+    "MDDamage": 2000,
+    "acc": 310,
+    "eva": 50,
+    "exp": 10500000,
+    "maxHP": 500000000,
+    "boss": 1,
+    "elemAttr": "I3"
+  },
+  "9400121": {
+    "id": 9400121,
+    "level": 130,
+    "PADamage": 1200,
+    "MADamage": 830,
+    "PDDamage": 3000,
+    "MDDamage": 1250,
+    "acc": 280,
+    "eva": 43,
+    "exp": 3900000,
+    "maxHP": 75000000,
+    "boss": 1,
+    "elemAttr": "L3H3"
   },
   "9400205": {
     "id": 9400205,
@@ -9449,6 +9627,20 @@
     "maxHP": 100000,
     "elemAttr": "F1L1I1S1H1"
   },
+  "9400300": {
+    "id": 9400300,
+    "level": 175,
+    "PADamage": 1600,
+    "MADamage": 1350,
+    "PDDamage": 5000,
+    "MDDamage": 4300,
+    "acc": 300,
+    "eva": 120,
+    "exp": 17500000,
+    "maxHP": 150000000,
+    "boss": 1,
+    "elemAttr": "F3"
+  },
   "9400376": {
     "id": 9400376,
     "wzRegion": "jms",
@@ -9628,6 +9820,24 @@
         "PADamage": 320
       }
     }
+  },
+  "9400409": {
+    "id": 9400409,
+    "level": 180,
+    "PADamage": 1520,
+    "MADamage": 1360,
+    "PDDamage": 4300,
+    "MDDamage": 2900,
+    "acc": 330,
+    "eva": 45,
+    "exp": 25300000,
+    "maxHP": 450000000,
+    "boss": 1,
+    "elemAttr": "S1",
+    "castSkills": [
+      141,
+      200
+    ]
   },
   "9400538": {
     "id": 9400538,

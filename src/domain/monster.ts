@@ -139,6 +139,23 @@ const NEO_TOKYO_MOB_RANGES: ReadonlyArray<readonly [number, number]> = [
   [9400382, 9400382],
 ]
 
+/**
+ * 스프라이트를 다른 몹에서 빌려 오는 몹 — 퀘스트 전용 사본이라 maplestory.io 구버전에 없다.
+ * 위험에 빠진 켄타(메랜 퀘스트)의 몹은 수치가 필드 몹과 같고 경험치만 0인 사본이다.
+ */
+const MOB_SPRITE_ALIAS: Readonly<Record<number, number>> = {
+  9300443: 8140600, // 본피쉬
+  9300444: 8141300, // 스퀴드
+  9300445: 8142100, // 리셀스퀴드
+  9300448: 8510100, // 블러드붐
+  9300462: 8150100, // 샤크
+  9300463: 8150101, // 콜드샤크
+}
+
+function spriteId(id: number): number {
+  return MOB_SPRITE_ALIAS[id] ?? id
+}
+
 function mobApiFor(id: number): string {
   if (id >= 8800100 && id <= 8800116) return MOB_API_LATE
   if (NEO_TOKYO_MOB_RANGES.some(([min, max]) => id >= min && id <= max)) return MOB_API_NEO_TOKYO
@@ -147,12 +164,14 @@ function mobApiFor(id: number): string {
 
 /** 몬스터 아이콘 URL (maplestory.io mob 아이콘) */
 export function monsterIconUrl(id: number): string {
-  return `${mobApiFor(id)}/mob/${id}/icon`
+  const sid = spriteId(id)
+  return `${mobApiFor(sid)}/mob/${sid}/icon`
 }
 
 /** 몬스터 스킬 모션 렌더 URL (animation = attack1/move 등) */
 export function monsterRenderUrl(id: number, animation: string): string {
-  return `${mobApiFor(id)}/mob/${id}/render/${animation}`
+  const sid = spriteId(id)
+  return `${mobApiFor(sid)}/mob/${sid}/render/${animation}`
 }
 
 /** 몬스터 표시명 (한글 우선, 없으면 영문) */
