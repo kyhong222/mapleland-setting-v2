@@ -61,6 +61,10 @@ export default function NoticeDialog({ open, onClose, initialId }: Props) {
       // 모바일 브라우저는 주소창·하단 툴바가 보일 때도 100%를 '툴바가 숨은' 높이로 잡아
       // 하단 닫기 버튼이 화면 밖으로 밀린다. 실제 보이는 높이(dvh)에 맞춘다(미지원 브라우저는 100% 유지).
       sx={{ '& .MuiDialog-container': { height: '100dvh' } }}
+      // 애드센스 자동 광고는 페이지 로드 시점에 떠 있는 다이얼로그(시작 시 자동 노출)의 root·container에
+      // 인라인 `height: auto !important`를 박는다. 그러면 종이의 `max-height: calc(100% - 64px)`가 기준을
+      // 잃어 본문이 스크롤되지 않고 화면 밖으로 늘어난다. 종이 높이를 뷰포트 기준으로 직접 묶는다.
+      slotProps={{ paper: { sx: isMobile ? { maxHeight: '100dvh' } : { maxHeight: 'calc(100dvh - 64px)' } } }}
     >
       <DialogTitle sx={{ fontWeight: 800, pb: 1, pr: 6 }}>
         <IconButton
