@@ -3040,7 +3040,8 @@
     "slot": "weapon",
     "effects": {
       "pad": 42,
-      "mad": 67
+      "mad": 67,
+      "attackSpeed": 6
     },
     "reqLevel": 51,
     "reqJob": 2,
