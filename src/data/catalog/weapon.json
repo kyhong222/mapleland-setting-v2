@@ -919,6 +919,21 @@
     "reqStr": 30
   },
   {
+    "id": 1322004,
+    "name": "퓨전 메이스",
+    "slot": "weapon",
+    "effects": {
+      "pad": 44,
+      "attackSpeed": 3
+    },
+    "reqLevel": 25,
+    "reqJob": 3,
+    "weaponType": "oneHandedMace",
+    "iconUrl": "https://maplestory.io/api/GMS/200/item/1322004/icon",
+    "tuc": 7,
+    "reqStr": 25
+  },
+  {
     "id": 1322022,
     "name": "빨간색 꽃무늬 튜브",
     "slot": "weapon",
