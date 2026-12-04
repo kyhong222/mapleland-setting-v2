@@ -7255,6 +7255,23 @@
     "reqLuk": 280
   },
   {
+    "id": 9302109,
+    "name": "플레어 대거",
+    "slot": "weapon",
+    "effects": {
+      "LUK": 8,
+      "pad": 100,
+      "attackSpeed": 4
+    },
+    "reqLevel": 115,
+    "tuc": 7,
+    "reqJob": 8,
+    "weaponType": "dagger",
+    "iconUrl": "https://maplestory.io/api/jms/368/item/1302109/icon",
+    "reqDex": 155,
+    "reqLuk": 280
+  },
+  {
     "id": 1372047,
     "name": "스피어 완드",
     "slot": "weapon",
