@@ -7191,7 +7191,7 @@
   },
   {
     "id": 1302108,
-    "name": "스피어 글레이브",
+    "name": "스피어 소드",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7207,7 +7207,7 @@
   },
   {
     "id": 1312040,
-    "name": "스피어 글레이브",
+    "name": "스피어 엑스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7223,7 +7223,7 @@
   },
   {
     "id": 1322066,
-    "name": "스피어 글레이브",
+    "name": "스피어 메이스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7239,7 +7239,7 @@
   },
   {
     "id": 1332082,
-    "name": "스피어 글레이브",
+    "name": "스피어 대거",
     "slot": "weapon",
     "effects": {
       "LUK": 8,
@@ -7256,7 +7256,7 @@
   },
   {
     "id": 1372047,
-    "name": "스피어 글레이브",
+    "name": "스피어 완드",
     "slot": "weapon",
     "effects": {
       "INT": 2,
@@ -7275,7 +7275,7 @@
   },
   {
     "id": 1382063,
-    "name": "스피어 글레이브",
+    "name": "스피어 스태프",
     "slot": "weapon",
     "effects": {
       "hp": 50,
@@ -7294,7 +7294,7 @@
   },
   {
     "id": 1402054,
-    "name": "스피어 글레이브",
+    "name": "스피어 클레이모어",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7310,7 +7310,7 @@
   },
   {
     "id": 1412036,
-    "name": "스피어 글레이브",
+    "name": "스피어 배틀엑스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7326,7 +7326,7 @@
   },
   {
     "id": 1422040,
-    "name": "스피어 글레이브",
+    "name": "스피어 워해머",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7342,7 +7342,7 @@
   },
   {
     "id": 1432051,
-    "name": "스피어 글레이브",
+    "name": "스피어 랜스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7374,7 +7374,7 @@
   },
   {
     "id": 1452063,
-    "name": "스피어 글레이브",
+    "name": "스피어 보우",
     "slot": "weapon",
     "effects": {
       "pad": 103,
@@ -7391,7 +7391,7 @@
   },
   {
     "id": 1462057,
-    "name": "스피어 글레이브",
+    "name": "스피어 크로스보우",
     "slot": "weapon",
     "effects": {
       "pad": 105,
@@ -7408,7 +7408,7 @@
   },
   {
     "id": 1472078,
-    "name": "스피어 글레이브",
+    "name": "스피어 클로",
     "slot": "weapon",
     "effects": {
       "LUK": 8,
@@ -7421,12 +7421,12 @@
     "reqJob": 8,
     "weaponType": "claw",
     "iconUrl": "https://maplestory.io/api/jms/368/item/1472078/icon",
-    "reqDex": 115,
+    "reqDex": 155,
     "reqLuk": 335
   },
   {
     "id": 1482036,
-    "name": "스피어 글레이브",
+    "name": "스피어 너클",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7443,7 +7443,7 @@
   },
   {
     "id": 1302109,
-    "name": "플레어 글레이브",
+    "name": "플레어 소드",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7459,7 +7459,7 @@
   },
   {
     "id": 1312041,
-    "name": "플레어 글레이브",
+    "name": "플레어 엑스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7475,7 +7475,7 @@
   },
   {
     "id": 1322067,
-    "name": "플레어 글레이브",
+    "name": "플레어 메이스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7491,7 +7491,7 @@
   },
   {
     "id": 1372048,
-    "name": "플레어 글레이브",
+    "name": "플레어 완드",
     "slot": "weapon",
     "effects": {
       "INT": 2,
@@ -7510,7 +7510,7 @@
   },
   {
     "id": 1382064,
-    "name": "플레어 글레이브",
+    "name": "플레어 스태프",
     "slot": "weapon",
     "effects": {
       "hp": 50,
@@ -7529,7 +7529,7 @@
   },
   {
     "id": 1402055,
-    "name": "플레어 글레이브",
+    "name": "플레어 클레이모어",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7545,7 +7545,7 @@
   },
   {
     "id": 1412037,
-    "name": "플레어 글레이브",
+    "name": "플레어 배틀엑스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7561,7 +7561,7 @@
   },
   {
     "id": 1422041,
-    "name": "플레어 글레이브",
+    "name": "플레어 워해머",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7577,7 +7577,7 @@
   },
   {
     "id": 1432052,
-    "name": "플레어 글레이브",
+    "name": "플레어 랜스",
     "slot": "weapon",
     "effects": {
       "STR": 2,
@@ -7609,7 +7609,7 @@
   },
   {
     "id": 1452064,
-    "name": "플레어 글레이브",
+    "name": "플레어 보우",
     "slot": "weapon",
     "effects": {
       "pad": 103,
@@ -7626,7 +7626,7 @@
   },
   {
     "id": 1462058,
-    "name": "플레어 글레이브",
+    "name": "플레어 크로스보우",
     "slot": "weapon",
     "effects": {
       "pad": 105,
@@ -7643,7 +7643,7 @@
   },
   {
     "id": 1472079,
-    "name": "플레어 글레이브",
+    "name": "플레어 클로",
     "slot": "weapon",
     "effects": {
       "pad": 52,
@@ -7656,12 +7656,12 @@
     "reqJob": 8,
     "weaponType": "claw",
     "iconUrl": "https://maplestory.io/api/jms/368/item/1472079/icon",
-    "reqDex": 115,
+    "reqDex": 155,
     "reqLuk": 335
   },
   {
     "id": 1482035,
-    "name": "플레어 글레이브",
+    "name": "플레어 너클",
     "slot": "weapon",
     "effects": {
       "STR": 2,
