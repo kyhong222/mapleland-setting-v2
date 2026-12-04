@@ -8988,7 +8988,7 @@
     "eva": 20,
     "exp": 13000,
     "maxHP": 260000,
-    "elemAttr": "I2S1H2"
+    "elemAttr": "S1"
   },
   "9400254": {
     "id": 9400254,
@@ -9003,11 +9003,7 @@
     "eva": 42,
     "exp": 7500,
     "maxHP": 150000,
-    "elemAttr": "F2L2I2S1H2",
-    "castSkills": [
-      122,
-      133
-    ]
+    "elemAttr": "S1"
   },
   "9400255": {
     "id": 9400255,
@@ -9022,7 +9018,7 @@
     "eva": 20,
     "exp": 9500,
     "maxHP": 190000,
-    "elemAttr": "S1H2",
+    "elemAttr": "S1",
     "castSkills": [
       123,
       132
@@ -9041,7 +9037,7 @@
     "eva": 41,
     "exp": 13500,
     "maxHP": 270000,
-    "elemAttr": "F2I2S1H2"
+    "elemAttr": "S1"
   },
   "9400257": {
     "id": 9400257,
@@ -9056,7 +9052,7 @@
     "eva": 43,
     "exp": 13500,
     "maxHP": 270000,
-    "elemAttr": "S1H2"
+    "elemAttr": "S1"
   },
   "9400258": {
     "id": 9400258,
@@ -9071,7 +9067,7 @@
     "eva": 43,
     "exp": 10500,
     "maxHP": 820000,
-    "elemAttr": "S1H2",
+    "elemAttr": "S1",
     "castSkills": [
       121,
       126
@@ -9090,7 +9086,7 @@
     "eva": 43,
     "exp": 10000,
     "maxHP": 200000,
-    "elemAttr": "S1H2",
+    "elemAttr": "S1",
     "castSkills": [
       121,
       126
@@ -9109,7 +9105,7 @@
     "eva": 45,
     "exp": 14000,
     "maxHP": 280000,
-    "elemAttr": "S1H2"
+    "elemAttr": "S1"
   },
   "9400263": {
     "id": 9400263,
@@ -9284,7 +9280,7 @@
     "eva": 47,
     "exp": 11500,
     "maxHP": 9430000,
-    "elemAttr": "S1H2"
+    "elemAttr": "S1"
   },
   "9400288": {
     "id": 9400288,
@@ -9478,10 +9474,8 @@
     "eva": 62,
     "exp": 0,
     "maxHP": 1500000,
-    "elemAttr": "F2L2I2S1H2",
+    "elemAttr": "S1",
     "castSkills": [
-      122,
-      133,
       128
     ]
   },
