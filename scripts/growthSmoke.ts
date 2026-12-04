@@ -77,3 +77,16 @@ const stale = getCatalogItem(1122161)!
 const staleFinal = resolveBuiltItem({ ...emptyBuiltItem(stale), growth: { STR: 5, DEX: 5, INT: 5, LUK: 5 } }).finalEffects
 if (staleFinal.STR !== 14) throw new Error(`저장된 구(舊) 성장치가 안 잘렸다: STR ${staleFinal.STR} (기대 14)`)
 console.log(`\n구 성장치 {올스탯 5} 저장본 → 최종 ${JSON.stringify(staleFinal)} (4업으로 클램프)`)
+
+// ── 힘단검(페스카즈)은 공격력·LUK·STR, 럭단검(킬릭)은 공격력·LUK·DEX ──
+const DAGGER_STATS: [number, string][] = [
+  [1332075, 'pad,LUK,STR'], // 리버스 페스카즈
+  [1332073, 'pad,LUK,STR'], // 타임리스 페스카즈
+  [1332076, 'pad,LUK,DEX'], // 리버스 킬릭
+]
+for (const [id, want] of DAGGER_STATS) {
+  const item = getCatalogItem(id)!
+  const got = itemGrowthSpec(item)!.stats.map((st) => st.effectId).join(',')
+  if (got !== want) throw new Error(`${item.name} 성장 스탯이 ${got} (기대 ${want})`)
+  console.log(`${item.name} 성장 스탯 ${got}`)
+}

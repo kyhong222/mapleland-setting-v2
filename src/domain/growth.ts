@@ -65,6 +65,12 @@ const LUK_WEAPON: GrowthRange[] = [ // 럭단검/아대/블레이드
   { effectId: 'LUK', perLevelMin: 1, perLevelMax: 2 },
   { effectId: 'DEX', perLevelMin: 0, perLevelMax: 1 },
 ]
+// 힘단검(페스카즈) — 럭단검과 같되 부스탯이 DEX가 아니라 STR (인게임 확인)
+const STR_DAGGER: GrowthRange[] = [
+  { effectId: 'pad', perLevelMin: 0, perLevelMax: 2 },
+  { effectId: 'LUK', perLevelMin: 1, perLevelMax: 2 },
+  { effectId: 'STR', perLevelMin: 0, perLevelMax: 1 },
+]
 
 const WEAPON_GROWTH: Partial<Record<WeaponType, GrowthRange[]>> = {
   oneHandedSword: WARRIOR_WEAPON,
@@ -81,7 +87,7 @@ const WEAPON_GROWTH: Partial<Record<WeaponType, GrowthRange[]>> = {
   bow: DEX_WEAPON,
   crossbow: DEX_WEAPON,
   gun: DEX_WEAPON,
-  // 단검은 럭단검 기준. 힘단검(페스카즈, STR+0~1)은 아이템 추가 시 개별 지정.
+  // 단검은 럭단검 기준. 힘단검(전사 착용 가능)은 growthRangesFor에서 STR_DAGGER로 분기.
   dagger: LUK_WEAPON,
   claw: LUK_WEAPON,
 }
@@ -188,7 +194,11 @@ export function growthTier(name: string): NameGrowthTier | null {
 
 /** 부위/무기종류/직업에 해당하는 레벨업 성장 범위 (미정의면 null) */
 function growthRangesFor(item: ItemData): GrowthRange[] | null {
-  if (item.slot === 'weapon' && item.weaponType) return WEAPON_GROWTH[item.weaponType] ?? null
+  if (item.slot === 'weapon' && item.weaponType) {
+    // 힘단검(페스카즈) — 전사도 착용 가능한 단검(reqJob에 전사 비트)
+    if (item.weaponType === 'dagger' && ((item.reqJob ?? 0) & 1)) return STR_DAGGER
+    return WEAPON_GROWTH[item.weaponType] ?? null
+  }
   if (ACCESSORY_SLOTS.includes(item.slot)) return ACCESSORY_GROWTH
   const armor = ARMOR_GROWTH[item.slot]
   if (armor) {
