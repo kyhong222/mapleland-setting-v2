@@ -139,8 +139,15 @@ const NEO_TOKYO_MOB_RANGES: ReadonlyArray<readonly [number, number]> = [
   [9400382, 9400382],
 ]
 
+/**
+ * 닌자성 몹(하급 닌자~두꺼비 영주, 9400400~9400410)은 gms/82에 없다(아이콘 404).
+ * GMS 첫 수록이 90이고 리마스터(카에데) 전 스프라이트가 남은 95를 쓴다.
+ */
+const MOB_API_NINJA_CASTLE = 'https://maplestory.io/api/gms/95'
+
 function mobApiFor(id: number): string {
   if (id >= 8800100 && id <= 8800116) return MOB_API_LATE
+  if (id >= 9400400 && id <= 9400410) return MOB_API_NINJA_CASTLE
   if (NEO_TOKYO_MOB_RANGES.some(([min, max]) => id >= min && id <= max)) return MOB_API_NEO_TOKYO
   return MOB_API
 }
