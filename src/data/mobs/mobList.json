@@ -5796,7 +5796,7 @@
   {
     "id": 9400100,
     "name": "Extra A",
-    "koreanName": "똘마니 A",
+    "koreanName": "수하A",
     "level": 45,
     "isBoss": false,
     "foundAt": [
@@ -5806,7 +5806,7 @@
   {
     "id": 9400101,
     "name": "Extra B",
-    "koreanName": "똘마니 B",
+    "koreanName": "수하B",
     "level": 47,
     "isBoss": false,
     "foundAt": [
@@ -5816,7 +5816,7 @@
   {
     "id": 9400102,
     "name": "Extra C",
-    "koreanName": "똘마니 C",
+    "koreanName": "수하C",
     "level": 50,
     "isBoss": false,
     "foundAt": [
@@ -5826,7 +5826,7 @@
   {
     "id": 9400103,
     "name": "Extra D",
-    "koreanName": "똘마니 D",
+    "koreanName": "수하D",
     "level": 72,
     "isBoss": false,
     "foundAt": [
@@ -5836,7 +5836,7 @@
   {
     "id": 9400110,
     "name": "Leader A",
-    "koreanName": "간부 A",
+    "koreanName": "간부A",
     "level": 62,
     "isBoss": false,
     "foundAt": [
@@ -5846,7 +5846,7 @@
   {
     "id": 9400111,
     "name": "Leader B",
-    "koreanName": "간부 B",
+    "koreanName": "간부B",
     "level": 64,
     "isBoss": false,
     "foundAt": [
@@ -5866,7 +5866,7 @@
   {
     "id": 9400121,
     "name": "Female Boss",
-    "koreanName": "누님",
+    "koreanName": "여두목",
     "level": 130,
     "isBoss": true,
     "foundAt": [
@@ -5876,7 +5876,7 @@
   {
     "id": 9400112,
     "name": "Bodyguard A",
-    "koreanName": "보디가드 A",
+    "koreanName": "보디가드A",
     "level": 152,
     "isBoss": true,
     "foundAt": [
@@ -5886,7 +5886,7 @@
   {
     "id": 9400113,
     "name": "Bodyguard B",
-    "koreanName": "보디가드 B",
+    "koreanName": "보디가드B",
     "level": 155,
     "isBoss": true,
     "foundAt": [
@@ -5906,7 +5906,7 @@
   {
     "id": 9400407,
     "name": "Toad",
-    "koreanName": "미니 두꺼비",
+    "koreanName": "미니꺼비",
     "level": 130,
     "isBoss": false,
     "foundAt": [
@@ -5926,7 +5926,7 @@
   {
     "id": 9400409,
     "name": "Castellan Toad",
-    "koreanName": "두꺼비 영주",
+    "koreanName": "영주 두꺼비",
     "level": 180,
     "isBoss": true,
     "foundAt": [
