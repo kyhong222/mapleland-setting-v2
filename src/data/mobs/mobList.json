@@ -5792,5 +5792,145 @@
     "foundAt": [
       "무릉도장"
     ]
+  },
+  {
+    "id": 9400100,
+    "name": "Extra A",
+    "koreanName": "똘마니 A",
+    "level": 45,
+    "isBoss": false,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400101,
+    "name": "Extra B",
+    "koreanName": "똘마니 B",
+    "level": 47,
+    "isBoss": false,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400102,
+    "name": "Extra C",
+    "koreanName": "똘마니 C",
+    "level": 50,
+    "isBoss": false,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400103,
+    "name": "Extra D",
+    "koreanName": "똘마니 D",
+    "level": 72,
+    "isBoss": false,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400110,
+    "name": "Leader A",
+    "koreanName": "간부 A",
+    "level": 62,
+    "isBoss": false,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400111,
+    "name": "Leader B",
+    "koreanName": "간부 B",
+    "level": 64,
+    "isBoss": false,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400120,
+    "name": "Male Boss",
+    "koreanName": "두목",
+    "level": 95,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400121,
+    "name": "Female Boss",
+    "koreanName": "누님",
+    "level": 130,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400112,
+    "name": "Bodyguard A",
+    "koreanName": "보디가드 A",
+    "level": 152,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400113,
+    "name": "Bodyguard B",
+    "koreanName": "보디가드 B",
+    "level": 155,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400300,
+    "name": "The Boss",
+    "koreanName": "대보스",
+    "level": 175,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400407,
+    "name": "Toad",
+    "koreanName": "미니 두꺼비",
+    "level": 130,
+    "isBoss": false,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400408,
+    "name": "Castellan",
+    "koreanName": "영주",
+    "level": 180,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
+  },
+  {
+    "id": 9400409,
+    "name": "Castellan Toad",
+    "koreanName": "두꺼비 영주",
+    "level": 180,
+    "isBoss": true,
+    "foundAt": [
+      "해외여행: 일본"
+    ]
   }
 ]
