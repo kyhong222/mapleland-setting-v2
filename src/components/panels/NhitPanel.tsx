@@ -101,6 +101,11 @@ const LUCKY_SKILLS = new Set([4001344, 14001004, 4121007, 14111005])
 /** 피스트(바이퍼 5121007·스트라이커 15111004) — 6타 중 5타 ×2, 6타 ×4 (7단계 타수배율) */
 const FIST_SKILLS = new Set([5121007, 15111004])
 const FIST_HIT_MULT = [1, 1, 1, 1, 2, 4]
+/**
+ * 데몰리션(버커니어 5121004) — 마지막 타격은 항상 스턴 마스터리 크리로 들어간다(인게임 규칙).
+ * 스턴 마스터리 판정이라 보스에게는 붙지 않는다. 기본 항목과 (스턴) 항목 모두 같다.
+ */
+const STUN_LAST_HIT_CRIT_SKILLS = new Set([5121004])
 /** 최대 콤보 카운터(5~10) 소모 시 카운터 뎀증 배율 (docs §4) */
 const MAX_COUNTER_MULT = 2.5
 /** 소환수 데미지 옆 속성 반응 표기 (보통은 빈칸) */
@@ -216,6 +221,14 @@ export default function NhitPanel() {
     return w?.base.effects.attackSpeed ?? 6
   })()
 
+  /** 스턴 마스터리가 실제로 켜져 있는지 (꺼져 있으면 변형 스킬도 기본 스킬과 같다) */
+  const hasStunBonus = (stunEffects.criticalP ?? 0) > 0 || (stunEffects.criticalDamage ?? 0) > 0
+  /**
+   * 보스는 스턴에 걸리지 않는다 → 스턴 마스터리 크리가 절대 터지지 않는다.
+   * (스턴) 변형·자체 스턴 확률(에너지 버스터)·데몰리션 막타 크리 모두 스턴 판정이라 함께 꺼진다.
+   */
+  const stunImmune = !!monster?.isBoss
+
   /**
    * 임의 스킬(sk, lv)의 1회 시전 데미지 분포 계산 — 메인/추가스킬 공용.
    * 캐릭터 스탯·버프·차지·크리·몬스터 방어를 모두 반영. 데미지 산출 불가 시 null.
@@ -312,6 +325,14 @@ export default function NhitPanel() {
       critMult = critDmgTotal > 0 && effSkillPercent > 0 ? (effSkillPercent + critDmgTotal) / effSkillPercent : 1
     }
     const critProb = critChance > 0 && critMult > 1 ? critChance / 100 : 0
+    // 데몰리션 막타: 스턴 마스터리 크리 확정. 추뎀은 스턴 상태 크리와 같다(샤프아이즈 등 + 스턴 마스터리)
+    const stunCritDmg = (effects.criticalDamage ?? 0) + (stunEffects.criticalDamage ?? 0)
+    const stunCritMult = isMagic
+      ? (stunCritDmg > 100 ? 1 + (stunCritDmg - 100) / 100 : 1)
+      : (stunCritDmg > 0 && effSkillPercent > 0 ? (effSkillPercent + stunCritDmg) / effSkillPercent : 1)
+    const forcedCrit = STUN_LAST_HIT_CRIT_SKILLS.has(baseId) && hasStunBonus && !stunImmune && stunCritMult > 1
+      ? { line: skillLineCount(sk, lv) - 1, critMult: stunCritMult }
+      : undefined
 
     // 차지(속성 부여) — 팔라딘(메인/보조) / 스트라이커 라이트닝 차지 / 소울마스터 소울차지.
     // 셋 다 속성반응과 데미지 계수를 하나로 합친 통합 배율(chargeMultiplier)을 쓴다.
@@ -422,20 +443,19 @@ export default function NhitPanel() {
       lineBase,
       hitMultipliers,
       shadowRatio,
+      forcedCrit,
     })
     return { cast, att, effSkillPercent, spellAtk, isMagic, elements, displayMult, charge, hitMultipliers }
   }
-
-  /** 스턴 마스터리가 실제로 켜져 있는지 (꺼져 있으면 변형 스킬도 기본 스킬과 같다) */
-  const hasStunBonus = (stunEffects.criticalP ?? 0) > 0 || (stunEffects.criticalDamage ?? 0) > 0
 
   /**
    * 스킬 1회 시전 결과 — 변형에 따라 스턴 상황을 반영한다.
    *  - 기본 스킬 / (스턴): 스턴 여부를 하나로 고정해 한 번만 계산
    *  - (단독 운용): 스턴 확률만큼 두 분포를 섞는다 (variants.ts stunHitRatio)
+   *  - 대상이 보스면 스턴 비율은 항상 0 (stunImmune)
    */
   const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
-    const ratio = hasStunBonus ? stunHitRatio(sk.id, lv) : 0
+    const ratio = hasStunBonus && !stunImmune ? stunHitRatio(sk.id, lv) : 0
     if (ratio <= 0 || ratio >= 1) return buildCastAt(sk, lv, ratio >= 1, coef, keydown)
     const off = buildCastAt(sk, lv, false, coef, keydown)
     const on = buildCastAt(sk, lv, true, coef, keydown)
@@ -577,9 +597,16 @@ export default function NhitPanel() {
   /** 스턴이 걸리는 스킬을 골랐을 때의 안내 문구 (스턴 마스터리가 어떻게 들어가는지) */
   const stunNote = (() => {
     if (!selectedSkill) return null
+    if (STUN_LAST_HIT_CRIT_SKILLS.has(baseSkillId(selectedSkill.id))) {
+      if (!hasStunBonus) return '스턴 마스터리를 켜야 마지막 타격 크리가 적용됩니다'
+      return stunImmune
+        ? '보스는 스턴에 걸리지 않아 마지막 타격의 스턴 마스터리 크리가 적용되지 않습니다'
+        : '마지막 타격은 스턴 마스터리 크리 확정'
+    }
     const ratio = stunHitRatio(selectedSkill.id, skillLevel)
     if (ratio <= 0) return null
     if (!hasStunBonus) return '스턴 마스터리를 켜야 차이가 생깁니다'
+    if (stunImmune) return '보스는 스턴에 걸리지 않아 스턴 마스터리 크리가 적용되지 않습니다'
     if (ratio >= 1) return '스턴 상태 가정 — 스턴 마스터리 크리 적용'
     return `자체 스턴 확률 ${Math.round(ratio * 100)}%만큼 스턴 마스터리 크리 적용`
   })()
@@ -660,7 +687,7 @@ export default function NhitPanel() {
           {stunNote && (
             <Typography
               variant="caption"
-              color={hasStunBonus ? 'success.main' : 'text.disabled'}
+              color={hasStunBonus && !stunImmune ? 'success.main' : 'text.disabled'}
               sx={{ display: 'block', mt: -0.5, mb: 1 }}
             >
               {stunNote}
