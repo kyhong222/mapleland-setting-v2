@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 (예외는 문의 알림·답변용 디스코드 봇 하나다 — `supabase/functions/feedback-discord`, 아래 "배포" 참고)
 
 코드 주석·커밋 메시지·UI는 모두 한국어다. 새 코드도 같은 톤을 유지할 것.
+**사용자에게 하는 답변·작업 보고·PR 본문도 한국어로 쓴다** (사용자가 한국어로 묻는다 — 영어로 답하지 말 것).
 
 ## 명령어
 
