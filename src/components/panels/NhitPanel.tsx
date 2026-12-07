@@ -428,14 +428,20 @@ export default function NhitPanel() {
 
   /** 스턴 마스터리가 실제로 켜져 있는지 (꺼져 있으면 변형 스킬도 기본 스킬과 같다) */
   const hasStunBonus = (stunEffects.criticalP ?? 0) > 0 || (stunEffects.criticalDamage ?? 0) > 0
+  /**
+   * 보스는 스턴에 걸리지 않는다 → 스턴 마스터리 크리가 절대 터지지 않는다.
+   * (스턴) 변형·자체 스턴 확률(에너지 버스터)·데몰리션 막타 크리 모두 스턴 판정이라 함께 꺼진다.
+   */
+  const stunImmune = !!monster?.isBoss
 
   /**
    * 스킬 1회 시전 결과 — 변형에 따라 스턴 상황을 반영한다.
    *  - 기본 스킬 / (스턴): 스턴 여부를 하나로 고정해 한 번만 계산
    *  - (단독 운용): 스턴 확률만큼 두 분포를 섞는다 (variants.ts stunHitRatio)
+   *  - 대상이 보스면 스턴 비율은 항상 0 (stunImmune)
    */
   const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
-    const ratio = hasStunBonus ? stunHitRatio(sk.id, lv) : 0
+    const ratio = hasStunBonus && !stunImmune ? stunHitRatio(sk.id, lv) : 0
     if (ratio <= 0 || ratio >= 1) return buildCastAt(sk, lv, ratio >= 1, coef, keydown)
     const off = buildCastAt(sk, lv, false, coef, keydown)
     const on = buildCastAt(sk, lv, true, coef, keydown)
@@ -580,6 +586,7 @@ export default function NhitPanel() {
     const ratio = stunHitRatio(selectedSkill.id, skillLevel)
     if (ratio <= 0) return null
     if (!hasStunBonus) return '스턴 마스터리를 켜야 차이가 생깁니다'
+    if (stunImmune) return '보스는 스턴에 걸리지 않아 스턴 마스터리 크리가 적용되지 않습니다'
     if (ratio >= 1) return '스턴 상태 가정 — 스턴 마스터리 크리 적용'
     return `자체 스턴 확률 ${Math.round(ratio * 100)}%만큼 스턴 마스터리 크리 적용`
   })()
@@ -660,7 +667,7 @@ export default function NhitPanel() {
           {stunNote && (
             <Typography
               variant="caption"
-              color={hasStunBonus ? 'success.main' : 'text.disabled'}
+              color={hasStunBonus && !stunImmune ? 'success.main' : 'text.disabled'}
               sx={{ display: 'block', mt: -0.5, mb: 1 }}
             >
               {stunNote}
