@@ -75,12 +75,12 @@ const SKILL_CHARGES: Record<string, { id: number; element: ChargeElement }> = {
 /** 변형 스킬(…(스턴) 등)은 아이콘이 따로 없으므로 원래 스킬 id로 받는다 */
 const skillIconSrc = (id: number) => `/skill-icons/${baseSkillId(id)}.png`
 const hideOnError = (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.visibility = 'hidden' }
-const pct = (n: number) => `${(n * 100).toFixed(1)}%`
 /**
- * 확률 내림 표기 — 정말 확실할 때(부동소수 오차 범위)만 100%, 그 외에는 소수 첫째 자리 아래를 버린다.
- * 반올림하면 99.96%가 '100.0%'로 보여 확킬(최솟값끼리도 처치)과 구분이 안 된다(다음 차징 확킬 표).
+ * 확률 내림 표기 — 정말 확실할 때(부동소수 오차 범위)만 100%, 그 외에는 소수 둘째 자리 아래를 버린다.
+ * 반올림하면 99.996%가 '100.0%'로 보여 확킬(최솟값끼리도 처치)과 구분이 안 된다
+ * (N방 확률표 · 다음 차징 확킬 표 공용).
  */
-const pctFloor = (n: number) => (n >= 1 - 1e-9 ? '100%' : `${(Math.floor(n * 1000 + 1e-6) / 10).toFixed(1)}%`)
+const pctFloor = (n: number) => (n >= 1 - 1e-9 ? '100%' : `${(Math.floor(n * 10000 + 1e-6) / 100).toFixed(2)}%`)
 
 /** 패닉/코마(검·도끼/둔기, 히어로·소마) — 콤보 카운터 전량 소모형 */
 const COMA_PANIC = new Set([1111003, 1111004, 1111005, 1111006, 11111002, 11111003])
@@ -832,9 +832,9 @@ export default function NhitPanel() {
                     방컷 확률 (HP {result.hp.toLocaleString()})
                   </Typography>
                   <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 0.25 }}>
-                    {result.hasPreCast && result.nhit.zero >= 0.0005 && <Row label="0방 (추가스킬만)" value={pct(result.nhit.zero)} />}
-                    {result.nhit.exact.map((p, i) => (p >= 0.0005 ? <Row key={i} label={`${i + 1}방`} value={pct(p)} /> : null))}
-                    {result.nhit.over >= 0.0005 && <Row label="11방+" value={pct(result.nhit.over)} />}
+                    {result.hasPreCast && result.nhit.zero >= 0.0005 && <Row label="0방 (추가스킬만)" value={pctFloor(result.nhit.zero)} />}
+                    {result.nhit.exact.map((p, i) => (p >= 0.0005 ? <Row key={i} label={`${i + 1}방`} value={pctFloor(p)} /> : null))}
+                    {result.nhit.over >= 0.0005 && <Row label="11방+" value={pctFloor(result.nhit.over)} />}
                   </Box>
                   {/* 추가스킬을 넣었을 때 무엇을 세는 타수인지는 아래 preCastNote가 설명한다 */}
                   <Row label="기대 처치 타수" value={result.nhit.over >= 0.9995 ? '알 수 없음' : `${result.nhit.meanHits.toFixed(2)}방`} strong />
