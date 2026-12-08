@@ -199,12 +199,6 @@ export interface CastDamageParams {
    * 방어 차감이 빠져 데미지가 과대평가됐다.
    */
   shadowRatio?: number
-  /**
-   * 확정 크리 라인 — 그 라인은 크리 판정 난수와 무관하게 항상 이 배율의 크리로 들어간다.
-   * 데몰리션 마지막 타격의 스턴 마스터리 크리용(docs/nhit-dpm.md §6 스턴 마스터리).
-   * 배율은 그 라인에 붙는 크리 추뎀을 모두 합친 값이다(critMult와 같은 단위).
-   */
-  forcedCrit?: { line: number; critMult: number }
 }
 
 export interface CastResult {
@@ -415,16 +409,8 @@ export function computeCast(p: CastDamageParams): CastResult | null {
   // 크리 배율이 1이면 크리와 논크리가 같으므로 갈래를 나눌 필요가 없다
   const hasCrit = critProb > 0 && p.critMult > 1
 
-  /**
-   * base 범위 하나를 모션 성분(논크리·크리 범위 쌍)으로.
-   * 확정 크리 라인은 논크리·크리 갈래가 모두 확정 크리 범위라, 크리 난수가 무엇이든 크리로 들어간다.
-   * 데미지 난수는 다른 라인과 그대로 공유하므로 난수 순환(assembleCast)은 손대지 않는다.
-   */
-  const motionOf = (base: DamageRange, weight: number, postClampMult = 1, lineIdx = -1) => {
-    if (p.forcedCrit && p.forcedCrit.line === lineIdx) {
-      const forced = finalOf(base, Math.max(1, p.forcedCrit.critMult), postClampMult)
-      return { weight, normal: forced, crit: forced }
-    }
+  /** base 범위 하나를 모션 성분(논크리·크리 범위 쌍)으로 */
+  const motionOf = (base: DamageRange, weight: number, postClampMult = 1) => {
     const normal = finalOf(base, 1, postClampMult)
     return { weight, normal, crit: hasCrit ? finalOf(base, p.critMult, postClampMult) : normal }
   }
@@ -447,18 +433,18 @@ export function computeCast(p: CastDamageParams): CastResult | null {
     // 마법: 모션 무관. attackCount만큼 같은 범위의 라인 (매직 클로 2타, 배틀메이지 블로우 3~6타)
     const range = calcMagic(p.magic ?? 0, p.int ?? 0, p.spellAtk ?? 0, p.mastery ?? 1)
     const n = Math.max(1, p.attackCount || 1)
-    for (let i = 0; i < n; i++) push([motionOf(range, 1, postMultOf(i), i)])
+    for (let i = 0; i < n; i++) push([motionOf(range, 1, postMultOf(i))])
   } else if (p.lineBase) {
     // 예외식(럭세/트스): 모션 무관 고정 base를 attackCount 라인으로
     const n = Math.max(1, p.attackCount || 1)
-    for (let i = 0; i < n; i++) push([motionOf(p.lineBase, 1, postMultOf(i), i)])
+    for (let i = 0; i < n; i++) push([motionOf(p.lineBase, 1, postMultOf(i))])
   } else {
     const lines = skillMotionLines(p.skillId, p.weaponType, p.attackCount)
     if (!lines) return null
     lines.forEach((comps, lineIdx) => {
       push(comps.map(({ weight, mult }) => motionOf(
         physRange(p.primary ?? 0, p.secondary ?? 0, mult, p.watk ?? 0, p.mastery ?? 1),
-        weight, postMultOf(lineIdx), lineIdx,
+        weight, postMultOf(lineIdx),
       )))
     })
   }
