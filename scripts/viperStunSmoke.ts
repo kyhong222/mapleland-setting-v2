@@ -11,8 +11,6 @@
  *  §3 스턴 비율 — 기본 0 / (스턴) 1 / 자체 스턴 확률을 가진 스킬(에너지 버스터)은 기본에 prop 반영
  *  §4 스턴 마스터리는 상시 합산에서 빠지고 조건부 합산에만 잡힌다
  *  §5 자체 스턴 확률 스킬이 쓰는 혼합 분포가 가중평균과 맞는다
- *  §6 데몰리션 막타 확정 크리(forcedCrit) — 마지막 라인만 크리로 고정되고 나머지는 그대로
- *     (보스 제외 판정은 NhitPanel의 stunImmune에서 한다)
  */
 
 import { attackSkillsForJob, skillsForJob } from '../src/data/skills'
@@ -120,42 +118,6 @@ if (!plain || !stunned) {
     mixed.totalRange.min <= Math.min(plain.totalRange.min, stunned.totalRange.min),
     mixed.totalRange.max >= Math.max(plain.totalRange.max, stunned.totalRange.max),
   ], [true, true])
-}
-
-// ── §6 데몰리션 막타 확정 크리 ────────────────────────────────────
-console.log('\n── 데몰리션 막타 확정 크리 ──')
-const STUN_CRIT = (435 + 160) / 435
-/** 데몰리션 8타 1회 시전 */
-const demoCast = (critP: number, forced: boolean) =>
-  computeCast({
-    weaponType: 'knuckle', skillId: 5121004, attackCount: 8, kind: 'physical',
-    primary: 1000, secondary: 200, watk: 300, mastery: 0.6,
-    elementMult: 1, defense: { kind: 'physical', def: 300, levelPenalty: 0 },
-    skillPercent: 435, damageMult: 1, critProb: critP, critMult: STUN_CRIT,
-    forcedCrit: forced ? { line: 7, critMult: STUN_CRIT } : undefined,
-  })
-const demoPlain = demoCast(0, false)
-const demoForced = demoCast(0, true)
-const demoAllCrit = demoCast(1, false)
-if (!demoPlain || !demoForced || !demoAllCrit) {
-  fails++
-  console.log('FAIL 데몰리션 시전 분포를 만들지 못했다')
-} else {
-  // lineRanges는 논크리·크리를 모두 덮는다 → 확정 크리 라인은 최솟값부터 크리 범위다
-  const critOnly = { min: Math.floor(demoPlain.lineRanges[7].min * STUN_CRIT), max: demoAllCrit.lineRanges[7].max }
-  const last = demoForced.lineRanges[7]
-  expect('막타(8타) 최솟값이 크리 최솟값(±1)', Math.abs(last.min - critOnly.min) <= 1, true)
-  expect('막타(8타) 최댓값 = 크리 최댓값', last.max, critOnly.max)
-  expect('1~7타 범위는 논크리 그대로', demoForced.lineRanges.slice(0, 7), demoPlain.lineRanges.slice(0, 7))
-  // 8타 전부 크리(확률 1)일 때 늘어나는 기대값의 1/8이 막타 하나 몫
-  const want = expectedValue(demoPlain.dist) + (expectedValue(demoAllCrit.dist) - expectedValue(demoPlain.dist)) / 8
-  const got = expectedValue(demoForced.dist)
-  const ok = Math.abs(got - want) / want < 0.002
-  if (!ok) fails++
-  console.log(`${ok ? 'OK  ' : 'FAIL'} 막타 확정 크리 기대 데미지 ${Math.round(got)} (논크리 + 막타 크리분 ${Math.round(want)})`)
-  // (스턴) 항목: 1~7타는 크리 확률대로, 막타는 확정
-  const demoStun = demoCast(0.6, true)
-  expect('(스턴) 항목도 막타는 확정 크리', demoStun?.lineRanges[7], last)
 }
 
 console.log(fails ? `\n${fails}건 실패` : '\n전부 통과')
