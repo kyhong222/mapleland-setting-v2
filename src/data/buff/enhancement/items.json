@@ -303,5 +303,16 @@
       "pdef": 30
     },
     "icon": "/buff-icons/2022110.png"
+  },
+  {
+    "id": "2022078",
+    "type": "item",
+    "name": "농축 특제 제로 소다 알약",
+    "effects": {
+      "pad": 15,
+      "mad": 15,
+      "pdef": 15
+    },
+    "icon": "/buff-icons/2022078.png"
   }
 ]

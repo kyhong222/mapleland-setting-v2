@@ -1,0 +1,43 @@
+import type { Notice } from './types'
+
+/** 크리스마스 이벤트 — 크리스마스 견장 · 전용 혼돈의 주문서 · 농축 특제 제로 소다 알약 · 이벤트 장비 */
+const notice: Notice = {
+  id: '2026-12-christmas',
+  title: '261210 크리스마스 이벤트 아이템 · 도핑 추가',
+  date: '2026-12-10',
+  autoOpen: true,
+  expiresAt: '2027-01-07',
+  blocks: [
+    { type: 'text', text: '크리스마스 이벤트로 추가된 아이템과 도핑을 반영했습니다.' },
+
+    { type: 'heading', text: '1. 크리스마스 견장' },
+    {
+      type: 'items',
+      view: 'icons',
+      items: [{ id: 91152085 }, { id: 92152085 }, { id: 93152085 }, { id: 94152085 }, { id: 95152085 }, { id: 96152085 }],
+    },
+    {
+      type: 'list',
+      items: [
+        '공격력 · 마력 · STR · DEX · INT · LUK 6종입니다. STR · DEX · INT · LUK는 +5, 공격력 · 마력은 +1이고 업그레이드 가능 횟수는 4회입니다.',
+        '전용 주문서 크리스마스 견장 전용 혼돈의 주문서(60%, 기존 능력치 +0~2)를 바를 수 있습니다. 확률 강화는 구현하지 않아 +0 · +1 · +2를 따로 고르는 방식입니다. +0은 업그레이드 횟수만 소모합니다.',
+      ],
+    },
+
+    { type: 'heading', text: '2. 농축 특제 제로 소다 알약' },
+    { type: 'image', src: '/buff-icons/2022078.png', alt: '농축 특제 제로 소다 알약 아이콘', width: 27 },
+    { type: 'text', text: '도핑 목록에 추가했습니다. 공격력 · 마력 · 방어력이 각각 15 오릅니다(추가 공격력 · 추가 마력이 아닙니다).' },
+
+    { type: 'heading', text: '3. 이벤트 장비' },
+    { type: 'items', view: 'cards', items: [{ id: 1442046 }, { id: 91032013 }, { id: 92032013 }, { id: 1092040 }, { id: 1002225 }] },
+    { type: 'text', text: '눈꽃 방패는 강화보석을 1개만 부여할 수 있습니다.' },
+
+    {
+      type: 'callout',
+      tone: 'info',
+      text: '수치가 인게임과 다르거나 오류를 발견하시면 상단의 "문의하기"로 알려주세요.',
+    },
+  ],
+}
+
+export default notice

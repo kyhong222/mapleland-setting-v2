@@ -12,5 +12,65 @@
     "reqLevel": 10,
     "iconUrl": "https://maplestory.io/api/KMS/384/item/1152052/icon",
     "tuc": 0
+  },
+  {
+    "id": 91152085,
+    "name": "크리스마스 견장 (공격력)",
+    "slot": "shoulder",
+    "effects": {
+      "pad": 1
+    },
+    "iconUrl": "https://maplestory.io/api/KMS/384/item/1152085/icon",
+    "tuc": 4
+  },
+  {
+    "id": 92152085,
+    "name": "크리스마스 견장 (마력)",
+    "slot": "shoulder",
+    "effects": {
+      "mad": 1
+    },
+    "iconUrl": "https://maplestory.io/api/KMS/384/item/1152085/icon",
+    "tuc": 4
+  },
+  {
+    "id": 93152085,
+    "name": "크리스마스 견장 (STR)",
+    "slot": "shoulder",
+    "effects": {
+      "STR": 5
+    },
+    "iconUrl": "https://maplestory.io/api/KMS/384/item/1152085/icon",
+    "tuc": 4
+  },
+  {
+    "id": 94152085,
+    "name": "크리스마스 견장 (DEX)",
+    "slot": "shoulder",
+    "effects": {
+      "DEX": 5
+    },
+    "iconUrl": "https://maplestory.io/api/KMS/384/item/1152085/icon",
+    "tuc": 4
+  },
+  {
+    "id": 95152085,
+    "name": "크리스마스 견장 (INT)",
+    "slot": "shoulder",
+    "effects": {
+      "INT": 5
+    },
+    "iconUrl": "https://maplestory.io/api/KMS/384/item/1152085/icon",
+    "tuc": 4
+  },
+  {
+    "id": 96152085,
+    "name": "크리스마스 견장 (LUK)",
+    "slot": "shoulder",
+    "effects": {
+      "LUK": 5
+    },
+    "iconUrl": "https://maplestory.io/api/KMS/384/item/1152085/icon",
+    "tuc": 4
   }
 ]
