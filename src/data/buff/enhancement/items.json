@@ -319,9 +319,9 @@
     "type": "item",
     "name": "특제 제로 소다 알약",
     "effects": {
-      "pad": 10,
-      "mad": 10,
-      "pdef": 10
+      "pad": 12,
+      "mad": 12,
+      "pdef": 12
     },
     "icon": "/buff-icons/2022077.png"
   },
