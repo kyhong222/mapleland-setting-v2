@@ -29,7 +29,7 @@ const notice: Notice = {
     { type: 'text', text: '도핑 목록에 추가했습니다. 공격력 · 마력 · 방어력이 각각 15 오릅니다(추가 공격력 · 추가 마력이 아닙니다).' },
 
     { type: 'heading', text: '3. 이벤트 장비' },
-    { type: 'items', view: 'cards', items: [{ id: 1442046 }, { id: 91032013 }, { id: 92032013 }, { id: 1092040 }, { id: 1002225 }] },
+    { type: 'items', view: 'cards', items: [{ id: 1442046 }, { id: 9032233 }, { id: 9032234 }, { id: 1092040 }, { id: 1002225 }] },
 
     { type: 'heading', text: '4. 행복한 마을 몬스터 추가' },
     {
