@@ -21,7 +21,7 @@ import { getMonster } from '../../data/mobs'
 import { lookupStandardPDD } from '../../data/standardPDD'
 import { physicalIncoming, applyDefenses, monsterSkillIncoming, magicGuardMpCost, MAGIC_GUARD_IDS } from '../../domain/incomingDamage'
 import type { IncomingRange, IncomingType } from '../../domain/incomingDamage'
-import { monsterRenderUrl } from '../../domain/monster'
+import { mobSpriteId, monsterRenderUrl } from '../../domain/monster'
 
 /** 피격 감소에 관여하는 스킬 배지 */
 interface DefBadge { id: string; name: string; icon?: string; types: Set<IncomingType> }
@@ -69,7 +69,7 @@ function SkillMotion({ mobId, skillKey, children }: { mobId: number; skillKey: s
             onLoad={() => setLoaded(true)}
             onError={(e) => {
               const img = e.currentTarget
-              if (img.src.includes('/gms/82/')) img.src = `https://maplestory.io/api/gms/200/mob/${mobId}/render/${skillKey}`
+              if (img.src.includes('/gms/82/')) img.src = `https://maplestory.io/api/gms/200/mob/${mobSpriteId(mobId)}/render/${skillKey}`
               else setError(true)
             }}
           />

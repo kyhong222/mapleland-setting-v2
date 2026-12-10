@@ -5932,5 +5932,125 @@
     "foundAt": [
       "해외여행: 일본"
     ]
+  },
+  {
+    "id": 9500144,
+    "name": "Ice Snail",
+    "koreanName": "아이스 달팽이",
+    "level": 32,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500151,
+    "name": "Merry Slime",
+    "koreanName": "메-리 슬라임",
+    "level": 35,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500152,
+    "name": "Merry Mushroom",
+    "koreanName": "메-리 버섯",
+    "level": 38,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500143,
+    "name": "Merry Pig",
+    "koreanName": "메-리 돼지",
+    "level": 38,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500146,
+    "name": "Ice Sparker",
+    "koreanName": "아이스 스파커",
+    "level": 68,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500145,
+    "name": "Ice Freezer",
+    "koreanName": "아이스 프리져",
+    "level": 72,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500153,
+    "name": "Ice Pepe",
+    "koreanName": "아이스 페페",
+    "level": 73,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500154,
+    "name": "Ice Dark Pepe",
+    "koreanName": "아이스 다크페페",
+    "level": 78,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500148,
+    "name": "Ice Tortie",
+    "koreanName": "아이스 엄티",
+    "level": 75,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500150,
+    "name": "Ice Golem",
+    "koreanName": "아이스 골렘",
+    "level": 82,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500149,
+    "name": "Ice Dark Golem",
+    "koreanName": "아이스 다크골렘",
+    "level": 87,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
+    "id": 9500147,
+    "name": "Ice Yeti and Pepe",
+    "koreanName": "아이스 예티와 페페",
+    "level": 94,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
   }
 ]

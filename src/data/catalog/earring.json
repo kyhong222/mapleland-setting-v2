@@ -432,5 +432,39 @@
     "reqLevel": 40,
     "iconUrl": "https://maplestory.io/api/GMS/200/item/1032045/icon",
     "tuc": 5
+  },
+  {
+    "id": 9032233,
+    "name": "빨간 하트 귀고리",
+    "slot": "earring",
+    "effects": {
+      "STR": 1,
+      "DEX": 1,
+      "INT": 1,
+      "LUK": 1,
+      "hp": 10,
+      "mp": 10,
+      "mdef": 15
+    },
+    "reqLevel": 30,
+    "iconUrl": "https://maplestory.io/api/GMS/200/item/1032233/icon",
+    "tuc": 5
+  },
+  {
+    "id": 9032234,
+    "name": "파란 하트 귀고리",
+    "slot": "earring",
+    "effects": {
+      "STR": 1,
+      "DEX": 1,
+      "INT": 1,
+      "LUK": 1,
+      "hp": 10,
+      "mp": 10,
+      "mdef": 15
+    },
+    "reqLevel": 30,
+    "iconUrl": "https://maplestory.io/api/GMS/200/item/1032234/icon",
+    "tuc": 5
   }
 ]

@@ -7724,5 +7724,20 @@
     "iconUrl": "https://maplestory.io/api/jms/368/item/1492031/icon",
     "reqStr": 115,
     "reqDex": 325
+  },
+  {
+    "id": 1442046,
+    "name": "슈퍼 스노우보드",
+    "slot": "weapon",
+    "effects": {
+      "pad": 75,
+      "mad": 75,
+      "speed": 20,
+      "attackSpeed": 5
+    },
+    "reqLevel": 50,
+    "weaponType": "polearm",
+    "iconUrl": "https://maplestory.io/api/GMS/62/item/1442046/icon",
+    "tuc": 0
   }
 ]

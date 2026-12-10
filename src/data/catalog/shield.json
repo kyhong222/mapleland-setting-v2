@@ -556,5 +556,21 @@
     "iconUrl": "https://maplestory.io/api/jms/368/item/1092049/icon",
     "reqStr": 75,
     "reqDex": 150
+  },
+  {
+    "id": 1092040,
+    "name": "눈꽃 방패",
+    "slot": "shield",
+    "effects": {
+      "STR": 1,
+      "DEX": 1,
+      "INT": 1,
+      "LUK": 1,
+      "pdef": 12,
+      "mdef": 12
+    },
+    "reqLevel": 30,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1092040/icon",
+    "tuc": 7
   }
 ]

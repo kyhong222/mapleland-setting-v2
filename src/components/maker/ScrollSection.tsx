@@ -29,6 +29,11 @@ function scrollIconSrc(def: ScrollDef | undefined, rate: ScrollRate): string {
   return itemId ? `https://maplestory.io/api/gms/62/item/${itemId}/icon` : RATE_ICON[rate]
 }
 
+/** 효과 문구 — 혼돈의 주문서 +0처럼 업횟만 쓰고 능력치가 안 오르는 항목도 있다 */
+function effectText(effects: AppliedScroll['effects']): string {
+  return formatEffects(effects) || '능력치 변화 없음'
+}
+
 function IconBtn({
   src,
   title,
@@ -102,7 +107,7 @@ export default function ScrollSection({ base, scrolls, onChange }: Props) {
             <IconBtn
               key={i}
               src={scrollIconSrc(getScroll(s.key), s.rate)}
-              title={`${nameOf(s.key)} ${s.rate}% · ${formatEffects(s.effects)} (클릭 제거)`}
+              title={`${nameOf(s.key)} ${s.rate}% · ${effectText(s.effects)} (클릭 제거)`}
               onClick={() => removeAt(i)}
             />
           ))
@@ -126,7 +131,7 @@ export default function ScrollSection({ base, scrolls, onChange }: Props) {
                   <IconBtn
                     key={o.rate}
                     src={scrollIconSrc(def, o.rate)}
-                    title={`${o.rate}% · ${formatEffects(o.effects)}`}
+                    title={`${o.rate}% · ${effectText(o.effects)}`}
                     disabled={full}
                     onClick={() => add(def.key, o.rate, o.effects)}
                   />
