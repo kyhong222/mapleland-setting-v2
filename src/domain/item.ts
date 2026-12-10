@@ -37,11 +37,6 @@ export interface ItemData {
   weaponElement?: string
   /** 강화보석 부여 불가 (메이플랜드 커스텀: 발록 신발 등) */
   noGem?: boolean
-  /**
-   * 강화보석 최대 개수 (메이플랜드 커스텀: 눈꽃 방패는 1개). 부위 용량보다 클 수는 없다.
-   * 미지정이면 부위 용량(GEM_SLOT_CAPACITY)을 따른다. 0으로 막을 때는 noGem을 쓸 것.
-   */
-  gemCap?: number
   /** maplestory.io 아이콘 URL */
   iconUrl?: string
 }

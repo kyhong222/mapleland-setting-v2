@@ -219,7 +219,6 @@ export default function ItemMakerDialog({ open, initial, onClose, onConfirm }: P
               gems={draft.gems}
               onChange={(gems) => setDraft((d) => ({ ...d, gems }))}
               noGem={base.noGem}
-              gemCap={base.gemCap}
             />
           </Stack>
         )}

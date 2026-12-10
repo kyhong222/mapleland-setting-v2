@@ -6,14 +6,12 @@
  * 규칙:
  *  - 한 장비에 보석 최대 3개. 같은 종류(GemType)는 등급 무관 1개만(상급 가넷+하급 가넷 불가).
  *  - 슬롯별 장착 가능 수 = 0 또는 3 (GEM_SLOT_CAPACITY, 추후 변경 가능).
- *  - 아이템이 더 줄일 수 있다 — noGem(0개)·gemCap(눈꽃 방패 1개). itemGemCapacity 참고.
  *  - 다이아몬드·사파이어는 무기 전용.
  */
 
 import type { EffectId, EffectMap } from './effects'
 import { sumEffects } from './effects'
 import type { SlotId } from './equipSlots'
-import type { ItemData } from './item'
 
 /** 보석 등급 (하급/중급/상급) */
 export type GemGrade = 'low' | 'mid' | 'high'
@@ -144,16 +142,6 @@ export function gemFee(gems: GemSelection[]): number {
 /** 슬롯의 보석 장착 가능 개수 */
 export function gemCapacity(slot: SlotId): number {
   return GEM_SLOT_CAPACITY[slot]
-}
-
-/**
- * 아이템 단위 보석 장착 가능 개수 — 부위 용량에 아이템 제한(noGem·gemCap)을 얹는다.
- * 눈꽃 방패처럼 방패여도 1개만 되는 아이템이 있다.
- */
-export function itemGemCapacity(item: Pick<ItemData, 'slot' | 'noGem' | 'gemCap'>): number {
-  if (item.noGem) return 0
-  const slotCap = gemCapacity(item.slot)
-  return item.gemCap == null ? slotCap : Math.min(item.gemCap, slotCap)
 }
 
 /** 슬롯에 보석을 장착할 수 있는지 */

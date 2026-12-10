@@ -1,6 +1,5 @@
 import { listScrollsForItem, listScrollsForSlot } from '../src/data/scrolls'
 import { getItem } from '../src/data/itemRepository'
-import { itemGemCapacity } from '../src/domain/maker'
 
 async function main() {
   const horntail = await getItem(1122000) // 혼테일의 목걸이
@@ -28,11 +27,6 @@ async function main() {
     const it = await getItem(id)
     const scrolls = it ? listScrollsForItem(it) : []
     console.log(`${it?.name}(${id}) ${JSON.stringify(it?.effects)} 업횟 ${it?.tuc} 혼돈 ${scrolls.length}종:`, scrolls.map((s) => JSON.stringify(s.options[0].effects)).join(' '))
-  }
-  // 눈꽃 방패 → 보석 1개, 일반 방패 → 3개
-  for (const id of [1092040, 1092005]) {
-    const it = await getItem(id)
-    console.log(`${it?.name}(${id}) 보석 칸:`, it ? itemGemCapacity(it) : '-')
   }
   // 메이플 모자 전 단계 → 투구 주문서 + 메이플 투구 주문서, 일반 모자 → 메이플 투구 주문서 없음
   for (const id of [1002508, 1002509, 1002510, 1002511, 1002758, 1002357]) {

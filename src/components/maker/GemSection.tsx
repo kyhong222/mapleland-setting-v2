@@ -6,7 +6,6 @@ import {
   GEM_GRADES,
   GEM_GRADE_LABELS,
   gemCapacity,
-  itemGemCapacity,
   gemsForSlot,
   gemEffect,
   gemIconUrl,
@@ -22,8 +21,6 @@ interface Props {
   onChange: (next: GemSelection[]) => void
   /** 강화보석 부여 불가 아이템 */
   noGem?: boolean
-  /** 아이템별 보석 최대 개수 (눈꽃 방패 1개) */
-  gemCap?: number
 }
 
 function IconBtn({
@@ -63,8 +60,8 @@ function IconBtn({
   )
 }
 
-export default function GemSection({ slot, gems, onChange, noGem, gemCap }: Props) {
-  const capacity = itemGemCapacity({ slot, noGem, gemCap })
+export default function GemSection({ slot, gems, onChange, noGem }: Props) {
+  const capacity = gemCapacity(slot)
 
   if (noGem) {
     return (
@@ -74,7 +71,7 @@ export default function GemSection({ slot, gems, onChange, noGem, gemCap }: Prop
     )
   }
 
-  if (gemCapacity(slot) === 0) {
+  if (capacity === 0) {
     return (
       <Typography variant="body2" color="text.disabled">
         보석을 적용할 수 없는 부위입니다.
