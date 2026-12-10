@@ -11804,7 +11804,7 @@
     "eva": 25,
     "exp": 479,
     "maxHP": 15200,
-    "elemAttr": "F3S2",
+    "elemAttr": "F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11858,7 +11858,7 @@
     "eva": 29,
     "exp": 1250,
     "maxHP": 28000,
-    "elemAttr": "F3S3",
+    "elemAttr": "F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11880,7 +11880,7 @@
     "eva": 26,
     "exp": 2000,
     "maxHP": 36000,
-    "elemAttr": "F3L3",
+    "elemAttr": "F3",
     "skills": {
       "attack1": {
         "type": 0
@@ -11901,7 +11901,7 @@
     "eva": 37,
     "exp": 2500,
     "maxHP": 43000,
-    "elemAttr": "F3H3",
+    "elemAttr": "F3",
     "skills": {
       "attack1": {
         "type": 0,
