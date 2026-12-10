@@ -307,11 +307,10 @@
   {
     "id": "2022076",
     "type": "item",
-    "name": "제로 소다 알약",
+    "name": "특제 소다",
     "effects": {
       "pad": 8,
-      "mad": 8,
-      "pdef": 8
+      "mad": 8
     },
     "icon": "/buff-icons/2022076.png"
   },
