@@ -25,15 +25,10 @@ const notice: Notice = {
     },
 
     { type: 'heading', text: '2. 소다 도핑 3종' },
-    {
-      type: 'list',
-      items: [
-        '특제 소다: 공격력 · 마력 +8',
-        '특제 제로 소다 알약: 공격력 · 마력 · 방어력 +12',
-        '농축 특제 제로 소다 알약: 공격력 · 마력 · 방어력 +15',
-      ],
-    },
     { type: 'text', text: '도핑 목록에 추가했습니다. 추가 공격력 · 추가 마력이 아니라 일반 도핑과 겹치지 않습니다(가장 높은 하나만 적용).' },
+    { type: 'image', src: '/notice-images/2026-12-soda-8.png', alt: '특제 소다 툴팁', width: 290, caption: '특제 소다: 공격력 · 마력 +8' },
+    { type: 'image', src: '/notice-images/2026-12-soda-12.png', alt: '특제 제로 소다 알약 툴팁', width: 292, caption: '특제 제로 소다 알약: 공격력 · 마력 · 방어력 +12' },
+    { type: 'image', src: '/notice-images/2026-12-soda-15.png', alt: '농축 특제 제로 소다 알약 툴팁', width: 294, caption: '농축 특제 제로 소다 알약: 공격력 · 마력 · 방어력 +15' },
 
     { type: 'heading', text: '3. 이벤트 장비' },
     { type: 'items', view: 'cards', items: [{ id: 94152085 }, { id: 1442046 }, { id: 9032233 }, { id: 9032234 }, { id: 1092040 }, { id: 1002225 }] },
