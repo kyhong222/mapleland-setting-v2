@@ -23,6 +23,11 @@ export interface ScrollOption {
   effects: EffectMap
   /** 원본 게임 아이템 id (아이콘/식별용). 커스텀 주문서는 없을 수 있음 */
   itemId?: number
+  /**
+   * 로컬 아이콘 경로(public/ 기준, 예: '/scroll-icons/x.png'). itemId보다 우선한다.
+   * 원작에 같은 그림이 없는 메이플랜드 오리지널 주문서용 — 인게임 캡처에서 잘라 둔다.
+   */
+  icon?: string
 }
 
 export interface ScrollDef {

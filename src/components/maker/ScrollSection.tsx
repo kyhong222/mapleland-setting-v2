@@ -23,10 +23,11 @@ const RATE_ICON: Record<ScrollRate, string> = {
   10: 'https://maplestory.io/api/gms/62/item/2044502/icon',
 }
 
-/** 주문서 아이콘: 전용 주문서(option.itemId)는 자체 아이콘, 그 외 확률별 기본 아이콘 */
+/** 주문서 아이콘: 로컬 아이콘(option.icon) → 원작 아이템(option.itemId) → 확률별 기본 아이콘 */
 function scrollIconSrc(def: ScrollDef | undefined, rate: ScrollRate): string {
-  const itemId = def?.options.find((o) => o.rate === rate)?.itemId
-  return itemId ? `https://maplestory.io/api/gms/62/item/${itemId}/icon` : RATE_ICON[rate]
+  const option = def?.options.find((o) => o.rate === rate)
+  if (option?.icon) return option.icon
+  return option?.itemId ? `https://maplestory.io/api/gms/62/item/${option.itemId}/icon` : RATE_ICON[rate]
 }
 
 /** 효과 문구 — 혼돈의 주문서 +0처럼 업횟만 쓰고 능력치가 안 오르는 항목도 있다 */
