@@ -30,7 +30,6 @@ const notice: Notice = {
 
     { type: 'heading', text: '3. 이벤트 장비' },
     { type: 'items', view: 'cards', items: [{ id: 1442046 }, { id: 91032013 }, { id: 92032013 }, { id: 1092040 }, { id: 1002225 }] },
-    { type: 'text', text: '눈꽃 방패는 강화보석을 1개만 부여할 수 있습니다.' },
 
     { type: 'heading', text: '4. 행복한 마을 몬스터 추가' },
     {
