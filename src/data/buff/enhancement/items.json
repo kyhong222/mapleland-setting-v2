@@ -305,6 +305,28 @@
     "icon": "/buff-icons/2022110.png"
   },
   {
+    "id": "2022076",
+    "type": "item",
+    "name": "제로 소다 알약",
+    "effects": {
+      "pad": 8,
+      "mad": 8,
+      "pdef": 8
+    },
+    "icon": "/buff-icons/2022076.png"
+  },
+  {
+    "id": "2022077",
+    "type": "item",
+    "name": "특제 제로 소다 알약",
+    "effects": {
+      "pad": 10,
+      "mad": 10,
+      "pdef": 10
+    },
+    "icon": "/buff-icons/2022077.png"
+  },
+  {
     "id": "2022078",
     "type": "item",
     "name": "농축 특제 제로 소다 알약",
