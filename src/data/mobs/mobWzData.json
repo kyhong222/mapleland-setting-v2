@@ -11722,5 +11722,187 @@
       141,
       200
     ]
+  },
+  "9500144": {
+    "id": 9500144,
+    "level": 32,
+    "PADamage": 90,
+    "MADamage": 0,
+    "PDDamage": 40,
+    "MDDamage": 40,
+    "acc": 70,
+    "eva": 12,
+    "exp": 62,
+    "maxHP": 1000
+  },
+  "9500151": {
+    "id": 9500151,
+    "level": 35,
+    "PADamage": 130,
+    "MADamage": 0,
+    "PDDamage": 110,
+    "MDDamage": 100,
+    "acc": 105,
+    "eva": 18,
+    "exp": 75,
+    "maxHP": 1400
+  },
+  "9500152": {
+    "id": 9500152,
+    "level": 38,
+    "PADamage": 125,
+    "MADamage": 0,
+    "PDDamage": 105,
+    "MDDamage": 125,
+    "acc": 130,
+    "eva": 18,
+    "exp": 85,
+    "maxHP": 1850
+  },
+  "9500143": {
+    "id": 9500143,
+    "level": 38,
+    "PADamage": 125,
+    "MADamage": 0,
+    "PDDamage": 105,
+    "MDDamage": 125,
+    "acc": 130,
+    "eva": 18,
+    "exp": 85,
+    "maxHP": 1850
+  },
+  "9500146": {
+    "id": 9500146,
+    "level": 68,
+    "PADamage": 230,
+    "MADamage": 210,
+    "PDDamage": 200,
+    "MDDamage": 220,
+    "acc": 160,
+    "eva": 27,
+    "exp": 378,
+    "maxHP": 12000,
+    "skills": {
+      "attack1": {
+        "type": 0
+      }
+    }
+  },
+  "9500145": {
+    "id": 9500145,
+    "level": 72,
+    "PADamage": 270,
+    "MADamage": 320,
+    "PDDamage": 320,
+    "MDDamage": 260,
+    "acc": 172,
+    "eva": 25,
+    "exp": 479,
+    "maxHP": 15200,
+    "elemAttr": "S2",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "magic": 1
+      }
+    }
+  },
+  "9500153": {
+    "id": 9500153,
+    "level": 73,
+    "PADamage": 280,
+    "MADamage": 315,
+    "PDDamage": 300,
+    "MDDamage": 320,
+    "acc": 160,
+    "eva": 28,
+    "exp": 488,
+    "maxHP": 15500
+  },
+  "9500148": {
+    "id": 9500148,
+    "level": 75,
+    "PADamage": 270,
+    "MADamage": 320,
+    "PDDamage": 250,
+    "MDDamage": 250,
+    "acc": 120,
+    "eva": 25,
+    "exp": 498,
+    "maxHP": 15800,
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "magic": 1
+      }
+    },
+    "castSkills": [
+      100
+    ]
+  },
+  "9500150": {
+    "id": 9500150,
+    "level": 82,
+    "PADamage": 360,
+    "MADamage": 400,
+    "PDDamage": 680,
+    "MDDamage": 480,
+    "acc": 150,
+    "eva": 29,
+    "exp": 1250,
+    "maxHP": 28000,
+    "elemAttr": "F3S3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "magic": 1
+      }
+    },
+    "castSkills": [
+      101
+    ]
+  },
+  "9500149": {
+    "id": 9500149,
+    "level": 87,
+    "PADamage": 388,
+    "MADamage": 430,
+    "PDDamage": 820,
+    "MDDamage": 465,
+    "acc": 160,
+    "eva": 26,
+    "exp": 2000,
+    "maxHP": 36000,
+    "elemAttr": "F3L3",
+    "skills": {
+      "attack1": {
+        "type": 0
+      }
+    },
+    "castSkills": [
+      114
+    ]
+  },
+  "9500147": {
+    "id": 9500147,
+    "level": 94,
+    "PADamage": 430,
+    "MADamage": 460,
+    "PDDamage": 820,
+    "MDDamage": 540,
+    "acc": 198,
+    "eva": 37,
+    "exp": 2500,
+    "maxHP": 43000,
+    "elemAttr": "H3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 300
+      }
+    },
+    "castSkills": [
+      114
+    ]
   }
 }

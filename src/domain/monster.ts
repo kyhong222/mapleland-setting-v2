@@ -152,14 +152,32 @@ function mobApiFor(id: number): string {
   return MOB_API
 }
 
+/**
+ * 그림만 다른 몹에서 빌려오는 몹 — id → 그림을 가져올 원작 몹 id.
+ * 행복한 마을 몹은 원작 코-크 타운 id를 쓰지만, 아이스 스파커·프리져·엄티는 대응하는
+ * 코-크 씰·플레이 씰·이글루 터틀이 메랜 인게임 그래픽과 너무 달라 원본 스파커·프리져·엄티 그림을 쓴다.
+ */
+const MOB_SPRITE_OVERRIDE: Readonly<Record<number, number>> = {
+  9500146: 4230123, // 아이스 스파커 → 스파커
+  9500145: 4230124, // 아이스 프리져 → 프리져
+  9500148: 4130101, // 아이스 엄티 → 엄티
+}
+
+/** 아이콘·렌더에 쓸 몹 id (그림을 빌려오는 몹이면 원본 id) */
+export function mobSpriteId(id: number): number {
+  return MOB_SPRITE_OVERRIDE[id] ?? id
+}
+
 /** 몬스터 아이콘 URL (maplestory.io mob 아이콘) */
 export function monsterIconUrl(id: number): string {
-  return `${mobApiFor(id)}/mob/${id}/icon`
+  const sprite = mobSpriteId(id)
+  return `${mobApiFor(sprite)}/mob/${sprite}/icon`
 }
 
 /** 몬스터 스킬 모션 렌더 URL (animation = attack1/move 등) */
 export function monsterRenderUrl(id: number, animation: string): string {
-  return `${mobApiFor(id)}/mob/${id}/render/${animation}`
+  const sprite = mobSpriteId(id)
+  return `${mobApiFor(sprite)}/mob/${sprite}/render/${animation}`
 }
 
 /** 몬스터 표시명 (한글 우선, 없으면 영문) */
