@@ -11911,5 +11911,24 @@
     "castSkills": [
       114
     ]
+  },
+  "9500154": {
+    "id": 9500154,
+    "level": 78,
+    "PADamage": 300,
+    "MADamage": 415,
+    "PDDamage": 265,
+    "MDDamage": 365,
+    "acc": 190,
+    "eva": 30,
+    "exp": 650,
+    "maxHP": 16000,
+    "elemAttr": "F3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 300
+      }
+    }
   }
 }

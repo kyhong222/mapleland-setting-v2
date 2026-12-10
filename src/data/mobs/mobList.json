@@ -6004,6 +6004,16 @@
     ]
   },
   {
+    "id": 9500154,
+    "name": "Ice Dark Pepe",
+    "koreanName": "아이스 다크페페",
+    "level": 78,
+    "isBoss": false,
+    "foundAt": [
+      "행복한 마을"
+    ]
+  },
+  {
     "id": 9500148,
     "name": "Ice Tortie",
     "koreanName": "아이스 엄티",
