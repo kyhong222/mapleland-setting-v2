@@ -2918,7 +2918,7 @@
     "MDDamage": 225,
     "acc": 200,
     "eva": 30,
-    "exp": 420,
+    "exp": 584,
     "maxHP": 7200,
     "elemAttr": "I2F3"
   },
@@ -3174,6 +3174,19 @@
     "maxHP": 7800,
     "elemAttr": "H3"
   },
+  "6230201": {
+    "id": 6230201,
+    "level": 64,
+    "PADamage": 177,
+    "MADamage": 0,
+    "PDDamage": 220,
+    "MDDamage": 240,
+    "acc": 210,
+    "eva": 31,
+    "exp": 777,
+    "maxHP": 7800,
+    "elemAttr": "H3"
+  },
   "6230300": {
     "id": 6230300,
     "level": 66,
@@ -3334,6 +3347,52 @@
       102
     ]
   },
+  "6300001": {
+    "id": 6300001,
+    "level": 65,
+    "PADamage": 182,
+    "MADamage": 270,
+    "PDDamage": 170,
+    "MDDamage": 245,
+    "acc": 110,
+    "eva": 24,
+    "exp": 481,
+    "maxHP": 11000,
+    "elemAttr": "I2F3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 270
+      }
+    },
+    "castSkills": [
+      100,
+      102
+    ]
+  },
+  "6300002": {
+    "id": 6300002,
+    "level": 65,
+    "PADamage": 182,
+    "MADamage": 270,
+    "PDDamage": 170,
+    "MDDamage": 245,
+    "acc": 110,
+    "eva": 24,
+    "exp": 619,
+    "maxHP": 11000,
+    "elemAttr": "I2F3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 270
+      }
+    },
+    "castSkills": [
+      100,
+      102
+    ]
+  },
   "6300003": {
     "id": 6300003,
     "level": 67,
@@ -3425,6 +3484,52 @@
     "acc": 130,
     "eva": 26,
     "exp": 409,
+    "maxHP": 13000,
+    "elemAttr": "H3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 290
+      }
+    },
+    "castSkills": [
+      100,
+      102
+    ]
+  },
+  "6400001": {
+    "id": 6400001,
+    "level": 68,
+    "PADamage": 210,
+    "MADamage": 290,
+    "PDDamage": 190,
+    "MDDamage": 270,
+    "acc": 130,
+    "eva": 26,
+    "exp": 589,
+    "maxHP": 13000,
+    "elemAttr": "H3",
+    "skills": {
+      "attack1": {
+        "type": 0,
+        "PADamage": 290
+      }
+    },
+    "castSkills": [
+      100,
+      102
+    ]
+  },
+  "6400002": {
+    "id": 6400002,
+    "level": 68,
+    "PADamage": 210,
+    "MADamage": 290,
+    "PDDamage": 190,
+    "MDDamage": 270,
+    "acc": 130,
+    "eva": 26,
+    "exp": 792,
     "maxHP": 13000,
     "elemAttr": "H3",
     "skills": {
@@ -10092,7 +10197,7 @@
     "eva": 40,
     "exp": 6100,
     "maxHP": 120000,
-    "elemAttr": "F2I2L2S2H1",
+    "elemAttr": "F2I2S2H1",
     "skills": {
       "attack1": {
         "type": 0,
@@ -10102,10 +10207,7 @@
         "type": 0,
         "magic": 1
       }
-    },
-    "castSkills": [
-      120
-    ]
+    }
   },
   "9400583": {
     "id": 9400583,
@@ -11734,7 +11836,7 @@
     "eva": 12,
     "exp": 62,
     "maxHP": 1000,
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500151": {
     "id": 9500151,
@@ -11746,8 +11848,7 @@
     "acc": 105,
     "eva": 18,
     "exp": 75,
-    "maxHP": 1400,
-    "elemAttr": "F3"
+    "maxHP": 1400
   },
   "9500152": {
     "id": 9500152,
@@ -11759,8 +11860,7 @@
     "acc": 130,
     "eva": 18,
     "exp": 85,
-    "maxHP": 1850,
-    "elemAttr": "F3"
+    "maxHP": 1850
   },
   "9500143": {
     "id": 9500143,
@@ -11772,8 +11872,7 @@
     "acc": 130,
     "eva": 18,
     "exp": 85,
-    "maxHP": 1850,
-    "elemAttr": "F3"
+    "maxHP": 1850
   },
   "9500146": {
     "id": 9500146,
@@ -11791,7 +11890,7 @@
         "type": 0
       }
     },
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500145": {
     "id": 9500145,
@@ -11804,7 +11903,7 @@
     "eva": 25,
     "exp": 479,
     "maxHP": 15200,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11823,7 +11922,7 @@
     "eva": 28,
     "exp": 488,
     "maxHP": 15500,
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500148": {
     "id": 9500148,
@@ -11845,7 +11944,7 @@
     "castSkills": [
       100
     ],
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500150": {
     "id": 9500150,
@@ -11858,7 +11957,7 @@
     "eva": 29,
     "exp": 1250,
     "maxHP": 28000,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11880,7 +11979,7 @@
     "eva": 26,
     "exp": 2000,
     "maxHP": 36000,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0
@@ -11901,7 +12000,7 @@
     "eva": 37,
     "exp": 2500,
     "maxHP": 43000,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11922,8 +12021,8 @@
     "acc": 190,
     "eva": 30,
     "exp": 650,
-    "maxHP": 16000,
-    "elemAttr": "F3",
+    "maxHP": 20000,
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
