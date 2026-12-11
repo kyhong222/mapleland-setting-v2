@@ -11734,7 +11734,7 @@
     "eva": 12,
     "exp": 62,
     "maxHP": 1000,
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500151": {
     "id": 9500151,
@@ -11746,8 +11746,7 @@
     "acc": 105,
     "eva": 18,
     "exp": 75,
-    "maxHP": 1400,
-    "elemAttr": "F3"
+    "maxHP": 1400
   },
   "9500152": {
     "id": 9500152,
@@ -11759,8 +11758,7 @@
     "acc": 130,
     "eva": 18,
     "exp": 85,
-    "maxHP": 1850,
-    "elemAttr": "F3"
+    "maxHP": 1850
   },
   "9500143": {
     "id": 9500143,
@@ -11772,8 +11770,7 @@
     "acc": 130,
     "eva": 18,
     "exp": 85,
-    "maxHP": 1850,
-    "elemAttr": "F3"
+    "maxHP": 1850
   },
   "9500146": {
     "id": 9500146,
@@ -11791,7 +11788,7 @@
         "type": 0
       }
     },
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500145": {
     "id": 9500145,
@@ -11804,7 +11801,7 @@
     "eva": 25,
     "exp": 479,
     "maxHP": 15200,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11823,7 +11820,7 @@
     "eva": 28,
     "exp": 488,
     "maxHP": 15500,
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500148": {
     "id": 9500148,
@@ -11845,7 +11842,7 @@
     "castSkills": [
       100
     ],
-    "elemAttr": "F3"
+    "elemAttr": "I2F3"
   },
   "9500150": {
     "id": 9500150,
@@ -11858,7 +11855,7 @@
     "eva": 29,
     "exp": 1250,
     "maxHP": 28000,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11880,7 +11877,7 @@
     "eva": 26,
     "exp": 2000,
     "maxHP": 36000,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0
@@ -11901,7 +11898,7 @@
     "eva": 37,
     "exp": 2500,
     "maxHP": 43000,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
@@ -11923,7 +11920,7 @@
     "eva": 30,
     "exp": 650,
     "maxHP": 16000,
-    "elemAttr": "F3",
+    "elemAttr": "I2F3",
     "skills": {
       "attack1": {
         "type": 0,
