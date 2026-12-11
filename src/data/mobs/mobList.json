@@ -2536,7 +2536,7 @@
   {
     "id": 6130102,
     "name": "Separated Pepe",
-    "koreanName": "페페",
+    "koreanName": "페페(분리)",
     "level": 60,
     "isBoss": false,
     "foundAt": [
@@ -2804,6 +2804,16 @@
     ]
   },
   {
+    "id": 6230201,
+    "name": "Separated Dark Pepe",
+    "koreanName": "다크 페페(분리)",
+    "level": 64,
+    "isBoss": false,
+    "foundAt": [
+      "엘나스"
+    ]
+  },
+  {
     "id": 6230600,
     "name": "Ice Drake",
     "koreanName": "아이스 드레이크",
@@ -2857,6 +2867,26 @@
     "id": 6300000,
     "name": "Yeti",
     "koreanName": "예티",
+    "level": 65,
+    "isBoss": false,
+    "foundAt": [
+      "엘나스"
+    ]
+  },
+  {
+    "id": 6300001,
+    "name": "Transformed Yeti",
+    "koreanName": "예티(변신)",
+    "level": 65,
+    "isBoss": false,
+    "foundAt": [
+      "엘나스"
+    ]
+  },
+  {
+    "id": 6300002,
+    "name": "Separated Yeti",
+    "koreanName": "예티(분리)",
     "level": 65,
     "isBoss": false,
     "foundAt": [
@@ -3017,6 +3047,26 @@
     "id": 6400000,
     "name": "Dark Yeti",
     "koreanName": "다크 예티",
+    "level": 68,
+    "isBoss": false,
+    "foundAt": [
+      "엘나스"
+    ]
+  },
+  {
+    "id": 6400001,
+    "name": "Transformed Dark Yeti",
+    "koreanName": "다크 예티(변신)",
+    "level": 68,
+    "isBoss": false,
+    "foundAt": [
+      "엘나스"
+    ]
+  },
+  {
+    "id": 6400002,
+    "name": "Separated Dark Yeti",
+    "koreanName": "다크 예티(분리)",
     "level": 68,
     "isBoss": false,
     "foundAt": [
