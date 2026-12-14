@@ -41,10 +41,11 @@ import type { IJobSkill } from '../../data/skills'
 import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
+  finishAttackSpellAtk, finishAttackComboOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
-import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, SKILL_MOTION } from '../../domain/skillCombat'
+import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, chainCasts, SKILL_MOTION } from '../../domain/skillCombat'
 import { staffElementMult } from '../../domain/damage'
 import { capDist, chargeFollowUp, convolve, scaleDist } from '../../domain/nhitProb'
 import type { Dist } from '../../domain/nhitProb'
@@ -90,12 +91,6 @@ const RUSH = new Set([1121006, 1221007, 1321003])
 const NO_DPM = new Set([...COMA_PANIC, ...RUSH, ...VENOM_SKILLS])
 /** 베놈의 속성 — 도트라 스킬북 속성값 대신 여기서 정한다 */
 const VENOM_ELEMENT = 'S'
-/**
- * 데미지 계산 미구현 — 목록엔 두되 "지원하지 않음"으로 표시한다.
- *  - 피니쉬 어택(배틀메이지 32001001): 앞선 블로우가 강할수록 데미지가 커지는데
- *    그 배율 규칙을 아직 모른다(실험으로 유추 필요).
- */
-const UNIMPLEMENTED = new Set([32001001])
 /** 럭키세븐/트리플스로우(나로·나워) — LUK 전용 예외식(부스탯·숙련 없음) */
 const LUCKY_SKILLS = new Set([4001344, 14001004, 4121007, 14111005])
 /** 피스트(바이퍼 5121007·스트라이커 15111004) — 6타 중 5타 ×2, 6타 ×4 (7단계 타수배율) */
@@ -122,6 +117,21 @@ const rng = (r: { min: number; max: number }) => `${Math.round(r.min).toLocaleSt
  * 곱해져 있으면, 전체 라인의 min/max를 그대로 뽑을 경우 서로 다른 배율의 값이 섞인다
  * (예: 최솟값은 ×1 라인, 최댓값은 ×4 라인) → 배율이 없는(=1) 라인만으로 계산한다.
  */
+/** 연계 항목(블로우 + 피니쉬 어택)의 구성 스킬별 데미지 줄 */
+interface ComboPart {
+  label: string
+  range: DamageRange
+}
+
+/** 연계 항목(블로우 + 피니쉬 어택)이면 앞 블로우 스킬, 아니면 undefined */
+function comboBlowOf(skillId: number): IJobSkill | undefined {
+  const combo = finishAttackComboOf(skillId)
+  return combo ? findSkillById(FINISH_ATTACK_COMBOS[combo].blowId) : undefined
+}
+
+/** 레벨을 1 ~ 마스터 레벨로 자른다 */
+const clampLevel = (lv: number, master: number) => Math.max(1, Math.min(master, lv))
+
 function unitLineRange(ranges: DamageRange[], hitMultipliers?: number[]): DamageRange {
   const idx = hitMultipliers
     ? hitMultipliers.reduce<number[]>((acc, m, i) => (m === 1 ? [...acc, i] : acc), [])
@@ -177,6 +187,14 @@ export default function NhitPanel() {
   const [levelDlgOpen, setLevelDlgOpen] = useState(false)
   const addPreCast = useNhitStore((s) => s.addPreCast)
   const setPreCastLevel = useNhitStore((s) => s.setPreCastLevel)
+  const setPreCastSubLevel = useNhitStore((s) => s.setPreCastSubLevel)
+  // 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — skillLevel은 피니쉬 어택 레벨
+  const skillSubLevel = useNhitStore((s) => s.skillSubLevel)
+  const setSkillSubLevel = useNhitStore((s) => s.setSkillSubLevel)
+  const subCoefOverride = useNhitStore((s) => s.subCoefOverride)
+  const setSubCoefOverride = useNhitStore((s) => s.setSubCoefOverride)
+  // 메인 스킬에 직접 입력한 계수가 있는지 (연계면 블로우 쪽 포함)
+  const anyCoefOverride = coefOverride != null || (subCoefOverride != null && !!comboBlowOf(Number(skillId)))
   const removePreCast = useNhitStore((s) => s.removePreCast)
 
   const { finalStats, effects } = aggregateBuild(baseStats, builts, buffEffects)
@@ -300,7 +318,8 @@ export default function NhitPanel() {
     }
     // 계수 직접 입력 — 어드밴스드 차지 대체까지 끝난 최종 계수를 덮는다 (사용자가 본 인게임 값이 최종값)
     if (coef != null && !isMagic) effSkillPercent = coef
-    const spellAtk = coef != null && isMagic ? coef : att.spellAtk
+    // 피니쉬 어택은 앞 블로우(항목)에 따라 기본 공격력이 바뀐다 (variants.ts FINISH_ATTACK_MAD)
+    const spellAtk = coef != null && isMagic ? coef : finishAttackSpellAtk(sk.id, att.spellAtk)
     // 크리: 확률 혼합으로 분포에 반영. 물리=합연산 / 마법=곱연산(샤프아이즈만)
     // 스턴 상태면 스턴 마스터리 크리(확률·추뎀)가 샤프아이즈 등과 합산돼 얹힌다.
     const critChance = (effects.criticalP ?? 0) + (stunned ? (stunEffects.criticalP ?? 0) : 0)
@@ -394,7 +413,7 @@ export default function NhitPanel() {
     // 피스트: 타수별 배율(5타×2·6타×4)
     const hitMultipliers = FIST_SKILLS.has(baseId) ? FIST_HIT_MULT : undefined
 
-    const cast = UNIMPLEMENTED.has(baseId) ? null : computeCast({
+    const cast = computeCast({
       weaponType: atkWeapon ?? 'oneHandedSword',
       skillId: baseId,
       attackCount: skillLineCount(sk, lv),
@@ -440,7 +459,7 @@ export default function NhitPanel() {
    *  - (단독 운용): 스턴 확률만큼 두 분포를 섞는다 (variants.ts stunHitRatio)
    *  - 대상이 보스면 스턴 비율은 항상 0 (stunImmune)
    */
-  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
+  const buildSingleCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
     const ratio = hasStunBonus && !stunImmune ? stunHitRatio(sk.id, lv) : 0
     if (ratio <= 0 || ratio >= 1) return buildCastAt(sk, lv, ratio >= 1, coef, keydown)
     const off = buildCastAt(sk, lv, false, coef, keydown)
@@ -449,15 +468,40 @@ export default function NhitPanel() {
     return { ...on, cast: mixCasts([{ weight: 1 - ratio, cast: off.cast }, { weight: ratio, cast: on.cast }]) }
   }
 
+  /**
+   * buildSingleCast + 블로우 연계. '블로우 + 피니쉬 어택' 항목이면 블로우 1회 시전 뒤
+   * 피니쉬 어택 1타를 한 시전으로 묶는다. lv·coef는 피니쉬 어택, blowLevel·blowCoef는 블로우
+   * (null이면 마스터 레벨 · 스킬북 계수). 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
+   */
+  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null, blowCoef: number | null = null) => {
+    const built = buildSingleCast(sk, lv, coef, keydown)
+    const blow = comboBlowOf(sk.id)
+    if (!blow || !built?.cast) return built
+    const blowBuilt = buildSingleCast(blow, clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel), blowCoef)
+    if (!blowBuilt?.cast) return { ...built, cast: null }
+    const faName = findSkillById(FINISH_ATTACK_ID)?.description?.name ?? ''
+    const comboParts: ComboPart[] = [
+      {
+        label: `${blow.description?.name ?? ''} 1회 타격 (${blowBuilt.cast.lineRanges.length}타, 공격력 ${blowBuilt.spellAtk}${blowCoef != null ? '*' : ''})`,
+        range: unitLineRange(blowBuilt.cast.lineRanges),
+      },
+      { label: `${faName} (공격력 ${built.spellAtk}${coef != null ? '*' : ''})`, range: built.cast.totalRange },
+    ]
+    return { ...built, cast: chainCasts([blowBuilt.cast, built.cast]), comboParts }
+  }
+
   // 추가스킬 목록: 각 스킬 1회 시전 분포. 방컷 누적곱의 시작값(prior)으로 합성 → 데미지도 분포째 반영.
   const preCastInfos = preCast.map((pc) => {
     const sk = precastCandidates.find((s) => s.id === pc.id)
-    const built = sk ? buildCast(sk, pc.level) : null
+    const built = sk ? buildCast(sk, pc.level, null, null, pc.subLevel ?? null) : null
     const dist = built?.cast?.dist ?? null
+    const blow = comboBlowOf(pc.id)
     return {
       uid: pc.uid,
       id: pc.id,
       level: pc.level,
+      // 연계 항목이면 블로우 레벨 입력칸을 하나 더 둔다 (없으면 마스터)
+      blow: blow ? { level: pc.subLevel ?? blow.masterLevel, masterLevel: blow.masterLevel } : null,
       name: sk?.description?.name ?? String(pc.id),
       masterLevel: sk?.masterLevel ?? 1,
       ok: !!dist,
@@ -488,7 +532,7 @@ export default function NhitPanel() {
 
   const result = (() => {
     if (!job || !monster || !selectedSkill) return null
-    const built = buildCast(selectedSkill, skillLevel, coefOverride)
+    const built = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel, subCoefOverride)
     if (!built) return null
     const { cast, att, effSkillPercent, spellAtk, isMagic, elements, displayMult, charge, hitMultipliers } = built
     const summonReaction = 'summonReaction' in built ? built.summonReaction : undefined
@@ -533,6 +577,8 @@ export default function NhitPanel() {
       hasPreCast: !!preCastPrior,
       lines: cast.lineRanges.length,
       lineRange: unitLineRange(cast.lineRanges, hitMultipliers),
+      // 블로우 + 피니쉬 어택 연계면 구성 스킬별 줄 ('1회 타격' 줄 대신)
+      comboParts: 'comboParts' in built ? built.comboParts : undefined,
       isFist,
       totalRange: cast.totalRange,
       // 마법은 스킬%가 아니라 기본 공격력이 계수다. 직접 입력값이면 '*'로 표시
@@ -553,12 +599,12 @@ export default function NhitPanel() {
     if (!result || result.unsupported || !result.nhit || !selectedSkill) return null
     if (!FOLLOWUP_CHARGE_SKILLS.has(baseSkillId(selectedSkill.id))) return null
     if (chargeMultOf(selectedSkill.id) !== 1) return null // 풀차징 항목에서만
-    const firstCast = buildCast(selectedSkill, skillLevel, coefOverride)?.cast
+    const firstCast = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel, subCoefOverride)?.cast
     if (!firstCast) return null
     const first = preCastPrior ? convolve(preCastPrior, firstCast.dist) : firstCast.dist
     return chargeFollowUp(
       first,
-      (c) => buildCast(selectedSkill, skillLevel, coefOverride, c / 100)?.cast?.dist ?? null,
+      (c) => buildCast(selectedSkill, skillLevel, coefOverride, c / 100, skillSubLevel, subCoefOverride)?.cast?.dist ?? null,
       result.hp,
       FOLLOWUP_TABLE_PCTS,
     )
@@ -622,7 +668,7 @@ export default function NhitPanel() {
                   <>
                     <Box component="img" src={skillIconSrc(sk.id)} alt="" onError={hideOnError} sx={{ width: 32, height: 32, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
                     <Box component="span" sx={{ lineHeight: 1.2 }}>
-                      [Lv. {skillLevel}{coefOverride != null && '*'}] {sk.description?.name ?? sk.id}
+                      [Lv. {comboBlowOf(sk.id) ? `${skillSubLevel ?? comboBlowOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{anyCoefOverride && '*'}] {sk.description?.name ?? sk.id}
                     </Box>
                     {SKILL_MOTION[baseSkillId(sk.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                   </>
@@ -654,12 +700,16 @@ export default function NhitPanel() {
             <SkillLevelDialog
               skill={selectedSkill}
               level={skillLevel}
+              blowLevel={skillSubLevel}
               coefOverride={coefOverride}
-              onApply={(lv, coef) => { setSkillLevel(lv); setCoefOverride(coef); setLevelDlgOpen(false) }}
+              blowCoefOverride={subCoefOverride}
+              onApply={(lv, coef, blowLv, blowCoef) => {
+                setSkillLevel(lv); setCoefOverride(coef); setSkillSubLevel(blowLv); setSubCoefOverride(blowCoef); setLevelDlgOpen(false)
+              }}
               onClose={() => setLevelDlgOpen(false)}
             />
           )}
-          {coefOverride != null && (
+          {anyCoefOverride && (
             <Typography variant="caption" color="secondary.main" sx={{ display: 'block', mt: -0.5, mb: 1 }}>
               * 직접 입력한 계수로 계산 중입니다
             </Typography>
@@ -697,8 +747,17 @@ export default function NhitPanel() {
                 <Box component="span" sx={{ fontSize: 12, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: p.ok ? 'text.primary' : 'warning.main' }}>
                   {p.name}{!p.ok && ' (미지원)'}
                 </Box>
+                {p.blow && (
+                  <TextField
+                    size="small" type="number" value={p.blow.level}
+                    title="블로우 레벨"
+                    onChange={(e) => setPreCastSubLevel(p.uid, clampLevel(Number(e.target.value) || 1, p.blow!.masterLevel))}
+                    slotProps={{ htmlInput: { style: { width: 38, textAlign: 'center' }, min: 1, max: p.blow.masterLevel, 'aria-label': '블로우 레벨' } }}
+                  />
+                )}
                 <TextField
                   size="small" type="number" value={p.level}
+                  title={p.blow ? '피니쉬 어택 레벨' : undefined}
                   onChange={(e) => {
                     const v = Math.max(1, Math.min(p.masterLevel, Number(e.target.value) || 1))
                     setPreCastLevel(p.uid, v)
@@ -745,7 +804,9 @@ export default function NhitPanel() {
             <>
               {/* 데미지 범위 */}
               <Typography variant="caption" sx={{ fontWeight: 700, display: 'block' }}>데미지 범위</Typography>
-              {result.lines > 1 && (
+              {result.comboParts ? result.comboParts.map((part) => (
+                <Row key={part.label} label={part.label} value={rng(part.range)} />
+              )) : result.lines > 1 && (
                 <Row
                   label={`1회 타격 (${result.lines}타, ${result.coef})`}
                   value={rng(result.lineRange)}
@@ -920,21 +981,35 @@ function quickLevels(master: number): number[] {
  * 레벨을 고르면 스킬북 계수, '계수 직접 입력'을 켜면 입력한 계수로 계산한다.
  * 직접 입력이어도 레벨은 유지된다(타수·숙련도·공속 등 계수 외 수치의 출처).
  */
-function SkillLevelDialog({ skill, level, coefOverride, onApply, onClose }: {
+function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverride, onApply, onClose }: {
   skill: IJobSkill
   level: number
+  /** 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — null이면 마스터. 연계가 아니면 무시 */
+  blowLevel: number | null
   coefOverride: number | null
-  onApply: (level: number, coef: number | null) => void
+  /** 연계 항목의 블로우 계수 직접 입력값 — null이면 스킬북. 연계가 아니면 무시 */
+  blowCoefOverride: number | null
+  /** blowLevel·blowCoef: 연계 항목이면 고른 블로우 레벨·계수, 아니면 null */
+  onApply: (level: number, coef: number | null, blowLevel: number | null, blowCoef: number | null) => void
   onClose: () => void
 }) {
   const master = skill.masterLevel
   const [draftLevel, setDraftLevel] = useState(level)
+  const blow = comboBlowOf(skill.id)
+  const [draftBlowLevel, setDraftBlowLevel] = useState(blow ? clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel) : 1)
+  const blowAtt = blow ? skillAttackAt(blow, draftBlowLevel) : null
+  const faName = blow ? findSkillById(FINISH_ATTACK_ID)?.description?.name ?? '' : ''
+  // 블로우 계수 직접 입력 (블로우는 마법이라 기본 공격력)
+  const [blowCustom, setBlowCustom] = useState(blowCoefOverride != null)
+  const [blowCoefText, setBlowCoefText] = useState(String(blowCoefOverride ?? blowAtt?.spellAtk ?? ''))
+  const blowCoefNum = Number(blowCoefText)
+  const blowCoefValid = blowCoefText.trim() !== '' && Number.isFinite(blowCoefNum) && blowCoefNum > 0
   const [custom, setCustom] = useState(coefOverride != null)
   const att = skillAttackAt(skill, draftLevel)
   const isMagic = att?.kind === 'magic'
   // 힐은 데미지 계수가 없고 회복력%가 계수다
   const isHeal = skill.id === HEAL_SKILL_ID
-  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : att ? (isMagic ? att.spellAtk : att.skillPercent) : 0
+  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : att ? (isMagic ? finishAttackSpellAtk(skill.id, att.spellAtk) : att.skillPercent) : 0
   // 입력 중 빈칸을 허용하려고 문자열로 들고 있는다. 처음 켤 때는 현재 레벨 계수로 채운다.
   const [coefText, setCoefText] = useState(String(coefOverride ?? levelCoef))
   const coefNum = Number(coefText)
@@ -951,68 +1026,131 @@ function SkillLevelDialog({ skill, level, coefOverride, onApply, onClose }: {
       </DialogTitle>
       <DialogContent>
         <Box sx={{ px: 1 }}>
-          <Typography variant="body2" gutterBottom>스킬 레벨: {draftLevel} / {master}</Typography>
-          {master > 1 && (
+          {blow && (
             <>
-              <Box sx={{ display: 'flex', gap: 0.5, mb: 1 }}>
-                {quickLevels(master).map((v) => (
-                  <Button
-                    key={v} size="small"
-                    variant={draftLevel === v ? 'contained' : 'outlined'}
-                    onClick={() => setDraftLevel(v)}
-                    sx={{ minWidth: 0, flex: 1, py: 0.25 }}
-                  >
-                    {v}
-                  </Button>
-                ))}
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Button size="small" variant="outlined" onClick={() => setDraftLevel(clampLv(draftLevel - 1))} disabled={draftLevel <= 1} sx={{ minWidth: 32, px: 0 }}>−</Button>
-                <Slider min={1} max={master} value={draftLevel} onChange={(_, v) => setDraftLevel(v as number)} valueLabelDisplay="auto" />
-                <Button size="small" variant="outlined" onClick={() => setDraftLevel(clampLv(draftLevel + 1))} disabled={draftLevel >= master} sx={{ minWidth: 32, px: 0 }}>＋</Button>
-              </Box>
+              <LevelPicker
+                label={`${blow.description?.name ?? ''} 레벨`} level={draftBlowLevel} master={blow.masterLevel} onChange={setDraftBlowLevel}
+              />
+              <Typography variant="body2" color={blowCustom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
+                Lv.{draftBlowLevel} 계수: {blowAtt ? `기본 공격력 ${blowAtt.spellAtk}` : '—'}
+              </Typography>
+              <CoefOverrideInput
+                checked={blowCustom} onToggle={setBlowCustom}
+                text={blowCoefText} onText={setBlowCoefText} valid={blowCoefValid}
+                fieldLabel="기본 공격력" unit="기본 공격력"
+              />
+              <Divider sx={{ my: 1.5 }} />
             </>
           )}
+          <LevelPicker
+            label={blow ? `${faName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
+          />
           <Typography variant="body2" color={custom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
             Lv.{draftLevel} 계수: {att || isHeal ? fmt(levelCoef) : '—'}
           </Typography>
 
-          <Divider sx={{ my: 1.5 }} />
-          <FormControlLabel
-            control={<Switch checked={custom} onChange={(e) => setCustom(e.target.checked)} />}
-            label="계수 직접 입력"
+          {!blow && <Divider sx={{ my: 1.5 }} />}
+          <CoefOverrideInput
+            checked={custom} onToggle={setCustom}
+            text={coefText} onText={setCoefText} valid={coefValid}
+            fieldLabel={isHeal ? '회복력 (%)' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 (%)'}
+            unit={isHeal ? '회복력 %' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 %'}
+            levelNote={!isHeal}
           />
-          {custom && (
-            <>
-              <TextField
-                size="small" type="number" fullWidth autoFocus
-                label={isHeal ? '회복력 (%)' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 (%)'}
-                value={coefText}
-                onChange={(e) => setCoefText(e.target.value)}
-                error={!coefValid}
-                helperText={coefValid ? undefined : '0보다 큰 값을 입력하세요'}
-                slotProps={{ htmlInput: { min: 1 } }}
-                sx={{ mt: 0.5 }}
-              />
-              <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.5, lineHeight: 1.4 }}>
-                인게임 스킬 설명의 {isHeal ? '회복력 %' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 %'}를 입력하세요.
-                {!isHeal && ' 타수·숙련도·공격속도 등 계수 외 수치는 위에서 선택한 레벨 기준으로 계산됩니다.'}
-              </Typography>
-            </>
-          )}
         </Box>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} color="inherit">취소</Button>
         <Button
           variant="contained"
-          disabled={custom && !coefValid}
-          onClick={() => onApply(draftLevel, custom ? coefNum : null)}
+          disabled={(custom && !coefValid) || (!!blow && blowCustom && !blowCoefValid)}
+          onClick={() => onApply(
+            draftLevel, custom ? coefNum : null,
+            blow ? draftBlowLevel : null, blow && blowCustom ? blowCoefNum : null,
+          )}
         >
           적용
         </Button>
       </DialogActions>
     </Dialog>
+  )
+}
+
+/** '계수 직접 입력' 스위치 + 입력칸 — 연계 항목은 블로우·피니쉬 어택이 하나씩 쓴다 */
+function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel, unit, levelNote = true }: {
+  checked: boolean
+  onToggle: (on: boolean) => void
+  text: string
+  onText: (text: string) => void
+  valid: boolean
+  /** 입력칸 라벨 (예: '기본 공격력', '데미지 (%)') */
+  fieldLabel: string
+  /** 안내 문구 속 계수 이름 (예: '데미지 %') */
+  unit: string
+  /** 계수 외 수치는 레벨 기준이라는 안내를 붙일지 (힐은 끈다) */
+  levelNote?: boolean
+}) {
+  return (
+    <>
+      <FormControlLabel
+        control={<Switch checked={checked} onChange={(e) => onToggle(e.target.checked)} />}
+        label="계수 직접 입력"
+      />
+      {checked && (
+        <>
+          <TextField
+            size="small" type="number" fullWidth autoFocus
+            label={fieldLabel}
+            value={text}
+            onChange={(e) => onText(e.target.value)}
+            error={!valid}
+            helperText={valid ? undefined : '0보다 큰 값을 입력하세요'}
+            slotProps={{ htmlInput: { min: 1 } }}
+            sx={{ mt: 0.5 }}
+          />
+          <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.5, lineHeight: 1.4 }}>
+            인게임 스킬 설명의 {unit}를 입력하세요.
+            {levelNote && ' 타수·숙련도·공격속도 등 계수 외 수치는 위에서 선택한 레벨 기준으로 계산됩니다.'}
+          </Typography>
+        </>
+      )}
+    </>
+  )
+}
+
+/** 레벨 고르기 — 빠른 레벨 버튼 + −/슬라이더/＋ (마스터 레벨이 1이면 레벨 표시만) */
+function LevelPicker({ label, level, master, onChange }: {
+  label: string
+  level: number
+  master: number
+  onChange: (level: number) => void
+}) {
+  const set = (v: number) => onChange(clampLevel(v, master))
+  return (
+    <>
+      <Typography variant="body2" gutterBottom>{label}: {level} / {master}</Typography>
+      {master > 1 && (
+        <>
+          <Box sx={{ display: 'flex', gap: 0.5, mb: 1 }}>
+            {quickLevels(master).map((v) => (
+              <Button
+                key={v} size="small"
+                variant={level === v ? 'contained' : 'outlined'}
+                onClick={() => set(v)}
+                sx={{ minWidth: 0, flex: 1, py: 0.25 }}
+              >
+                {v}
+              </Button>
+            ))}
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Button size="small" variant="outlined" onClick={() => set(level - 1)} disabled={level <= 1} sx={{ minWidth: 32, px: 0 }}>−</Button>
+            <Slider min={1} max={master} value={level} onChange={(_, v) => set(v as number)} valueLabelDisplay="auto" />
+            <Button size="small" variant="outlined" onClick={() => set(level + 1)} disabled={level >= master} sx={{ minWidth: 32, px: 0 }}>＋</Button>
+          </Box>
+        </>
+      )}
+    </>
   )
 }
 

@@ -530,6 +530,18 @@ export function mixCasts(parts: { weight: number; cast: CastResult }[]): CastRes
   }
 }
 
+/**
+ * 연달아 나가는 시전들을 한 시전으로 묶는다 — 배틀메이지 '블로우 + 피니쉬 어택' 연계.
+ * 서로 다른 공격이라 난수 순환을 공유하지 않으므로 분포는 독립 합(컨볼루션), 범위는 합, 라인은 이어 붙인다.
+ */
+export function chainCasts(casts: CastResult[]): CastResult {
+  return casts.reduce((acc, c) => ({
+    dist: convolve(acc.dist, c.dist),
+    totalRange: { min: acc.totalRange.min + c.totalRange.min, max: acc.totalRange.max + c.totalRange.max },
+    lineRanges: [...acc.lineRanges, ...c.lineRanges],
+  }))
+}
+
 /** @deprecated computeCast 사용 */
 export function computeCastDist(p: CastDamageParams): Dist | null {
   return computeCast(p)?.dist ?? null
