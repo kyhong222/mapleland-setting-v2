@@ -41,11 +41,11 @@ import type { IJobSkill } from '../../data/skills'
 import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
-  finishAttackSpellAtk,
+  finishAttackSpellAtk, finishAttackComboOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
-import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, SKILL_MOTION } from '../../domain/skillCombat'
+import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, chainCasts, SKILL_MOTION } from '../../domain/skillCombat'
 import { staffElementMult } from '../../domain/damage'
 import { capDist, chargeFollowUp, convolve, scaleDist } from '../../domain/nhitProb'
 import type { Dist } from '../../domain/nhitProb'
@@ -117,6 +117,12 @@ const rng = (r: { min: number; max: number }) => `${Math.round(r.min).toLocaleSt
  * 곱해져 있으면, 전체 라인의 min/max를 그대로 뽑을 경우 서로 다른 배율의 값이 섞인다
  * (예: 최솟값은 ×1 라인, 최댓값은 ×4 라인) → 배율이 없는(=1) 라인만으로 계산한다.
  */
+/** 연계 항목(블로우 + 피니쉬 어택)의 구성 스킬별 데미지 줄 */
+interface ComboPart {
+  label: string
+  range: DamageRange
+}
+
 function unitLineRange(ranges: DamageRange[], hitMultipliers?: number[]): DamageRange {
   const idx = hitMultipliers
     ? hitMultipliers.reduce<number[]>((acc, m, i) => (m === 1 ? [...acc, i] : acc), [])
@@ -436,13 +442,36 @@ export default function NhitPanel() {
    *  - (단독 운용): 스턴 확률만큼 두 분포를 섞는다 (variants.ts stunHitRatio)
    *  - 대상이 보스면 스턴 비율은 항상 0 (stunImmune)
    */
-  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
+  const buildSingleCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
     const ratio = hasStunBonus && !stunImmune ? stunHitRatio(sk.id, lv) : 0
     if (ratio <= 0 || ratio >= 1) return buildCastAt(sk, lv, ratio >= 1, coef, keydown)
     const off = buildCastAt(sk, lv, false, coef, keydown)
     const on = buildCastAt(sk, lv, true, coef, keydown)
     if (!off?.cast || !on?.cast) return off
     return { ...on, cast: mixCasts([{ weight: 1 - ratio, cast: off.cast }, { weight: ratio, cast: on.cast }]) }
+  }
+
+  /**
+   * buildSingleCast + 블로우 연계. '블로우 + 피니쉬 어택' 항목이면 블로우(마스터 레벨) 1회 시전 뒤
+   * 피니쉬 어택 1타를 한 시전으로 묶는다. 레벨·계수 직접 입력은 피니쉬 어택에만 걸린다.
+   * 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
+   */
+  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
+    const built = buildSingleCast(sk, lv, coef, keydown)
+    const combo = finishAttackComboOf(sk.id)
+    if (!combo || !built?.cast) return built
+    const blow = findSkillById(FINISH_ATTACK_COMBOS[combo].blowId)
+    const blowBuilt = blow ? buildSingleCast(blow, blow.masterLevel) : null
+    if (!blow || !blowBuilt?.cast) return { ...built, cast: null }
+    const faName = findSkillById(FINISH_ATTACK_ID)?.description?.name ?? ''
+    const comboParts: ComboPart[] = [
+      {
+        label: `${blow.description?.name ?? ''} 1회 타격 (${blowBuilt.cast.lineRanges.length}타, 공격력 ${blowBuilt.spellAtk})`,
+        range: unitLineRange(blowBuilt.cast.lineRanges),
+      },
+      { label: `${faName} (공격력 ${built.spellAtk}${coef != null ? '*' : ''})`, range: built.cast.totalRange },
+    ]
+    return { ...built, cast: chainCasts([blowBuilt.cast, built.cast]), comboParts }
   }
 
   // 추가스킬 목록: 각 스킬 1회 시전 분포. 방컷 누적곱의 시작값(prior)으로 합성 → 데미지도 분포째 반영.
@@ -529,6 +558,8 @@ export default function NhitPanel() {
       hasPreCast: !!preCastPrior,
       lines: cast.lineRanges.length,
       lineRange: unitLineRange(cast.lineRanges, hitMultipliers),
+      // 블로우 + 피니쉬 어택 연계면 구성 스킬별 줄 ('1회 타격' 줄 대신)
+      comboParts: 'comboParts' in built ? built.comboParts : undefined,
       isFist,
       totalRange: cast.totalRange,
       // 마법은 스킬%가 아니라 기본 공격력이 계수다. 직접 입력값이면 '*'로 표시
@@ -741,7 +772,9 @@ export default function NhitPanel() {
             <>
               {/* 데미지 범위 */}
               <Typography variant="caption" sx={{ fontWeight: 700, display: 'block' }}>데미지 범위</Typography>
-              {result.lines > 1 && (
+              {result.comboParts ? result.comboParts.map((part) => (
+                <Row key={part.label} label={part.label} value={rng(part.range)} />
+              )) : result.lines > 1 && (
                 <Row
                   label={`1회 타격 (${result.lines}타, ${result.coef})`}
                   value={rng(result.lineRange)}

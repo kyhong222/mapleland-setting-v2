@@ -36,8 +36,9 @@
  * 기본 id가 캡슐인 이유: 실제 운용이 캡슐이라 저장된 선택이 그쪽으로 이어지는 편이 자연스럽다.
  *
  * 배틀메이지 피니쉬 어택은 블로우 계열 연타 뒤에만 쓸 수 있고, 앞선 블로우가 강할수록 기본 공격력(mad)이 커진다.
- * 스킬북 표기 70은 트리플 블로우 뒤 값이라 기본 항목을 '(트리플 블로우 뒤)'로 두고 쿼드·데스·피니쉬 블로우
- * 뒤 항목을 파생한다. 계수는 메랜 실측(2026-12-14, docs/nhit-dpm.md §4 피니쉬 어택)이다.
+ * 단독으로는 못 쓰므로 '트리플 블로우 + 피니쉬 어택'처럼 블로우와 묶은 연계 항목 넷으로 바꾼다
+ * (1회 시전 = 블로우 전 타수 + 피니쉬 어택 1타). 기본 id는 트리플 연계(스킬북 표기 70)이고
+ * 쿼드·데스·피니쉬 블로우 연계를 파생한다. 계수는 메랜 실측(2026-12-14, docs/nhit-dpm.md §4 피니쉬 어택)이다.
  *
  * 변형은 겹칠 수 있다 — 바이퍼 스크류 펀치는 '(최소 차징) (스턴)'처럼 차징 변형 위에 스턴 변형이 얹힌다.
  * 이때 id에는 두 오프셋이 모두 더해지고, baseSkillId()는 큰 오프셋부터 차례로 벗겨낸다.
@@ -101,9 +102,10 @@ const VARIANT_SUFFIX: Record<SkillVariantKind, string> = {
   transfer1: '(70%)',
   transfer2: '(49%)',
   bullet: '(불릿)',
-  afterQuad: '(쿼드 블로우 뒤)',
-  afterDeath: '(데스 블로우 뒤)',
-  afterFinish: '(피니쉬 블로우 뒤)',
+  // 피니쉬 어택 연계는 접미사 대신 '블로우 + 피니쉬 어택' 이름을 따로 짓는다 (expandFinishAttack)
+  afterQuad: '(쿼드 블로우 연계)',
+  afterDeath: '(데스 블로우 연계)',
+  afterFinish: '(피니쉬 블로우 연계)',
 }
 
 /**
@@ -294,39 +296,51 @@ export function bulletOnlyMultOf(skillId: number): number {
 /** 피니쉬 어택 (배틀메이지 1차) */
 export const FINISH_ATTACK_ID = 32001001
 
+/** 블로우 → 피니쉬 어택 연계 종류 (기본 id = 트리플 블로우 연계) */
+export type FinishAttackCombo = 'afterTriple' | 'afterQuad' | 'afterDeath' | 'afterFinish'
+
 /**
- * 피니쉬 어택 10레벨(마스터)의 앞 블로우별 기본 공격력 — 메랜 실측(docs/nhit-dpm.md §4 피니쉬 어택).
+ * 연계별 앞 블로우와 피니쉬 어택 10레벨(마스터)의 기본 공격력 — 메랜 실측(docs/nhit-dpm.md §4 피니쉬 어택).
  * 트리플 블로우 뒤는 스킬북 표기(mad 70) 그대로다.
  */
-export const FINISH_ATTACK_MAD: Readonly<Record<'afterTriple' | 'afterQuad' | 'afterDeath' | 'afterFinish', number>> = {
-  afterTriple: 70,
-  afterQuad: 120,
-  afterDeath: 230,
-  afterFinish: 490,
-}
-
-const FINISH_ATTACK_BASE_SUFFIX = '(트리플 블로우 뒤)'
-
-/** 피니쉬 어택이면 '(트리플 블로우 뒤)' 기본 항목 + 쿼드·데스·피니쉬 블로우 뒤 항목으로 펼친다 */
-function expandFinishAttack(skill: IJobSkill): IJobSkill[] {
-  if (skill.id !== FINISH_ATTACK_ID) return [skill]
-  const name = skill.description?.name ?? String(skill.id)
-  const base = { ...skill, description: { ...skill.description, id: skill.id, name: `${name} ${FINISH_ATTACK_BASE_SUFFIX}` } }
-  return [base, makeVariant(skill, 'afterQuad'), makeVariant(skill, 'afterDeath'), makeVariant(skill, 'afterFinish')]
+export const FINISH_ATTACK_COMBOS: Readonly<Record<FinishAttackCombo, { blowId: number; mad: number }>> = {
+  afterTriple: { blowId: 32001000, mad: 70 },
+  afterQuad: { blowId: 32101000, mad: 120 },
+  afterDeath: { blowId: 32111002, mad: 230 },
+  afterFinish: { blowId: 32121002, mad: 490 },
 }
 
 /**
- * 피니쉬 어택의 기본 공격력 — 스킬북 레벨값(levelMad)을 앞 블로우에 맞게 바꾼다. 피니쉬 어택이 아니면 그대로.
+ * 피니쉬 어택이면 블로우 연계 항목 넷으로 바꾼다 — '트리플 블로우 + 피니쉬 어택' 등.
+ * 피니쉬 어택은 블로우 연타 뒤에만 나가므로 단독 항목은 두지 않는다. 1회 시전 = 블로우 전 타수 + 피니쉬 어택 1타.
+ * 기본 id(32001001)가 트리플 연계라 예전에 저장된 피니쉬 어택 선택은 여기로 이어진다.
+ */
+function expandFinishAttack(skill: IJobSkill): IJobSkill[] {
+  if (skill.id !== FINISH_ATTACK_ID) return [skill]
+  const faName = skill.description?.name ?? String(skill.id)
+  return (Object.keys(FINISH_ATTACK_COMBOS) as FinishAttackCombo[]).map((combo) => {
+    const id = combo === 'afterTriple' ? skill.id : variantSkillId(skill.id, combo)
+    const blowName = findSkillById(FINISH_ATTACK_COMBOS[combo].blowId)?.description?.name ?? ''
+    return { ...skill, id, description: { ...skill.description, id, name: `${blowName} + ${faName}` } }
+  })
+}
+
+/** 블로우 연계 항목이면 그 연계 종류, 아니면 null */
+export function finishAttackComboOf(skillId: number): FinishAttackCombo | null {
+  if (baseSkillId(skillId) !== FINISH_ATTACK_ID) return null
+  const kind = variantKindOf(skillId)
+  return kind === 'afterQuad' || kind === 'afterDeath' || kind === 'afterFinish' ? kind : 'afterTriple'
+}
+
+/**
+ * 연계 속 피니쉬 어택의 기본 공격력 — 스킬북 레벨값(levelMad)을 앞 블로우에 맞게 바꾼다. 연계 항목이 아니면 그대로.
  * 실측은 10레벨(mad 70)뿐이라 하위 레벨은 같은 비율로 줄인다고 가정한다(미검증, 정수로 반올림).
  * 10레벨이면 실측값 그대로다.
  */
 export function finishAttackSpellAtk(skillId: number, levelMad: number): number {
-  if (baseSkillId(skillId) !== FINISH_ATTACK_ID) return levelMad
-  const kind = variantKindOf(skillId)
-  const mad = kind === 'afterQuad' || kind === 'afterDeath' || kind === 'afterFinish'
-    ? FINISH_ATTACK_MAD[kind]
-    : FINISH_ATTACK_MAD.afterTriple
-  return Math.round((levelMad * mad) / FINISH_ATTACK_MAD.afterTriple)
+  const combo = finishAttackComboOf(skillId)
+  if (!combo) return levelMad
+  return Math.round((levelMad * FINISH_ATTACK_COMBOS[combo].mad) / FINISH_ATTACK_COMBOS.afterTriple.mad)
 }
 
 /** 기본 스킬 → 변형 스킬 (id와 표시 이름만 바꾼 사본) */

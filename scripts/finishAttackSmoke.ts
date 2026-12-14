@@ -1,16 +1,18 @@
 /**
- * 수동 스모크 테스트: 피니쉬 어택 앞 블로우별 항목 (tsx)
- *  - 배틀메이지 피니쉬 어택: '(트리플 블로우 뒤)' 기본 + 쿼드·데스·피니쉬 블로우 뒤 세 항목
+ * 수동 스모크 테스트: 블로우 + 피니쉬 어택 연계 항목 (tsx)
+ *  - 배틀메이지 피니쉬 어택 단독 항목 대신 '트리플/쿼드/데스/피니쉬 블로우 + 피니쉬 어택' 네 항목
+ *  - 연계 1회 시전 = 블로우 시전 + 피니쉬 어택 1타의 독립 합 (chainCasts)
  *  - 10레벨 기본 공격력 70 / 120 / 230 / 490, 하위 레벨은 같은 비율로 축소
  *  - 메랜 실측(2026-12-14, docs/nhit-dpm.md §4 피니쉬 어택)이 앱 계산 범위 안에 들어오는지
  *  - 다른 스킬·변형에 영향 없음
  */
 import {
-  FINISH_ATTACK_ID, baseSkillId, damageSkillsForJob, finishAttackSpellAtk, variantKindsOf, variantSkillId,
+  FINISH_ATTACK_ID, baseSkillId, damageSkillsForJob, finishAttackComboOf, finishAttackSpellAtk, variantKindsOf, variantSkillId,
 } from '../src/data/skills/variants'
 import { findSkillById, skillAttackAt } from '../src/data/skills'
 import { calcMagic } from '../src/domain/attackPower'
-import { lineFinalRange } from '../src/domain/skillCombat'
+import { chainCasts, lineFinalRange } from '../src/domain/skillCombat'
+import { expectedValue, uniformDist } from '../src/domain/nhitProb'
 
 let fail = 0
 const check = (ok: boolean, msg: string) => {
@@ -22,17 +24,33 @@ const quad = variantSkillId(FINISH_ATTACK_ID, 'afterQuad')
 const death = variantSkillId(FINISH_ATTACK_ID, 'afterDeath')
 const finish = variantSkillId(FINISH_ATTACK_ID, 'afterFinish')
 
-console.log('항목 펼침')
+console.log('연계 항목')
 const list = damageSkillsForJob('battleMage')
 const nameOf = (id: number) => list.find((s) => s.id === id)?.description?.name
-check(nameOf(FINISH_ATTACK_ID) === '피니쉬 어택 (트리플 블로우 뒤)', `기본 항목 (${nameOf(FINISH_ATTACK_ID)})`)
-check(nameOf(quad) === '피니쉬 어택 (쿼드 블로우 뒤)', `쿼드 (${nameOf(quad)})`)
-check(nameOf(death) === '피니쉬 어택 (데스 블로우 뒤)', `데스 (${nameOf(death)})`)
-check(nameOf(finish) === '피니쉬 어택 (피니쉬 블로우 뒤)', `피니쉬 (${nameOf(finish)})`)
+check(nameOf(FINISH_ATTACK_ID) === '트리플 블로우 + 피니쉬 어택', `기본 항목 (${nameOf(FINISH_ATTACK_ID)})`)
+check(nameOf(quad) === '쿼드 블로우 + 피니쉬 어택', `쿼드 (${nameOf(quad)})`)
+check(nameOf(death) === '데스 블로우 + 피니쉬 어택', `데스 (${nameOf(death)})`)
+check(nameOf(finish) === '피니쉬 블로우 + 피니쉬 어택', `피니쉬 (${nameOf(finish)})`)
+check(list.filter((s) => baseSkillId(s.id) === FINISH_ATTACK_ID).length === 4, '피니쉬 어택 단독 항목 없음 (연계 4개뿐)')
+check(list.some((s) => s.id === 32001000) && list.some((s) => s.id === 32121002), '블로우 단독 항목은 그대로')
+const combos = [FINISH_ATTACK_ID, quad, death, finish].map(finishAttackComboOf)
+check(combos.join() === 'afterTriple,afterQuad,afterDeath,afterFinish', `연계 종류 (${combos.join()})`)
+check(finishAttackComboOf(32001000) === null, '트리플 블로우 단독은 연계 아님')
 for (const id of [quad, death, finish]) {
   check(baseSkillId(id) === FINISH_ATTACK_ID && variantKindsOf(id).length === 1, `${id} 기본 id 왕복`)
   check(id <= 2_147_483_647, `${id} int32 범위`)
 }
+
+console.log('연계 시전 합치기 (chainCasts)')
+const castOf = (min: number, max: number, lines: number) => ({
+  dist: uniformDist(min, max, 1),
+  totalRange: { min, max },
+  lineRanges: Array.from({ length: lines }, () => ({ min: min / lines, max: max / lines })),
+})
+const chained = chainCasts([castOf(300, 600, 3), castOf(1000, 1500, 1)])
+check(chained.totalRange.min === 1300 && chained.totalRange.max === 2100, `범위 합 (${chained.totalRange.min}~${chained.totalRange.max})`)
+check(chained.lineRanges.length === 4, `라인 이어 붙임 (${chained.lineRanges.length})`)
+check(Math.abs(expectedValue(chained.dist) - 1700) < 2, `평균 = 450 + 1250 (${expectedValue(chained.dist).toFixed(1)})`)
 
 console.log('기본 공격력')
 const fa = findSkillById(FINISH_ATTACK_ID)!
