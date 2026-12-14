@@ -35,6 +35,10 @@
  * '(캡슐)'은 그 캡슐을 장전했다고 가정한다 — 장착 불릿은 무시하고, 불릿이 비어 있어도 계산한다.
  * 기본 id가 캡슐인 이유: 실제 운용이 캡슐이라 저장된 선택이 그쪽으로 이어지는 편이 자연스럽다.
  *
+ * 배틀메이지 피니쉬 어택은 블로우 계열 연타 뒤에만 쓸 수 있고, 앞선 블로우가 강할수록 기본 공격력(mad)이 커진다.
+ * 스킬북 표기 70은 트리플 블로우 뒤 값이라 기본 항목을 '(트리플 블로우 뒤)'로 두고 쿼드·데스·피니쉬 블로우
+ * 뒤 항목을 파생한다. 계수는 메랜 실측(2026-12-14, docs/nhit-dpm.md §4 피니쉬 어택)이다.
+ *
  * 변형은 겹칠 수 있다 — 바이퍼 스크류 펀치는 '(최소 차징) (스턴)'처럼 차징 변형 위에 스턴 변형이 얹힌다.
  * 이때 id에는 두 오프셋이 모두 더해지고, baseSkillId()는 큰 오프셋부터 차례로 벗겨낸다.
  *
@@ -53,8 +57,13 @@ import { HEAL_SKILL_ID, attackSkillsForJob, findSkillById, isSummonSkill, skills
 /** 스턴 마스터리 skill id — 이 스킬을 가진 직업만 (스턴) 변형을 만든다 */
 export const STUN_MASTERY_ID = 5110000
 
-/** 변형 종류: 스턴 상태 가정 / 베놈 2·3중첩 / 소환수 약점 적용(데몬 연계) / 차징 스킬 반·최소 차징 / 전이 1·2회 / 캡슐 대신 불릿 */
-export type SkillVariantKind = 'stun' | 'venom2' | 'venom3' | 'weak' | 'halfCharge' | 'minCharge' | 'transfer1' | 'transfer2' | 'bullet'
+/**
+ * 변형 종류: 스턴 상태 가정 / 베놈 2·3중첩 / 소환수 약점 적용(데몬 연계) / 차징 스킬 반·최소 차징 / 전이 1·2회 /
+ * 캡슐 대신 불릿 / 피니쉬 어택 앞 블로우(쿼드·데스·피니쉬)
+ */
+export type SkillVariantKind =
+  | 'stun' | 'venom2' | 'venom3' | 'weak' | 'halfCharge' | 'minCharge' | 'transfer1' | 'transfer2' | 'bullet'
+  | 'afterQuad' | 'afterDeath' | 'afterFinish'
 
 /**
  * 변형별 id 오프셋 (실제 스킬 id와 겹치지 않는 9자리).
@@ -63,9 +72,14 @@ export type SkillVariantKind = 'stun' | 'venom2' | 'venom3' | 'weak' | 'halfChar
  * bullet은 1~9억 자리가 다 차서 20억을 쓴다. 스턴 겹침 조합(최대 16억대)보다 커야 variantKindOf가
  * 그 조합을 bullet으로 오판하지 않는다. 대신 다른 변형과 겹치면 int32를 넘으므로 겹치지 않는 스킬에만 쓴다
  * (캡틴은 스턴 마스터리가 없어 겹칠 일이 없다).
+ * 피니쉬 어택 블로우 변형(17·18·19억)도 같은 이유로 스턴 겹침 조합보다 크고 bullet보다 작은 자리를 쓴다.
+ * 배틀메이지에는 다른 변형이 없어 겹칠 일이 없다.
  */
 const VARIANT_OFFSET: Record<SkillVariantKind, number> = {
   bullet: 2_000_000_000,
+  afterFinish: 1_900_000_000,
+  afterDeath: 1_800_000_000,
+  afterQuad: 1_700_000_000,
   stun: 900_000_000,
   venom2: 600_000_000,
   venom3: 700_000_000,
@@ -87,6 +101,9 @@ const VARIANT_SUFFIX: Record<SkillVariantKind, string> = {
   transfer1: '(70%)',
   transfer2: '(49%)',
   bullet: '(불릿)',
+  afterQuad: '(쿼드 블로우 뒤)',
+  afterDeath: '(데스 블로우 뒤)',
+  afterFinish: '(피니쉬 블로우 뒤)',
 }
 
 /**
@@ -274,6 +291,44 @@ export function bulletOnlyMultOf(skillId: number): number {
   return variantKindsOf(skillId).includes('bullet') ? BULLET_ONLY_MULT : 1
 }
 
+/** 피니쉬 어택 (배틀메이지 1차) */
+export const FINISH_ATTACK_ID = 32001001
+
+/**
+ * 피니쉬 어택 10레벨(마스터)의 앞 블로우별 기본 공격력 — 메랜 실측(docs/nhit-dpm.md §4 피니쉬 어택).
+ * 트리플 블로우 뒤는 스킬북 표기(mad 70) 그대로다.
+ */
+export const FINISH_ATTACK_MAD: Readonly<Record<'afterTriple' | 'afterQuad' | 'afterDeath' | 'afterFinish', number>> = {
+  afterTriple: 70,
+  afterQuad: 120,
+  afterDeath: 230,
+  afterFinish: 490,
+}
+
+const FINISH_ATTACK_BASE_SUFFIX = '(트리플 블로우 뒤)'
+
+/** 피니쉬 어택이면 '(트리플 블로우 뒤)' 기본 항목 + 쿼드·데스·피니쉬 블로우 뒤 항목으로 펼친다 */
+function expandFinishAttack(skill: IJobSkill): IJobSkill[] {
+  if (skill.id !== FINISH_ATTACK_ID) return [skill]
+  const name = skill.description?.name ?? String(skill.id)
+  const base = { ...skill, description: { ...skill.description, id: skill.id, name: `${name} ${FINISH_ATTACK_BASE_SUFFIX}` } }
+  return [base, makeVariant(skill, 'afterQuad'), makeVariant(skill, 'afterDeath'), makeVariant(skill, 'afterFinish')]
+}
+
+/**
+ * 피니쉬 어택의 기본 공격력 — 스킬북 레벨값(levelMad)을 앞 블로우에 맞게 바꾼다. 피니쉬 어택이 아니면 그대로.
+ * 실측은 10레벨(mad 70)뿐이라 하위 레벨은 같은 비율로 줄인다고 가정한다(미검증, 정수로 반올림).
+ * 10레벨이면 실측값 그대로다.
+ */
+export function finishAttackSpellAtk(skillId: number, levelMad: number): number {
+  if (baseSkillId(skillId) !== FINISH_ATTACK_ID) return levelMad
+  const kind = variantKindOf(skillId)
+  const mad = kind === 'afterQuad' || kind === 'afterDeath' || kind === 'afterFinish'
+    ? FINISH_ATTACK_MAD[kind]
+    : FINISH_ATTACK_MAD.afterTriple
+  return Math.round((levelMad * mad) / FINISH_ATTACK_MAD.afterTriple)
+}
+
 /** 기본 스킬 → 변형 스킬 (id와 표시 이름만 바꾼 사본) */
 function makeVariant(skill: IJobSkill, kind: SkillVariantKind): IJobSkill {
   const id = variantSkillId(skill.id, kind)
@@ -295,7 +350,7 @@ export function hasStunMastery(jobId: JobId): boolean {
  * 스턴 마스터리가 없는 직업은 `attackSkillsForJob`과 같다.
  */
 export function damageSkillsForJob(jobId: JobId): IJobSkill[] {
-  const skills = attackSkillsForJob(jobId).flatMap(expandVenom).flatMap(expandSummon).flatMap(expandCharge).flatMap(expandTransfer).flatMap(expandCapsule)
+  const skills = attackSkillsForJob(jobId).flatMap(expandVenom).flatMap(expandSummon).flatMap(expandCharge).flatMap(expandTransfer).flatMap(expandCapsule).flatMap(expandFinishAttack)
   if (!hasStunMastery(jobId)) return skills
   return skills.flatMap((s) => [s, makeVariant(s, 'stun')])
 }

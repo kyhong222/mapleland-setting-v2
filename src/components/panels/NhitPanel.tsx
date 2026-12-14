@@ -41,6 +41,7 @@ import type { IJobSkill } from '../../data/skills'
 import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
+  finishAttackSpellAtk,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
@@ -90,12 +91,6 @@ const RUSH = new Set([1121006, 1221007, 1321003])
 const NO_DPM = new Set([...COMA_PANIC, ...RUSH, ...VENOM_SKILLS])
 /** 베놈의 속성 — 도트라 스킬북 속성값 대신 여기서 정한다 */
 const VENOM_ELEMENT = 'S'
-/**
- * 데미지 계산 미구현 — 목록엔 두되 "지원하지 않음"으로 표시한다.
- *  - 피니쉬 어택(배틀메이지 32001001): 앞선 블로우가 강할수록 데미지가 커지는데
- *    그 배율 규칙을 아직 모른다(실험으로 유추 필요).
- */
-const UNIMPLEMENTED = new Set([32001001])
 /** 럭키세븐/트리플스로우(나로·나워) — LUK 전용 예외식(부스탯·숙련 없음) */
 const LUCKY_SKILLS = new Set([4001344, 14001004, 4121007, 14111005])
 /** 피스트(바이퍼 5121007·스트라이커 15111004) — 6타 중 5타 ×2, 6타 ×4 (7단계 타수배율) */
@@ -300,7 +295,8 @@ export default function NhitPanel() {
     }
     // 계수 직접 입력 — 어드밴스드 차지 대체까지 끝난 최종 계수를 덮는다 (사용자가 본 인게임 값이 최종값)
     if (coef != null && !isMagic) effSkillPercent = coef
-    const spellAtk = coef != null && isMagic ? coef : att.spellAtk
+    // 피니쉬 어택은 앞 블로우(항목)에 따라 기본 공격력이 바뀐다 (variants.ts FINISH_ATTACK_MAD)
+    const spellAtk = coef != null && isMagic ? coef : finishAttackSpellAtk(sk.id, att.spellAtk)
     // 크리: 확률 혼합으로 분포에 반영. 물리=합연산 / 마법=곱연산(샤프아이즈만)
     // 스턴 상태면 스턴 마스터리 크리(확률·추뎀)가 샤프아이즈 등과 합산돼 얹힌다.
     const critChance = (effects.criticalP ?? 0) + (stunned ? (stunEffects.criticalP ?? 0) : 0)
@@ -394,7 +390,7 @@ export default function NhitPanel() {
     // 피스트: 타수별 배율(5타×2·6타×4)
     const hitMultipliers = FIST_SKILLS.has(baseId) ? FIST_HIT_MULT : undefined
 
-    const cast = UNIMPLEMENTED.has(baseId) ? null : computeCast({
+    const cast = computeCast({
       weaponType: atkWeapon ?? 'oneHandedSword',
       skillId: baseId,
       attackCount: skillLineCount(sk, lv),
@@ -934,7 +930,7 @@ function SkillLevelDialog({ skill, level, coefOverride, onApply, onClose }: {
   const isMagic = att?.kind === 'magic'
   // 힐은 데미지 계수가 없고 회복력%가 계수다
   const isHeal = skill.id === HEAL_SKILL_ID
-  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : att ? (isMagic ? att.spellAtk : att.skillPercent) : 0
+  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : att ? (isMagic ? finishAttackSpellAtk(skill.id, att.spellAtk) : att.skillPercent) : 0
   // 입력 중 빈칸을 허용하려고 문자열로 들고 있는다. 처음 켤 때는 현재 레벨 계수로 채운다.
   const [coefText, setCoefText] = useState(String(coefOverride ?? levelCoef))
   const coefNum = Number(coefText)
