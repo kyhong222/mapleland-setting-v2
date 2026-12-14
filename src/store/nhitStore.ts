@@ -13,6 +13,8 @@ export interface PreCastEntry {
   uid: number
   id: number
   level: number
+  /** 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — 없으면 마스터 레벨 */
+  subLevel?: number
 }
 
 /** 저장슬롯에 실리는 n타 선택 (uid는 불러올 때 다시 매긴다) */
@@ -28,7 +30,12 @@ export interface NhitSelection {
   coefOverride?: number | null
   /** 힐 대상 수(시전자 포함, 1~6). 구버전 슬롯엔 없을 수 있다 */
   healTargets?: number
-  preCast: { id: number; level: number }[]
+  /**
+   * 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — skillLevel은 피니쉬 어택 레벨이다.
+   * null이면 블로우 마스터 레벨. 구버전 슬롯엔 없을 수 있다.
+   */
+  skillSubLevel?: number | null
+  preCast: { id: number; level: number; subLevel?: number }[]
 }
 
 interface NhitState {
@@ -37,14 +44,18 @@ interface NhitState {
   coefOverride: number | null
   /** 힐 대상 수(시전자 포함, 1~6) */
   healTargets: number
+  /** 연계 항목의 블로우 레벨 (null = 마스터) */
+  skillSubLevel: number | null
   preCast: PreCastEntry[]
   /** 스킬을 바꾸면 계수 직접 입력은 해제된다 (다른 스킬의 계수가 따라오지 않게) */
   setSkill: (id: number | '', level: number) => void
   setSkillLevel: (level: number) => void
+  setSkillSubLevel: (level: number | null) => void
   setCoefOverride: (coef: number | null) => void
   setHealTargets: (n: number) => void
   addPreCast: (id: number, level: number) => void
   setPreCastLevel: (uid: number, level: number) => void
+  setPreCastSubLevel: (uid: number, level: number) => void
   removePreCast: (uid: number) => void
   /** 스냅샷 저장용 (uid 제외) */
   capture: () => NhitSelection
@@ -56,7 +67,7 @@ interface NhitState {
 let uidSeq = 0
 const nextUid = () => ++uidSeq
 
-const EMPTY: NhitSelection = { skillId: '', skillLevel: 1, coefOverride: null, healTargets: HEAL_TARGETS_MIN, preCast: [] }
+const EMPTY: NhitSelection = { skillId: '', skillLevel: 1, coefOverride: null, healTargets: HEAL_TARGETS_MIN, skillSubLevel: null, preCast: [] }
 
 export const useNhitStore = create<NhitState>()(
   persist(
@@ -65,17 +76,24 @@ export const useNhitStore = create<NhitState>()(
       preCast: [] as PreCastEntry[],
       coefOverride: null,
       healTargets: HEAL_TARGETS_MIN,
-      setSkill: (id, level) => set({ skillId: id, skillLevel: level, coefOverride: null }),
+      skillSubLevel: null,
+      setSkill: (id, level) => set({ skillId: id, skillLevel: level, coefOverride: null, skillSubLevel: null }),
       setSkillLevel: (level) => set({ skillLevel: level }),
+      setSkillSubLevel: (level) => set({ skillSubLevel: level }),
       setCoefOverride: (coef) => set({ coefOverride: coef }),
       setHealTargets: (n) => set({ healTargets: clampHealTargets(n) }),
       addPreCast: (id, level) => set((s) => ({ preCast: [...s.preCast, { uid: nextUid(), id, level }] })),
       setPreCastLevel: (uid, level) =>
         set((s) => ({ preCast: s.preCast.map((p) => (p.uid === uid ? { ...p, level } : p)) })),
+      setPreCastSubLevel: (uid, level) =>
+        set((s) => ({ preCast: s.preCast.map((p) => (p.uid === uid ? { ...p, subLevel: level } : p)) })),
       removePreCast: (uid) => set((s) => ({ preCast: s.preCast.filter((p) => p.uid !== uid) })),
       capture: () => {
-        const { skillId, skillLevel, coefOverride, healTargets, preCast } = get()
-        return { skillId, skillLevel, coefOverride, healTargets, preCast: preCast.map(({ id, level }) => ({ id, level })) }
+        const { skillId, skillLevel, coefOverride, healTargets, skillSubLevel, preCast } = get()
+        return {
+          skillId, skillLevel, coefOverride, healTargets, skillSubLevel,
+          preCast: preCast.map(({ id, level, subLevel }) => (subLevel != null ? { id, level, subLevel } : { id, level })),
+        }
       },
       restore: (sel) => {
         const s = sel ?? EMPTY
@@ -85,10 +103,11 @@ export const useNhitStore = create<NhitState>()(
           skillLevel: s.skillLevel,
           coefOverride: s.coefOverride ?? null,
           healTargets: clampHealTargets(s.healTargets ?? HEAL_TARGETS_MIN),
-          preCast: (s.preCast ?? []).map((p) => ({ uid: nextUid(), id: migrateSkillId(p.id), level: p.level })),
+          skillSubLevel: s.skillSubLevel ?? null,
+          preCast: (s.preCast ?? []).map((p) => ({ uid: nextUid(), id: migrateSkillId(p.id), level: p.level, subLevel: p.subLevel })),
         })
       },
-      reset: () => set({ ...EMPTY, healTargets: HEAL_TARGETS_MIN, preCast: [] }),
+      reset: () => set({ ...EMPTY, healTargets: HEAL_TARGETS_MIN, skillSubLevel: null, preCast: [] }),
     }),
     {
       name: 'mlsv2:nhit',
@@ -101,6 +120,7 @@ export const useNhitStore = create<NhitState>()(
         }
         if (state.skillId !== '') state.skillId = migrateSkillId(state.skillId)
         state.coefOverride ??= null
+        state.skillSubLevel ??= null
       },
     },
   ),

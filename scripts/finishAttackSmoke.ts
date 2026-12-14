@@ -13,6 +13,7 @@ import { findSkillById, skillAttackAt } from '../src/data/skills'
 import { calcMagic } from '../src/domain/attackPower'
 import { chainCasts, lineFinalRange } from '../src/domain/skillCombat'
 import { expectedValue, uniformDist } from '../src/domain/nhitProb'
+import { useNhitStore } from '../src/store/nhitStore'
 
 let fail = 0
 const check = (ok: boolean, msg: string) => {
@@ -33,6 +34,15 @@ check(nameOf(death) === '데스 블로우 + 피니쉬 어택', `데스 (${nameOf
 check(nameOf(finish) === '피니쉬 블로우 + 피니쉬 어택', `피니쉬 (${nameOf(finish)})`)
 check(list.filter((s) => baseSkillId(s.id) === FINISH_ATTACK_ID).length === 4, '피니쉬 어택 단독 항목 없음 (연계 4개뿐)')
 check(list.some((s) => s.id === 32001000) && list.some((s) => s.id === 32121002), '블로우 단독 항목은 그대로')
+const order = list.slice(0, 8).map((s) => s.description?.name).join(' / ')
+check(
+  order === '트리플 블로우 / 트리플 블로우 + 피니쉬 어택 / 쿼드 블로우 / 쿼드 블로우 + 피니쉬 어택 / '
+    + '데스 블로우 / 데스 블로우 + 피니쉬 어택 / 피니쉬 블로우 / 피니쉬 블로우 + 피니쉬 어택',
+  `블로우·연계 8개가 맨 앞 (${list.map((s) => s.description?.name).join(' / ')})`,
+)
+for (const [blowId, comboId] of [[32001000, FINISH_ATTACK_ID], [32101000, quad], [32111002, death], [32121002, finish]]) {
+  check(list.findIndex((s) => s.id === comboId) === list.findIndex((s) => s.id === blowId) + 1, `${nameOf(comboId)} 는 블로우 바로 아래`)
+}
 const combos = [FINISH_ATTACK_ID, quad, death, finish].map(finishAttackComboOf)
 check(combos.join() === 'afterTriple,afterQuad,afterDeath,afterFinish', `연계 종류 (${combos.join()})`)
 check(finishAttackComboOf(32001000) === null, '트리플 블로우 단독은 연계 아님')
@@ -82,6 +92,24 @@ observe('쿼드 뒤', quad, 1, 11588, 13051)
 observe('데스 뒤', death, 1, 22477, 24982)
 observe('피니쉬 뒤', finish, 1, 47724, 53655)
 observe('피니쉬 뒤 + 어드밴스드 다크 오라(+20%)', finish, 1.2, 57312, 64266)
+
+console.log('블로우 레벨 저장/복원 (nhitStore)')
+const store = useNhitStore.getState()
+store.setSkill(quad, 10)
+check(useNhitStore.getState().skillSubLevel === null, '스킬을 고르면 블로우 레벨은 마스터(null)')
+store.setSkillSubLevel(12)
+store.addPreCast(death, 7)
+const uid = useNhitStore.getState().preCast[0].uid
+store.setPreCastSubLevel(uid, 15)
+const snap = useNhitStore.getState().capture()
+check(snap.skillSubLevel === 12 && snap.preCast[0].subLevel === 15 && snap.preCast[0].level === 7, `캡처 (${JSON.stringify(snap)})`)
+store.reset()
+check(useNhitStore.getState().skillSubLevel === null, '초기화하면 null')
+store.restore(snap)
+const back = useNhitStore.getState()
+check(back.skillSubLevel === 12 && back.preCast[0].subLevel === 15, '복원')
+store.restore({ skillId: quad, skillLevel: 10, preCast: [{ id: death, level: 10 }] })
+check(useNhitStore.getState().skillSubLevel === null && useNhitStore.getState().preCast[0].subLevel === undefined, '구버전 슬롯(필드 없음)은 마스터')
 
 console.log('다른 직업 영향 없음')
 check(!damageSkillsForJob('archMageIL').some((s) => baseSkillId(s.id) === FINISH_ATTACK_ID), '썬콜 목록에 피니쉬 어택 없음')

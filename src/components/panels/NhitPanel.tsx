@@ -123,6 +123,15 @@ interface ComboPart {
   range: DamageRange
 }
 
+/** 연계 항목(블로우 + 피니쉬 어택)이면 앞 블로우 스킬, 아니면 undefined */
+function comboBlowOf(skillId: number): IJobSkill | undefined {
+  const combo = finishAttackComboOf(skillId)
+  return combo ? findSkillById(FINISH_ATTACK_COMBOS[combo].blowId) : undefined
+}
+
+/** 레벨을 1 ~ 마스터 레벨로 자른다 */
+const clampLevel = (lv: number, master: number) => Math.max(1, Math.min(master, lv))
+
 function unitLineRange(ranges: DamageRange[], hitMultipliers?: number[]): DamageRange {
   const idx = hitMultipliers
     ? hitMultipliers.reduce<number[]>((acc, m, i) => (m === 1 ? [...acc, i] : acc), [])
@@ -178,6 +187,10 @@ export default function NhitPanel() {
   const [levelDlgOpen, setLevelDlgOpen] = useState(false)
   const addPreCast = useNhitStore((s) => s.addPreCast)
   const setPreCastLevel = useNhitStore((s) => s.setPreCastLevel)
+  const setPreCastSubLevel = useNhitStore((s) => s.setPreCastSubLevel)
+  // 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — skillLevel은 피니쉬 어택 레벨
+  const skillSubLevel = useNhitStore((s) => s.skillSubLevel)
+  const setSkillSubLevel = useNhitStore((s) => s.setSkillSubLevel)
   const removePreCast = useNhitStore((s) => s.removePreCast)
 
   const { finalStats, effects } = aggregateBuild(baseStats, builts, buffEffects)
@@ -452,17 +465,16 @@ export default function NhitPanel() {
   }
 
   /**
-   * buildSingleCast + 블로우 연계. '블로우 + 피니쉬 어택' 항목이면 블로우(마스터 레벨) 1회 시전 뒤
-   * 피니쉬 어택 1타를 한 시전으로 묶는다. 레벨·계수 직접 입력은 피니쉬 어택에만 걸린다.
-   * 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
+   * buildSingleCast + 블로우 연계. '블로우 + 피니쉬 어택' 항목이면 블로우 1회 시전 뒤
+   * 피니쉬 어택 1타를 한 시전으로 묶는다. lv·계수 직접 입력은 피니쉬 어택, blowLevel은 블로우 레벨
+   * (null이면 마스터). 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
    */
-  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
+  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null) => {
     const built = buildSingleCast(sk, lv, coef, keydown)
-    const combo = finishAttackComboOf(sk.id)
-    if (!combo || !built?.cast) return built
-    const blow = findSkillById(FINISH_ATTACK_COMBOS[combo].blowId)
-    const blowBuilt = blow ? buildSingleCast(blow, blow.masterLevel) : null
-    if (!blow || !blowBuilt?.cast) return { ...built, cast: null }
+    const blow = comboBlowOf(sk.id)
+    if (!blow || !built?.cast) return built
+    const blowBuilt = buildSingleCast(blow, clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel))
+    if (!blowBuilt?.cast) return { ...built, cast: null }
     const faName = findSkillById(FINISH_ATTACK_ID)?.description?.name ?? ''
     const comboParts: ComboPart[] = [
       {
@@ -477,12 +489,15 @@ export default function NhitPanel() {
   // 추가스킬 목록: 각 스킬 1회 시전 분포. 방컷 누적곱의 시작값(prior)으로 합성 → 데미지도 분포째 반영.
   const preCastInfos = preCast.map((pc) => {
     const sk = precastCandidates.find((s) => s.id === pc.id)
-    const built = sk ? buildCast(sk, pc.level) : null
+    const built = sk ? buildCast(sk, pc.level, null, null, pc.subLevel ?? null) : null
     const dist = built?.cast?.dist ?? null
+    const blow = comboBlowOf(pc.id)
     return {
       uid: pc.uid,
       id: pc.id,
       level: pc.level,
+      // 연계 항목이면 블로우 레벨 입력칸을 하나 더 둔다 (없으면 마스터)
+      blow: blow ? { level: pc.subLevel ?? blow.masterLevel, masterLevel: blow.masterLevel } : null,
       name: sk?.description?.name ?? String(pc.id),
       masterLevel: sk?.masterLevel ?? 1,
       ok: !!dist,
@@ -513,7 +528,7 @@ export default function NhitPanel() {
 
   const result = (() => {
     if (!job || !monster || !selectedSkill) return null
-    const built = buildCast(selectedSkill, skillLevel, coefOverride)
+    const built = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel)
     if (!built) return null
     const { cast, att, effSkillPercent, spellAtk, isMagic, elements, displayMult, charge, hitMultipliers } = built
     const summonReaction = 'summonReaction' in built ? built.summonReaction : undefined
@@ -580,12 +595,12 @@ export default function NhitPanel() {
     if (!result || result.unsupported || !result.nhit || !selectedSkill) return null
     if (!FOLLOWUP_CHARGE_SKILLS.has(baseSkillId(selectedSkill.id))) return null
     if (chargeMultOf(selectedSkill.id) !== 1) return null // 풀차징 항목에서만
-    const firstCast = buildCast(selectedSkill, skillLevel, coefOverride)?.cast
+    const firstCast = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel)?.cast
     if (!firstCast) return null
     const first = preCastPrior ? convolve(preCastPrior, firstCast.dist) : firstCast.dist
     return chargeFollowUp(
       first,
-      (c) => buildCast(selectedSkill, skillLevel, coefOverride, c / 100)?.cast?.dist ?? null,
+      (c) => buildCast(selectedSkill, skillLevel, coefOverride, c / 100, skillSubLevel)?.cast?.dist ?? null,
       result.hp,
       FOLLOWUP_TABLE_PCTS,
     )
@@ -649,7 +664,7 @@ export default function NhitPanel() {
                   <>
                     <Box component="img" src={skillIconSrc(sk.id)} alt="" onError={hideOnError} sx={{ width: 32, height: 32, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
                     <Box component="span" sx={{ lineHeight: 1.2 }}>
-                      [Lv. {skillLevel}{coefOverride != null && '*'}] {sk.description?.name ?? sk.id}
+                      [Lv. {comboBlowOf(sk.id) ? `${skillSubLevel ?? comboBlowOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{coefOverride != null && '*'}] {sk.description?.name ?? sk.id}
                     </Box>
                     {SKILL_MOTION[baseSkillId(sk.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                   </>
@@ -681,8 +696,9 @@ export default function NhitPanel() {
             <SkillLevelDialog
               skill={selectedSkill}
               level={skillLevel}
+              blowLevel={skillSubLevel}
               coefOverride={coefOverride}
-              onApply={(lv, coef) => { setSkillLevel(lv); setCoefOverride(coef); setLevelDlgOpen(false) }}
+              onApply={(lv, coef, blowLv) => { setSkillLevel(lv); setCoefOverride(coef); setSkillSubLevel(blowLv); setLevelDlgOpen(false) }}
               onClose={() => setLevelDlgOpen(false)}
             />
           )}
@@ -724,8 +740,17 @@ export default function NhitPanel() {
                 <Box component="span" sx={{ fontSize: 12, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: p.ok ? 'text.primary' : 'warning.main' }}>
                   {p.name}{!p.ok && ' (미지원)'}
                 </Box>
+                {p.blow && (
+                  <TextField
+                    size="small" type="number" value={p.blow.level}
+                    title="블로우 레벨"
+                    onChange={(e) => setPreCastSubLevel(p.uid, clampLevel(Number(e.target.value) || 1, p.blow!.masterLevel))}
+                    slotProps={{ htmlInput: { style: { width: 38, textAlign: 'center' }, min: 1, max: p.blow.masterLevel, 'aria-label': '블로우 레벨' } }}
+                  />
+                )}
                 <TextField
                   size="small" type="number" value={p.level}
+                  title={p.blow ? '피니쉬 어택 레벨' : undefined}
                   onChange={(e) => {
                     const v = Math.max(1, Math.min(p.masterLevel, Number(e.target.value) || 1))
                     setPreCastLevel(p.uid, v)
@@ -949,15 +974,22 @@ function quickLevels(master: number): number[] {
  * 레벨을 고르면 스킬북 계수, '계수 직접 입력'을 켜면 입력한 계수로 계산한다.
  * 직접 입력이어도 레벨은 유지된다(타수·숙련도·공속 등 계수 외 수치의 출처).
  */
-function SkillLevelDialog({ skill, level, coefOverride, onApply, onClose }: {
+function SkillLevelDialog({ skill, level, blowLevel, coefOverride, onApply, onClose }: {
   skill: IJobSkill
   level: number
+  /** 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — null이면 마스터. 연계가 아니면 무시 */
+  blowLevel: number | null
   coefOverride: number | null
-  onApply: (level: number, coef: number | null) => void
+  /** blowLevel: 연계 항목이면 고른 블로우 레벨, 아니면 null */
+  onApply: (level: number, coef: number | null, blowLevel: number | null) => void
   onClose: () => void
 }) {
   const master = skill.masterLevel
   const [draftLevel, setDraftLevel] = useState(level)
+  const blow = comboBlowOf(skill.id)
+  const [draftBlowLevel, setDraftBlowLevel] = useState(blow ? clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel) : 1)
+  const blowAtt = blow ? skillAttackAt(blow, draftBlowLevel) : null
+  const faName = blow ? findSkillById(FINISH_ATTACK_ID)?.description?.name ?? '' : ''
   const [custom, setCustom] = useState(coefOverride != null)
   const att = skillAttackAt(skill, draftLevel)
   const isMagic = att?.kind === 'magic'
@@ -980,28 +1012,20 @@ function SkillLevelDialog({ skill, level, coefOverride, onApply, onClose }: {
       </DialogTitle>
       <DialogContent>
         <Box sx={{ px: 1 }}>
-          <Typography variant="body2" gutterBottom>스킬 레벨: {draftLevel} / {master}</Typography>
-          {master > 1 && (
+          {blow && (
             <>
-              <Box sx={{ display: 'flex', gap: 0.5, mb: 1 }}>
-                {quickLevels(master).map((v) => (
-                  <Button
-                    key={v} size="small"
-                    variant={draftLevel === v ? 'contained' : 'outlined'}
-                    onClick={() => setDraftLevel(v)}
-                    sx={{ minWidth: 0, flex: 1, py: 0.25 }}
-                  >
-                    {v}
-                  </Button>
-                ))}
-              </Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Button size="small" variant="outlined" onClick={() => setDraftLevel(clampLv(draftLevel - 1))} disabled={draftLevel <= 1} sx={{ minWidth: 32, px: 0 }}>−</Button>
-                <Slider min={1} max={master} value={draftLevel} onChange={(_, v) => setDraftLevel(v as number)} valueLabelDisplay="auto" />
-                <Button size="small" variant="outlined" onClick={() => setDraftLevel(clampLv(draftLevel + 1))} disabled={draftLevel >= master} sx={{ minWidth: 32, px: 0 }}>＋</Button>
-              </Box>
+              <LevelPicker
+                label={`${blow.description?.name ?? ''} 레벨`} level={draftBlowLevel} master={blow.masterLevel} onChange={setDraftBlowLevel}
+              />
+              <Typography variant="body2" color="success.main" sx={{ mt: 0.5 }}>
+                Lv.{draftBlowLevel} 계수: {blowAtt ? `기본 공격력 ${blowAtt.spellAtk}` : '—'}
+              </Typography>
+              <Divider sx={{ my: 1.5 }} />
             </>
           )}
+          <LevelPicker
+            label={blow ? `${faName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
+          />
           <Typography variant="body2" color={custom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
             Lv.{draftLevel} 계수: {att || isHeal ? fmt(levelCoef) : '—'}
           </Typography>
@@ -1036,12 +1060,48 @@ function SkillLevelDialog({ skill, level, coefOverride, onApply, onClose }: {
         <Button
           variant="contained"
           disabled={custom && !coefValid}
-          onClick={() => onApply(draftLevel, custom ? coefNum : null)}
+          onClick={() => onApply(draftLevel, custom ? coefNum : null, blow ? draftBlowLevel : null)}
         >
           적용
         </Button>
       </DialogActions>
     </Dialog>
+  )
+}
+
+/** 레벨 고르기 — 빠른 레벨 버튼 + −/슬라이더/＋ (마스터 레벨이 1이면 레벨 표시만) */
+function LevelPicker({ label, level, master, onChange }: {
+  label: string
+  level: number
+  master: number
+  onChange: (level: number) => void
+}) {
+  const set = (v: number) => onChange(clampLevel(v, master))
+  return (
+    <>
+      <Typography variant="body2" gutterBottom>{label}: {level} / {master}</Typography>
+      {master > 1 && (
+        <>
+          <Box sx={{ display: 'flex', gap: 0.5, mb: 1 }}>
+            {quickLevels(master).map((v) => (
+              <Button
+                key={v} size="small"
+                variant={level === v ? 'contained' : 'outlined'}
+                onClick={() => set(v)}
+                sx={{ minWidth: 0, flex: 1, py: 0.25 }}
+              >
+                {v}
+              </Button>
+            ))}
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Button size="small" variant="outlined" onClick={() => set(level - 1)} disabled={level <= 1} sx={{ minWidth: 32, px: 0 }}>−</Button>
+            <Slider min={1} max={master} value={level} onChange={(_, v) => set(v as number)} valueLabelDisplay="auto" />
+            <Button size="small" variant="outlined" onClick={() => set(level + 1)} disabled={level >= master} sx={{ minWidth: 32, px: 0 }}>＋</Button>
+          </Box>
+        </>
+      )}
+    </>
   )
 }
 

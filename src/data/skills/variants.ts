@@ -325,6 +325,28 @@ function expandFinishAttack(skill: IJobSkill): IJobSkill[] {
   })
 }
 
+/**
+ * 피니쉬 어택을 연계 항목으로 바꾸고 블로우와 한 덩어리로 모은다 —
+ * 트리플 블로우, 트리플 블로우 + 피니쉬 어택, 쿼드 블로우, 쿼드 블로우 + 피니쉬 어택, … 피니쉬 블로우 + 피니쉬 어택.
+ * 스킬북 순서대로면 다크 체인·다크 라이트닝이 블로우 사이에 끼므로, 덩어리를 첫 블로우(또는 피니쉬 어택) 자리에 둔다.
+ */
+function placeFinishAttackCombos(skills: IJobSkill[]): IJobSkill[] {
+  const fa = skills.find((s) => s.id === FINISH_ATTACK_ID)
+  if (!fa) return skills
+  const combos = expandFinishAttack(fa)
+  const blowIds = new Set(Object.values(FINISH_ATTACK_COMBOS).map((c) => c.blowId))
+  const block = combos.flatMap((combo) => {
+    const blowId = FINISH_ATTACK_COMBOS[finishAttackComboOf(combo.id) ?? 'afterTriple'].blowId
+    const blow = skills.find((s) => s.id === blowId)
+    return blow ? [blow, combo] : [combo]
+  })
+  const isMoved = (s: IJobSkill) => s.id === FINISH_ATTACK_ID || blowIds.has(s.id)
+  const at = skills.findIndex(isMoved)
+  const rest = skills.filter((s) => !isMoved(s))
+  const insertAt = skills.slice(0, at).filter((s) => !isMoved(s)).length
+  return [...rest.slice(0, insertAt), ...block, ...rest.slice(insertAt)]
+}
+
 /** 블로우 연계 항목이면 그 연계 종류, 아니면 null */
 export function finishAttackComboOf(skillId: number): FinishAttackCombo | null {
   if (baseSkillId(skillId) !== FINISH_ATTACK_ID) return null
@@ -364,7 +386,8 @@ export function hasStunMastery(jobId: JobId): boolean {
  * 스턴 마스터리가 없는 직업은 `attackSkillsForJob`과 같다.
  */
 export function damageSkillsForJob(jobId: JobId): IJobSkill[] {
-  const skills = attackSkillsForJob(jobId).flatMap(expandVenom).flatMap(expandSummon).flatMap(expandCharge).flatMap(expandTransfer).flatMap(expandCapsule).flatMap(expandFinishAttack)
+  let skills = attackSkillsForJob(jobId).flatMap(expandVenom).flatMap(expandSummon).flatMap(expandCharge).flatMap(expandTransfer).flatMap(expandCapsule)
+  skills = placeFinishAttackCombos(skills)
   if (!hasStunMastery(jobId)) return skills
   return skills.flatMap((s) => [s, makeVariant(s, 'stun')])
 }
