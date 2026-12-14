@@ -191,6 +191,10 @@ export default function NhitPanel() {
   // 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — skillLevel은 피니쉬 어택 레벨
   const skillSubLevel = useNhitStore((s) => s.skillSubLevel)
   const setSkillSubLevel = useNhitStore((s) => s.setSkillSubLevel)
+  const subCoefOverride = useNhitStore((s) => s.subCoefOverride)
+  const setSubCoefOverride = useNhitStore((s) => s.setSubCoefOverride)
+  // 메인 스킬에 직접 입력한 계수가 있는지 (연계면 블로우 쪽 포함)
+  const anyCoefOverride = coefOverride != null || (subCoefOverride != null && !!comboBlowOf(Number(skillId)))
   const removePreCast = useNhitStore((s) => s.removePreCast)
 
   const { finalStats, effects } = aggregateBuild(baseStats, builts, buffEffects)
@@ -466,19 +470,19 @@ export default function NhitPanel() {
 
   /**
    * buildSingleCast + 블로우 연계. '블로우 + 피니쉬 어택' 항목이면 블로우 1회 시전 뒤
-   * 피니쉬 어택 1타를 한 시전으로 묶는다. lv·계수 직접 입력은 피니쉬 어택, blowLevel은 블로우 레벨
-   * (null이면 마스터). 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
+   * 피니쉬 어택 1타를 한 시전으로 묶는다. lv·coef는 피니쉬 어택, blowLevel·blowCoef는 블로우
+   * (null이면 마스터 레벨 · 스킬북 계수). 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
    */
-  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null) => {
+  const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null, blowCoef: number | null = null) => {
     const built = buildSingleCast(sk, lv, coef, keydown)
     const blow = comboBlowOf(sk.id)
     if (!blow || !built?.cast) return built
-    const blowBuilt = buildSingleCast(blow, clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel))
+    const blowBuilt = buildSingleCast(blow, clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel), blowCoef)
     if (!blowBuilt?.cast) return { ...built, cast: null }
     const faName = findSkillById(FINISH_ATTACK_ID)?.description?.name ?? ''
     const comboParts: ComboPart[] = [
       {
-        label: `${blow.description?.name ?? ''} 1회 타격 (${blowBuilt.cast.lineRanges.length}타, 공격력 ${blowBuilt.spellAtk})`,
+        label: `${blow.description?.name ?? ''} 1회 타격 (${blowBuilt.cast.lineRanges.length}타, 공격력 ${blowBuilt.spellAtk}${blowCoef != null ? '*' : ''})`,
         range: unitLineRange(blowBuilt.cast.lineRanges),
       },
       { label: `${faName} (공격력 ${built.spellAtk}${coef != null ? '*' : ''})`, range: built.cast.totalRange },
@@ -528,7 +532,7 @@ export default function NhitPanel() {
 
   const result = (() => {
     if (!job || !monster || !selectedSkill) return null
-    const built = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel)
+    const built = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel, subCoefOverride)
     if (!built) return null
     const { cast, att, effSkillPercent, spellAtk, isMagic, elements, displayMult, charge, hitMultipliers } = built
     const summonReaction = 'summonReaction' in built ? built.summonReaction : undefined
@@ -595,12 +599,12 @@ export default function NhitPanel() {
     if (!result || result.unsupported || !result.nhit || !selectedSkill) return null
     if (!FOLLOWUP_CHARGE_SKILLS.has(baseSkillId(selectedSkill.id))) return null
     if (chargeMultOf(selectedSkill.id) !== 1) return null // 풀차징 항목에서만
-    const firstCast = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel)?.cast
+    const firstCast = buildCast(selectedSkill, skillLevel, coefOverride, null, skillSubLevel, subCoefOverride)?.cast
     if (!firstCast) return null
     const first = preCastPrior ? convolve(preCastPrior, firstCast.dist) : firstCast.dist
     return chargeFollowUp(
       first,
-      (c) => buildCast(selectedSkill, skillLevel, coefOverride, c / 100, skillSubLevel)?.cast?.dist ?? null,
+      (c) => buildCast(selectedSkill, skillLevel, coefOverride, c / 100, skillSubLevel, subCoefOverride)?.cast?.dist ?? null,
       result.hp,
       FOLLOWUP_TABLE_PCTS,
     )
@@ -664,7 +668,7 @@ export default function NhitPanel() {
                   <>
                     <Box component="img" src={skillIconSrc(sk.id)} alt="" onError={hideOnError} sx={{ width: 32, height: 32, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
                     <Box component="span" sx={{ lineHeight: 1.2 }}>
-                      [Lv. {comboBlowOf(sk.id) ? `${skillSubLevel ?? comboBlowOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{coefOverride != null && '*'}] {sk.description?.name ?? sk.id}
+                      [Lv. {comboBlowOf(sk.id) ? `${skillSubLevel ?? comboBlowOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{anyCoefOverride && '*'}] {sk.description?.name ?? sk.id}
                     </Box>
                     {SKILL_MOTION[baseSkillId(sk.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                   </>
@@ -698,11 +702,14 @@ export default function NhitPanel() {
               level={skillLevel}
               blowLevel={skillSubLevel}
               coefOverride={coefOverride}
-              onApply={(lv, coef, blowLv) => { setSkillLevel(lv); setCoefOverride(coef); setSkillSubLevel(blowLv); setLevelDlgOpen(false) }}
+              blowCoefOverride={subCoefOverride}
+              onApply={(lv, coef, blowLv, blowCoef) => {
+                setSkillLevel(lv); setCoefOverride(coef); setSkillSubLevel(blowLv); setSubCoefOverride(blowCoef); setLevelDlgOpen(false)
+              }}
               onClose={() => setLevelDlgOpen(false)}
             />
           )}
-          {coefOverride != null && (
+          {anyCoefOverride && (
             <Typography variant="caption" color="secondary.main" sx={{ display: 'block', mt: -0.5, mb: 1 }}>
               * 직접 입력한 계수로 계산 중입니다
             </Typography>
@@ -974,14 +981,16 @@ function quickLevels(master: number): number[] {
  * 레벨을 고르면 스킬북 계수, '계수 직접 입력'을 켜면 입력한 계수로 계산한다.
  * 직접 입력이어도 레벨은 유지된다(타수·숙련도·공속 등 계수 외 수치의 출처).
  */
-function SkillLevelDialog({ skill, level, blowLevel, coefOverride, onApply, onClose }: {
+function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverride, onApply, onClose }: {
   skill: IJobSkill
   level: number
   /** 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — null이면 마스터. 연계가 아니면 무시 */
   blowLevel: number | null
   coefOverride: number | null
-  /** blowLevel: 연계 항목이면 고른 블로우 레벨, 아니면 null */
-  onApply: (level: number, coef: number | null, blowLevel: number | null) => void
+  /** 연계 항목의 블로우 계수 직접 입력값 — null이면 스킬북. 연계가 아니면 무시 */
+  blowCoefOverride: number | null
+  /** blowLevel·blowCoef: 연계 항목이면 고른 블로우 레벨·계수, 아니면 null */
+  onApply: (level: number, coef: number | null, blowLevel: number | null, blowCoef: number | null) => void
   onClose: () => void
 }) {
   const master = skill.masterLevel
@@ -990,6 +999,11 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, onApply, onCl
   const [draftBlowLevel, setDraftBlowLevel] = useState(blow ? clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel) : 1)
   const blowAtt = blow ? skillAttackAt(blow, draftBlowLevel) : null
   const faName = blow ? findSkillById(FINISH_ATTACK_ID)?.description?.name ?? '' : ''
+  // 블로우 계수 직접 입력 (블로우는 마법이라 기본 공격력)
+  const [blowCustom, setBlowCustom] = useState(blowCoefOverride != null)
+  const [blowCoefText, setBlowCoefText] = useState(String(blowCoefOverride ?? blowAtt?.spellAtk ?? ''))
+  const blowCoefNum = Number(blowCoefText)
+  const blowCoefValid = blowCoefText.trim() !== '' && Number.isFinite(blowCoefNum) && blowCoefNum > 0
   const [custom, setCustom] = useState(coefOverride != null)
   const att = skillAttackAt(skill, draftLevel)
   const isMagic = att?.kind === 'magic'
@@ -1017,9 +1031,14 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, onApply, onCl
               <LevelPicker
                 label={`${blow.description?.name ?? ''} 레벨`} level={draftBlowLevel} master={blow.masterLevel} onChange={setDraftBlowLevel}
               />
-              <Typography variant="body2" color="success.main" sx={{ mt: 0.5 }}>
+              <Typography variant="body2" color={blowCustom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
                 Lv.{draftBlowLevel} 계수: {blowAtt ? `기본 공격력 ${blowAtt.spellAtk}` : '—'}
               </Typography>
+              <CoefOverrideInput
+                checked={blowCustom} onToggle={setBlowCustom}
+                text={blowCoefText} onText={setBlowCoefText} valid={blowCoefValid}
+                fieldLabel="기본 공격력" unit="기본 공격력"
+              />
               <Divider sx={{ my: 1.5 }} />
             </>
           )}
@@ -1030,42 +1049,72 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, onApply, onCl
             Lv.{draftLevel} 계수: {att || isHeal ? fmt(levelCoef) : '—'}
           </Typography>
 
-          <Divider sx={{ my: 1.5 }} />
-          <FormControlLabel
-            control={<Switch checked={custom} onChange={(e) => setCustom(e.target.checked)} />}
-            label="계수 직접 입력"
+          {!blow && <Divider sx={{ my: 1.5 }} />}
+          <CoefOverrideInput
+            checked={custom} onToggle={setCustom}
+            text={coefText} onText={setCoefText} valid={coefValid}
+            fieldLabel={isHeal ? '회복력 (%)' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 (%)'}
+            unit={isHeal ? '회복력 %' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 %'}
+            levelNote={!isHeal}
           />
-          {custom && (
-            <>
-              <TextField
-                size="small" type="number" fullWidth autoFocus
-                label={isHeal ? '회복력 (%)' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 (%)'}
-                value={coefText}
-                onChange={(e) => setCoefText(e.target.value)}
-                error={!coefValid}
-                helperText={coefValid ? undefined : '0보다 큰 값을 입력하세요'}
-                slotProps={{ htmlInput: { min: 1 } }}
-                sx={{ mt: 0.5 }}
-              />
-              <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.5, lineHeight: 1.4 }}>
-                인게임 스킬 설명의 {isHeal ? '회복력 %' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 %'}를 입력하세요.
-                {!isHeal && ' 타수·숙련도·공격속도 등 계수 외 수치는 위에서 선택한 레벨 기준으로 계산됩니다.'}
-              </Typography>
-            </>
-          )}
         </Box>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} color="inherit">취소</Button>
         <Button
           variant="contained"
-          disabled={custom && !coefValid}
-          onClick={() => onApply(draftLevel, custom ? coefNum : null, blow ? draftBlowLevel : null)}
+          disabled={(custom && !coefValid) || (!!blow && blowCustom && !blowCoefValid)}
+          onClick={() => onApply(
+            draftLevel, custom ? coefNum : null,
+            blow ? draftBlowLevel : null, blow && blowCustom ? blowCoefNum : null,
+          )}
         >
           적용
         </Button>
       </DialogActions>
     </Dialog>
+  )
+}
+
+/** '계수 직접 입력' 스위치 + 입력칸 — 연계 항목은 블로우·피니쉬 어택이 하나씩 쓴다 */
+function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel, unit, levelNote = true }: {
+  checked: boolean
+  onToggle: (on: boolean) => void
+  text: string
+  onText: (text: string) => void
+  valid: boolean
+  /** 입력칸 라벨 (예: '기본 공격력', '데미지 (%)') */
+  fieldLabel: string
+  /** 안내 문구 속 계수 이름 (예: '데미지 %') */
+  unit: string
+  /** 계수 외 수치는 레벨 기준이라는 안내를 붙일지 (힐은 끈다) */
+  levelNote?: boolean
+}) {
+  return (
+    <>
+      <FormControlLabel
+        control={<Switch checked={checked} onChange={(e) => onToggle(e.target.checked)} />}
+        label="계수 직접 입력"
+      />
+      {checked && (
+        <>
+          <TextField
+            size="small" type="number" fullWidth autoFocus
+            label={fieldLabel}
+            value={text}
+            onChange={(e) => onText(e.target.value)}
+            error={!valid}
+            helperText={valid ? undefined : '0보다 큰 값을 입력하세요'}
+            slotProps={{ htmlInput: { min: 1 } }}
+            sx={{ mt: 0.5 }}
+          />
+          <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.5, lineHeight: 1.4 }}>
+            인게임 스킬 설명의 {unit}를 입력하세요.
+            {levelNote && ' 타수·숙련도·공격속도 등 계수 외 수치는 위에서 선택한 레벨 기준으로 계산됩니다.'}
+          </Typography>
+        </>
+      )}
+    </>
   )
 }
 
