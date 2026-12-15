@@ -1,13 +1,14 @@
 /**
  * 수동 스모크 테스트: 블로우 + 피니쉬 어택 연계 항목 (tsx)
- *  - 배틀메이지 피니쉬 어택 단독 항목 대신 '트리플/쿼드/데스/피니쉬 블로우 + 피니쉬 어택' 네 항목
+ *  - 배틀메이지 피니쉬 어택을 '트리플/쿼드/데스/피니쉬 블로우 + 피니쉬 어택' 네 연계 항목과
+ *    '피니쉬 어택(트리플/쿼드/데스/피니쉬 블로우)' 네 단독 항목(피니쉬 어택 1타만)으로 펼친다
  *  - 연계 1회 시전 = 블로우 시전 + 피니쉬 어택 1타의 독립 합 (chainCasts)
  *  - 10레벨 기본 공격력 70 / 120 / 230 / 490, 하위 레벨은 같은 비율로 축소
  *  - 메랜 실측(2026-12-14, docs/nhit-dpm.md §4 피니쉬 어택)이 앱 계산 범위 안에 들어오는지
  *  - 다른 스킬·변형에 영향 없음
  */
 import {
-  FINISH_ATTACK_ID, baseSkillId, damageSkillsForJob, finishAttackComboOf, finishAttackSpellAtk, variantKindsOf, variantSkillId,
+  FINISH_ATTACK_ID, baseSkillId, damageSkillsForJob, finishAttackComboOf, finishAttackSoloOf, finishAttackSpellAtk, variantKindsOf, variantSkillId,
 } from '../src/data/skills/variants'
 import { findSkillById, skillAttackAt } from '../src/data/skills'
 import { calcMagic } from '../src/domain/attackPower'
@@ -24,6 +25,7 @@ const check = (ok: boolean, msg: string) => {
 const quad = variantSkillId(FINISH_ATTACK_ID, 'afterQuad')
 const death = variantSkillId(FINISH_ATTACK_ID, 'afterDeath')
 const finish = variantSkillId(FINISH_ATTACK_ID, 'afterFinish')
+const solos = (['soloTriple', 'soloQuad', 'soloDeath', 'soloFinish'] as const).map((k) => variantSkillId(FINISH_ATTACK_ID, k))
 
 console.log('연계 항목')
 const list = damageSkillsForJob('battleMage')
@@ -32,13 +34,13 @@ check(nameOf(FINISH_ATTACK_ID) === '트리플 블로우 + 피니쉬 어택', `�
 check(nameOf(quad) === '쿼드 블로우 + 피니쉬 어택', `쿼드 (${nameOf(quad)})`)
 check(nameOf(death) === '데스 블로우 + 피니쉬 어택', `데스 (${nameOf(death)})`)
 check(nameOf(finish) === '피니쉬 블로우 + 피니쉬 어택', `피니쉬 (${nameOf(finish)})`)
-check(list.filter((s) => baseSkillId(s.id) === FINISH_ATTACK_ID).length === 4, '피니쉬 어택 단독 항목 없음 (연계 4개뿐)')
+check(list.filter((s) => baseSkillId(s.id) === FINISH_ATTACK_ID).length === 8, '피니쉬 어택 항목은 연계 4개 + 단독 4개')
 check(list.some((s) => s.id === 32001000) && list.some((s) => s.id === 32121002), '블로우 단독 항목은 그대로')
-const order = list.slice(0, 8).map((s) => s.description?.name).join(' / ')
+const order = list.slice(0, 12).map((s) => s.description?.name).join(' / ')
 check(
-  order === '트리플 블로우 / 트리플 블로우 + 피니쉬 어택 / 쿼드 블로우 / 쿼드 블로우 + 피니쉬 어택 / '
-    + '데스 블로우 / 데스 블로우 + 피니쉬 어택 / 피니쉬 블로우 / 피니쉬 블로우 + 피니쉬 어택',
-  `블로우·연계 8개가 맨 앞 (${list.map((s) => s.description?.name).join(' / ')})`,
+  order === ['트리플 블로우', '쿼드 블로우', '데스 블로우', '피니쉬 블로우']
+    .map((b) => `${b} / ${b} + 피니쉬 어택 / 피니쉬 어택(${b})`).join(' / '),
+  `블로우·연계·단독 12개가 맨 앞 (${list.map((s) => s.description?.name).join(' / ')})`,
 )
 for (const [blowId, comboId] of [[32001000, FINISH_ATTACK_ID], [32101000, quad], [32111002, death], [32121002, finish]]) {
   check(list.findIndex((s) => s.id === comboId) === list.findIndex((s) => s.id === blowId) + 1, `${nameOf(comboId)} 는 블로우 바로 아래`)
@@ -46,7 +48,10 @@ for (const [blowId, comboId] of [[32001000, FINISH_ATTACK_ID], [32101000, quad],
 const combos = [FINISH_ATTACK_ID, quad, death, finish].map(finishAttackComboOf)
 check(combos.join() === 'afterTriple,afterQuad,afterDeath,afterFinish', `연계 종류 (${combos.join()})`)
 check(finishAttackComboOf(32001000) === null, '트리플 블로우 단독은 연계 아님')
-for (const id of [quad, death, finish]) {
+check(solos.every((id) => finishAttackComboOf(id) === null), '단독 항목은 연계 아님 (블로우 데미지 안 더함)')
+check(solos.map(finishAttackSoloOf).join() === combos.join(), `단독 항목의 앞 블로우 (${solos.map(finishAttackSoloOf).join()})`)
+check([FINISH_ATTACK_ID, quad, death, finish, 32001000].every((id) => finishAttackSoloOf(id) === null), '연계·블로우는 단독 항목 아님')
+for (const id of [quad, death, finish, ...solos]) {
   check(baseSkillId(id) === FINISH_ATTACK_ID && variantKindsOf(id).length === 1, `${id} 기본 id 왕복`)
   check(id <= 2_147_483_647, `${id} int32 범위`)
 }
@@ -68,6 +73,8 @@ const madAt = (lv: number) => skillAttackAt(fa, lv)!.spellAtk
 check(madAt(10) === 70, `스킬북 10레벨 mad 70 (${madAt(10)})`)
 const at10 = [FINISH_ATTACK_ID, quad, death, finish].map((id) => finishAttackSpellAtk(id, madAt(10)))
 check(at10.join() === '70,120,230,490', `10레벨 70/120/230/490 (${at10.join('/')})`)
+const solo10 = solos.map((id) => finishAttackSpellAtk(id, madAt(10)))
+check(solo10.join() === at10.join(), `단독 항목도 같은 기본 공격력 (${solo10.join('/')})`)
 const at1 = [FINISH_ATTACK_ID, quad, death, finish].map((id) => finishAttackSpellAtk(id, madAt(1)))
 check(at1[0] === madAt(1) && at1.every(Number.isInteger), `1레벨 비율 축소·정수 (${at1.join('/')})`)
 check(finishAttackSpellAtk(32001000, 20) === 20, '트리플 블로우는 그대로')
