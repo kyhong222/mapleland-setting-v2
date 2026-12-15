@@ -318,7 +318,7 @@ export default function NhitPanel() {
     }
     // 계수 직접 입력 — 어드밴스드 차지 대체까지 끝난 최종 계수를 덮는다 (사용자가 본 인게임 값이 최종값)
     if (coef != null && !isMagic) effSkillPercent = coef
-    // 피니쉬 어택은 앞 블로우(항목)에 따라 기본 공격력이 바뀐다 (variants.ts FINISH_ATTACK_MAD)
+    // 피니쉬 어택은 앞 블로우(항목)에 따라 기본 공격력이 바뀐다 (variants.ts FINISH_ATTACK_COMBOS)
     const spellAtk = coef != null && isMagic ? coef : finishAttackSpellAtk(sk.id, att.spellAtk)
     // 크리: 확률 혼합으로 분포에 반영. 물리=합연산 / 마법=곱연산(샤프아이즈만)
     // 스턴 상태면 스턴 마스터리 크리(확률·추뎀)가 샤프아이즈 등과 합산돼 얹힌다.
