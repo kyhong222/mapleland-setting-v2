@@ -321,7 +321,16 @@ export function aggregateBuild(
   builts: BuiltItem[],
   buffEffects: EffectMap = {},
 ): Aggregated {
-  const effects = sumEffects(...builts.map((b) => resolveBuiltItem(b).finalEffects), buffEffects)
+  const finals = builts.map((b) => ({ slot: b.base.slot, eff: resolveBuiltItem(b).finalEffects }))
+  const effects = sumEffects(...finals.map((f) => f.eff), buffEffects)
+  // 쉴드 마스터리: 장착 방패의 물리방어력만 x% 늘린다(다른 장비·버프 방어력엔 안 붙음).
+  // 방패가 없으면(혹은 비활성이라 builts에서 빠졌으면) 보너스도 0이다.
+  const shieldBonusP = effects.shieldBonusPdef ?? 0
+  if (shieldBonusP > 0) {
+    const shieldPdef = finals.filter((f) => f.slot === 'shield').reduce((s, f) => s + (f.eff.pdef ?? 0), 0)
+    const bonus = Math.floor((shieldPdef * shieldBonusP) / 100)
+    if (bonus > 0) effects.pdef = (effects.pdef ?? 0) + bonus
+  }
   const finalStats = computeBaseStats(baseStats, effects)
   return { effects, finalStats }
 }
