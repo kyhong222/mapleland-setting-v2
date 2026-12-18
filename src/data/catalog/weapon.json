@@ -5919,7 +5919,7 @@
     "slot": "weapon",
     "effects": {
       "pad": 108,
-      "attackSpeed": 6
+      "attackSpeed": 5
     },
     "reqLevel": 120,
     "reqStr": 350,
@@ -5949,7 +5949,7 @@
     "slot": "weapon",
     "effects": {
       "pad": 108,
-      "attackSpeed": 6
+      "attackSpeed": 5
     },
     "reqLevel": 120,
     "reqStr": 290,
@@ -6213,7 +6213,7 @@
     "slot": "weapon",
     "effects": {
       "pad": 112,
-      "attackSpeed": 8
+      "attackSpeed": 6
     },
     "reqLevel": 120,
     "reqStr": 370,

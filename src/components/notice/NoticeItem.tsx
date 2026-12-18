@@ -9,6 +9,7 @@ import Tooltip from '@mui/material/Tooltip'
 import ItemIcon from '../common/ItemIcon'
 import ItemTooltip from '../common/ItemTooltip'
 import { getItem } from '../../data/itemRepository'
+import { formatSpeedStep } from '../../lib/speedLabel'
 import { noticeItemIds, type Notice, type NoticeItemRef } from '../../data/notices'
 import type { BuiltItem } from '../../domain/builtItem'
 import type { ItemData } from '../../domain/item'
@@ -168,7 +169,10 @@ export function diffLines(before: Partial<ItemData>, after: ItemData): string[] 
         const a = after.effects[eid] ?? 0
         const b = be[eid] ?? 0
         const label = EFFECTS[eid].label
-        if (a !== b) lines.push(`${label} ${b} → ${label} ${a}`)
+        if (a === b) continue
+        // 공격속도는 단계값 대신 인게임 툴팁처럼 '느림(8) → 보통(6)'
+        if (eid === 'attackSpeed') lines.push(`${label} ${formatSpeedStep(b)} → ${formatSpeedStep(a)}`)
+        else lines.push(`${label} ${b} → ${label} ${a}`)
       }
       continue
     }
