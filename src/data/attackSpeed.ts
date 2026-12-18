@@ -70,6 +70,10 @@ const CURVES = {
    * 원자료의 spamming 1140 고정은 쓰지 않는다 (docs §6-6).
    */
   energyBuster: { 2: 570, 3: 630, 4: 660, 5: 720, 6: 750 },
+  /**
+   * 피스트 — 메랜 실측 시전시간. 원자료의 spamming 3240 고정과 달리 공속을 탄다 (docs §6-7).
+   */
+  fist: { 2: 2220, 3: 2400, 4: 2520, 5: 2670, 6: 2850 },
   // 건
   gunDoubleShot: { 2: 390, 3: 420, 4: 450, 5: 480, 6: 480 },
   battleshipCannon: { 2: 600, 3: 630, 4: 690, 5: 750, 6: 780 },
@@ -209,6 +213,8 @@ export const SKILL_SPEED: Record<number, SpeedSpec> = {
   5111002: { type: 'curve', curve: 'energyBuster' }, // 에너지 버스터 — 후딜 없음 (§6-6)
   15101005: { type: 'curve', curve: 'energyBuster' },
   5121001: { type: 'curve', curve: 'dragonStrike' }, // 드래곤 스트라이크 — 메랜 실측
+  5121007: { type: 'curve', curve: 'fist' }, // 피스트 — 메랜 실측 (§6-7)
+  15111004: { type: 'curve', curve: 'fist' },
 
   // ── 해적(건) ──
   5001003: { type: 'curve', curve: 'gunDoubleShot' }, // 더블 파이어
@@ -252,7 +258,6 @@ export const NO_SPEED_DATA = new Set([
   // 원자료 값이 메랜과 맞지 않고 메랜 실측도 없다 — 확인 전까지 뺀다 (평타 폴백도 틀린다)
   5121004, // 데몰리션
   5121005, // 스내치
-  5121007, 15111004, // 피스트(바이퍼·스트라이커)
   // 배틀메이지 — 메랜 시전 간격 실측이 아직 없다
   32001000, 32101000, 32111002, 32121002, // 트리플·쿼드·데스·피니쉬 블로우
   32001001, // 피니쉬 어택 (데미지는 앞 블로우별 항목으로 계산 — 시전 간격 실측 없음)
