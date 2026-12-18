@@ -9,11 +9,12 @@ import shareCard from './2026-11-share-card'
 import neoTokyo from './2026-11-neo-tokyo'
 import decUpdate from './2026-12-update'
 import christmas from './2026-12-christmas'
+import reverseAttackSpeed from './2026-12-reverse-attack-speed'
 
 export * from './types'
 
 /** 최신순 */
-export const NOTICES: Notice[] = [maple3rdAnniversary, battleMage, elementalStaff, skillUpdates, shareCard, neoTokyo, decUpdate, christmas].sort((a, b) => b.date.localeCompare(a.date))
+export const NOTICES: Notice[] = [maple3rdAnniversary, battleMage, elementalStaff, skillUpdates, shareCard, neoTokyo, decUpdate, christmas, reverseAttackSpeed].sort((a, b) => b.date.localeCompare(a.date))
 
 /** 로컬 날짜 'YYYY-MM-DD' */
 export function todayString(now = new Date()): string {
