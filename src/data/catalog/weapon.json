@@ -6153,7 +6153,7 @@
     "slot": "weapon",
     "effects": {
       "pad": 112,
-      "attackSpeed": 7
+      "attackSpeed": 6
     },
     "reqLevel": 120,
     "reqStr": 370,
