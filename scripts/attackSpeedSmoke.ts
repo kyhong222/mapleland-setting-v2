@@ -118,10 +118,15 @@ console.log('\n[4] 분기 스펙')
   check(attackIntervalMs(5111002, ctx({ weaponSpeedStep: 2 })) === 570, '에너지 버스터 2속 = 570ms')
   check(attackIntervalMs(15101005, ctx({ weaponSpeedStep: 4 })) === 660, '에너지 버스터(스트라이커) 4속 = 660ms')
 
+  // 피스트: 메랜 실측 시전시간, 공속을 탄다 (원자료 spamming 3240 고정을 대체)
+  check(attackIntervalMs(5121007, ctx()) === 2850, '피스트 6속 = 2850ms')
+  check(attackIntervalMs(5121007, ctx({ weaponSpeedStep: 2 })) === 2220, '피스트 2속 = 2220ms')
+  check(attackIntervalMs(15111004, ctx({ weaponSpeedStep: 4 })) === 2520, '피스트(스트라이커) 4속 = 2520ms')
+
   // 미지원
   check(attackIntervalMs(2121001, ctx({ kind: 'magic' })) === null, '빅뱅 = 미지원')
   check(attackIntervalMs(3221001, ctx()) === null, '피어싱 = 미지원')
-  for (const [id, name] of [[5121004, '데몰리션'], [5121005, '스내치'], [5121007, '피스트'], [15111004, '피스트(스트라이커)']] as const) {
+  for (const [id, name] of [[5121004, '데몰리션'], [5121005, '스내치']] as const) {
     check(attackIntervalMs(id, ctx()) === null, `${name} = 미지원 (평타 폴백 금지)`)
   }
 }
