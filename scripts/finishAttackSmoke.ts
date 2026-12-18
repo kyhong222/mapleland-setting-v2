@@ -4,11 +4,12 @@
  *    '피니쉬 어택(트리플/쿼드/데스/피니쉬 블로우)' 네 단독 항목(피니쉬 어택 1타만)으로 펼친다
  *  - 연계 1회 시전 = 블로우 시전 + 피니쉬 어택 1타의 독립 합 (chainCasts)
  *  - 10레벨 기본 공격력 70 / 120 / 230 / 490, 하위 레벨은 같은 비율로 축소
+ *  - 피니쉬 블로우 뒤는 블로우 레벨을 따른다 — mad 1당 10 (2/13/20/30레벨 → 300/370/410/490)
  *  - 메랜 실측(2026-12-14, docs/nhit-dpm.md §4 피니쉬 어택)이 앱 계산 범위 안에 들어오는지
  *  - 다른 스킬·변형에 영향 없음
  */
 import {
-  FINISH_ATTACK_ID, baseSkillId, damageSkillsForJob, finishAttackComboOf, finishAttackSoloOf, finishAttackSpellAtk, variantKindsOf, variantSkillId,
+  FINISH_ATTACK_ID, baseSkillId, damageSkillsForJob, finishAttackComboOf, finishAttackLevelBlowOf, finishAttackSoloOf, finishAttackSpellAtk, variantKindsOf, variantSkillId,
 } from '../src/data/skills/variants'
 import { findSkillById, skillAttackAt } from '../src/data/skills'
 import { calcMagic } from '../src/domain/attackPower'
@@ -99,6 +100,32 @@ observe('쿼드 뒤', quad, 1, 11588, 13051)
 observe('데스 뒤', death, 1, 22477, 24982)
 observe('피니쉬 뒤', finish, 1, 47724, 53655)
 observe('피니쉬 뒤 + 어드밴스드 다크 오라(+20%)', finish, 1.2, 57312, 64266)
+
+/**
+ * 피니쉬 블로우 레벨 — 블로우 mad 1당 기본 공격력 10 (docs/nhit-dpm.md §4 피니쉬 어택, 2026-12-18).
+ * 각 실측은 숙련도 80%·렙차 0이고 크리·데미지 배율이 없다. 관측이 앱 범위 안이어야 한다.
+ */
+console.log('피니쉬 블로우 레벨')
+const fbAt = [1, 2, 10, 11, 13, 20, 21, 30].map((lv) => finishAttackSpellAtk(finish, 70, lv))
+check(fbAt.join() === '290,300,340,360,370,410,440,490', `피니쉬 블로우 1/2/10/11/13/20/21/30 → ${fbAt.join('/')}`)
+check(finishAttackSpellAtk(finish, 70, null) === 490, '블로우 레벨 없음(null) = 마스터 490')
+check(finishAttackSpellAtk(solos[3], 70, 20) === 410, '단독 항목도 블로우 레벨을 따른다')
+check(finishAttackSpellAtk(finish, 35, 20) === 205, '피니쉬 어택 레벨 비율 축소와 함께 (35/70 × 410)')
+check([FINISH_ATTACK_ID, quad, death, solos[0], solos[1], solos[2]].every((id, i) => finishAttackSpellAtk(id, 70, 1) === [70, 120, 230, 70, 120, 230][i]), '트리플·쿼드·데스 뒤는 블로우 레벨 무관(미실측)')
+check(finishAttackLevelBlowOf(finish) === 32121002 && finishAttackLevelBlowOf(solos[3]) === 32121002, '레벨 입력 블로우 = 피니쉬 블로우')
+check([FINISH_ATTACK_ID, quad, death, ...solos.slice(0, 3)].every((id) => finishAttackLevelBlowOf(id) === null), '다른 연계·단독은 레벨 입력 블로우 없음')
+const observeFb = (label: string, blowLv: number, mad: number, int: number, mdef: number, obsMin: number | null, obsMax: number) => {
+  const r = lineFinalRange({
+    base: calcMagic(mad, int, finishAttackSpellAtk(finish, 70, blowLv), 0.8), elementMult: 1, damageMult: 1, critFactor: 1, skillPercent: 100,
+    defense: { kind: 'magic', def: mdef, levelPenalty: 0 },
+  })
+  check((obsMin == null || r.min <= obsMin) && obsMax <= r.max, `${label}: 앱 ${r.min}~${r.max} ⊇ 관측 ${obsMin ?? '?'}~${obsMax}`)
+}
+observeFb('피블 20 · 레쉬 (INT 691 · 마력 779)', 20, 779, 691, 245, 17295, 20222)
+observeFb('피블 2 · 추억의 수호대장 (INT 651 · 마력 776, 약 14,000)', 2, 776, 651, 540, 14000, 14000)
+// 판정 근거: 409면 최대가 20,222 미만, 412면 최소가 17,295 초과
+const fbRange = (c: number) => lineFinalRange({ base: calcMagic(779, 691, c, 0.8), elementMult: 1, damageMult: 1, critFactor: 1, skillPercent: 100, defense: { kind: 'magic', def: 245, levelPenalty: 0 } })
+check(fbRange(409).max < 20222 && fbRange(412).min > 17295, `피블 20 실측은 409·412를 배제 (${fbRange(409).max} < 20222, ${fbRange(412).min} > 17295)`)
 
 console.log('블로우 레벨 저장/복원 (nhitStore)')
 const store = useNhitStore.getState()

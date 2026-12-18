@@ -41,7 +41,7 @@ import type { IJobSkill } from '../../data/skills'
 import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
-  finishAttackSpellAtk, finishAttackComboOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
+  finishAttackSpellAtk, finishAttackComboOf, finishAttackLevelBlowOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
@@ -127,6 +127,17 @@ interface ComboPart {
 function comboBlowOf(skillId: number): IJobSkill | undefined {
   const combo = finishAttackComboOf(skillId)
   return combo ? findSkillById(FINISH_ATTACK_COMBOS[combo].blowId) : undefined
+}
+
+/**
+ * 레벨을 따로 받는 블로우 — 연계 항목의 블로우, 또는 피니쉬 어택 기본 공격력이 블로우 레벨을 따르는
+ * 단독 항목(피니쉬 어택(피니쉬 블로우))의 블로우. 단독 항목은 블로우를 치지 않고 기본 공격력만 바뀐다.
+ */
+function levelBlowOf(skillId: number): IJobSkill | undefined {
+  const comboBlow = comboBlowOf(skillId)
+  if (comboBlow) return comboBlow
+  const blowId = finishAttackLevelBlowOf(skillId)
+  return blowId != null ? findSkillById(blowId) : undefined
 }
 
 /** 레벨을 1 ~ 마스터 레벨로 자른다 */
@@ -243,7 +254,7 @@ export default function NhitPanel() {
    *   레벨은 그대로 쓰인다 — 타수·숙련도·공속·스턴 확률 등 계수 외 수치는 레벨에서 온다.
    * @param keydown 차징 배율 덮어쓰기(0.1~1). null이면 항목(풀/반/최소 차징)대로 — '다음 차징 확킬' 계산용
    */
-  const buildCastAt = (sk: IJobSkill, lv: number, stunned: boolean, coef: number | null = null, keydown: number | null = null) => {
+  const buildCastAt = (sk: IJobSkill, lv: number, stunned: boolean, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null) => {
     if (!job || !monster) return null
     const att = skillAttackAt(sk, lv)
     if (!att) return null
@@ -318,8 +329,8 @@ export default function NhitPanel() {
     }
     // 계수 직접 입력 — 어드밴스드 차지 대체까지 끝난 최종 계수를 덮는다 (사용자가 본 인게임 값이 최종값)
     if (coef != null && !isMagic) effSkillPercent = coef
-    // 피니쉬 어택은 앞 블로우(항목)에 따라 기본 공격력이 바뀐다 (variants.ts FINISH_ATTACK_COMBOS)
-    const spellAtk = coef != null && isMagic ? coef : finishAttackSpellAtk(sk.id, att.spellAtk)
+    // 피니쉬 어택은 앞 블로우(항목)와 그 레벨에 따라 기본 공격력이 바뀐다 (variants.ts finishAttackSpellAtk)
+    const spellAtk = coef != null && isMagic ? coef : finishAttackSpellAtk(sk.id, att.spellAtk, blowLevel)
     // 크리: 확률 혼합으로 분포에 반영. 물리=합연산 / 마법=곱연산(샤프아이즈만)
     // 스턴 상태면 스턴 마스터리 크리(확률·추뎀)가 샤프아이즈 등과 합산돼 얹힌다.
     const critChance = (effects.criticalP ?? 0) + (stunned ? (stunEffects.criticalP ?? 0) : 0)
@@ -459,11 +470,11 @@ export default function NhitPanel() {
    *  - (단독 운용): 스턴 확률만큼 두 분포를 섞는다 (variants.ts stunHitRatio)
    *  - 대상이 보스면 스턴 비율은 항상 0 (stunImmune)
    */
-  const buildSingleCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null) => {
+  const buildSingleCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null) => {
     const ratio = hasStunBonus && !stunImmune ? stunHitRatio(sk.id, lv) : 0
-    if (ratio <= 0 || ratio >= 1) return buildCastAt(sk, lv, ratio >= 1, coef, keydown)
-    const off = buildCastAt(sk, lv, false, coef, keydown)
-    const on = buildCastAt(sk, lv, true, coef, keydown)
+    if (ratio <= 0 || ratio >= 1) return buildCastAt(sk, lv, ratio >= 1, coef, keydown, blowLevel)
+    const off = buildCastAt(sk, lv, false, coef, keydown, blowLevel)
+    const on = buildCastAt(sk, lv, true, coef, keydown, blowLevel)
     if (!off?.cast || !on?.cast) return off
     return { ...on, cast: mixCasts([{ weight: 1 - ratio, cast: off.cast }, { weight: ratio, cast: on.cast }]) }
   }
@@ -474,7 +485,8 @@ export default function NhitPanel() {
    * (null이면 마스터 레벨 · 스킬북 계수). 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
    */
   const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null, blowCoef: number | null = null) => {
-    const built = buildSingleCast(sk, lv, coef, keydown)
+    // 피니쉬 어택 기본 공격력도 블로우 레벨을 따른다 (피니쉬 블로우 뒤 — 단독 항목 포함)
+    const built = buildSingleCast(sk, lv, coef, keydown, blowLevel)
     const blow = comboBlowOf(sk.id)
     if (!blow || !built?.cast) return built
     const blowBuilt = buildSingleCast(blow, clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel), blowCoef)
@@ -495,7 +507,7 @@ export default function NhitPanel() {
     const sk = precastCandidates.find((s) => s.id === pc.id)
     const built = sk ? buildCast(sk, pc.level, null, null, pc.subLevel ?? null) : null
     const dist = built?.cast?.dist ?? null
-    const blow = comboBlowOf(pc.id)
+    const blow = levelBlowOf(pc.id)
     return {
       uid: pc.uid,
       id: pc.id,
@@ -668,7 +680,7 @@ export default function NhitPanel() {
                   <>
                     <Box component="img" src={skillIconSrc(sk.id)} alt="" onError={hideOnError} sx={{ width: 32, height: 32, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
                     <Box component="span" sx={{ lineHeight: 1.2 }}>
-                      [Lv. {comboBlowOf(sk.id) ? `${skillSubLevel ?? comboBlowOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{anyCoefOverride && '*'}] {sk.description?.name ?? sk.id}
+                      [Lv. {levelBlowOf(sk.id) ? `${skillSubLevel ?? levelBlowOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{anyCoefOverride && '*'}] {sk.description?.name ?? sk.id}
                     </Box>
                     {SKILL_MOTION[baseSkillId(sk.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                   </>
@@ -995,10 +1007,12 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
 }) {
   const master = skill.masterLevel
   const [draftLevel, setDraftLevel] = useState(level)
+  // blow: 연계 항목의 블로우(레벨 + 계수 입력). levelBlow: 레벨만 받는 블로우 — 연계 항목, 또는 피니쉬 블로우 단독 항목
   const blow = comboBlowOf(skill.id)
-  const [draftBlowLevel, setDraftBlowLevel] = useState(blow ? clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel) : 1)
+  const levelBlow = levelBlowOf(skill.id)
+  const [draftBlowLevel, setDraftBlowLevel] = useState(levelBlow ? clampLevel(blowLevel ?? levelBlow.masterLevel, levelBlow.masterLevel) : 1)
   const blowAtt = blow ? skillAttackAt(blow, draftBlowLevel) : null
-  const faName = blow ? findSkillById(FINISH_ATTACK_ID)?.description?.name ?? '' : ''
+  const faName = levelBlow ? findSkillById(FINISH_ATTACK_ID)?.description?.name ?? '' : ''
   // 블로우 계수 직접 입력 (블로우는 마법이라 기본 공격력)
   const [blowCustom, setBlowCustom] = useState(blowCoefOverride != null)
   const [blowCoefText, setBlowCoefText] = useState(String(blowCoefOverride ?? blowAtt?.spellAtk ?? ''))
@@ -1009,7 +1023,7 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
   const isMagic = att?.kind === 'magic'
   // 힐은 데미지 계수가 없고 회복력%가 계수다
   const isHeal = skill.id === HEAL_SKILL_ID
-  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : att ? (isMagic ? finishAttackSpellAtk(skill.id, att.spellAtk) : att.skillPercent) : 0
+  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : att ? (isMagic ? finishAttackSpellAtk(skill.id, att.spellAtk, levelBlow ? draftBlowLevel : null) : att.skillPercent) : 0
   // 입력 중 빈칸을 허용하려고 문자열로 들고 있는다. 처음 켤 때는 현재 레벨 계수로 채운다.
   const [coefText, setCoefText] = useState(String(coefOverride ?? levelCoef))
   const coefNum = Number(coefText)
@@ -1026,6 +1040,17 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
       </DialogTitle>
       <DialogContent>
         <Box sx={{ px: 1 }}>
+          {levelBlow && !blow && (
+            <>
+              <LevelPicker
+                label={`${levelBlow.description?.name ?? ''} 레벨`} level={draftBlowLevel} master={levelBlow.masterLevel} onChange={setDraftBlowLevel}
+              />
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                앞서 쓴 블로우 레벨에 따라 {faName} 기본 공격력이 달라집니다
+              </Typography>
+              <Divider sx={{ my: 1.5 }} />
+            </>
+          )}
           {blow && (
             <>
               <LevelPicker
@@ -1043,13 +1068,13 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
             </>
           )}
           <LevelPicker
-            label={blow ? `${faName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
+            label={levelBlow ? `${faName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
           />
           <Typography variant="body2" color={custom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
             Lv.{draftLevel} 계수: {att || isHeal ? fmt(levelCoef) : '—'}
           </Typography>
 
-          {!blow && <Divider sx={{ my: 1.5 }} />}
+          {!levelBlow && <Divider sx={{ my: 1.5 }} />}
           <CoefOverrideInput
             checked={custom} onToggle={setCustom}
             text={coefText} onText={setCoefText} valid={coefValid}
@@ -1066,7 +1091,7 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
           disabled={(custom && !coefValid) || (!!blow && blowCustom && !blowCoefValid)}
           onClick={() => onApply(
             draftLevel, custom ? coefNum : null,
-            blow ? draftBlowLevel : null, blow && blowCustom ? blowCoefNum : null,
+            levelBlow ? draftBlowLevel : null, blow && blowCustom ? blowCoefNum : null,
           )}
         >
           적용

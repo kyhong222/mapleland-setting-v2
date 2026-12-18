@@ -394,14 +394,39 @@ export function finishAttackComboOf(skillId: number): FinishAttackCombo | null {
 }
 
 /**
- * 피니쉬 어택(연계·단독 항목)의 기본 공격력 — 스킬북 레벨값(levelMad)을 앞 블로우에 맞게 바꾼다. 다른 스킬이면 그대로.
- * 실측은 10레벨(mad 70)뿐이라 하위 레벨은 같은 비율로 줄인다고 가정한다(미검증, 정수로 반올림).
- * 10레벨이면 실측값 그대로다.
+ * 기본 공격력이 앞 블로우의 레벨을 따르는 연계 — 지금은 피니쉬 블로우 뒤만 실측됐다(docs/nhit-dpm.md §4 피니쉬 어택).
+ * 블로우 mad 1당 피니쉬 어택 기본 공격력 10: 피니쉬 블로우 2/13/20/30레벨(mad 41/48/52/60) → 300/370/410/490.
+ * 트리플·쿼드·데스 블로우 뒤는 블로우 레벨별 실측이 없어 마스터 기준값으로 고정해 둔다.
  */
-export function finishAttackSpellAtk(skillId: number, levelMad: number): number {
+const BLOW_LEVEL_SCALED: ReadonlySet<FinishAttackCombo> = new Set<FinishAttackCombo>(['afterFinish'])
+const FA_PER_BLOW_MAD = 10
+
+/**
+ * 블로우 레벨이 피니쉬 어택 기본 공격력에 영향을 주는 항목이면 그 블로우 id, 아니면 null.
+ * 연계 항목은 블로우 데미지 때문에 원래 블로우 레벨을 받으므로, 단독 항목의 레벨 입력칸을 띄울지 정하는 데 쓴다.
+ */
+export function finishAttackLevelBlowOf(skillId: number): number | null {
+  const combo = finishAttackComboOf(skillId) ?? finishAttackSoloOf(skillId)
+  return combo && BLOW_LEVEL_SCALED.has(combo) ? FINISH_ATTACK_COMBOS[combo].blowId : null
+}
+
+/**
+ * 피니쉬 어택(연계·단독 항목)의 기본 공격력 — 스킬북 레벨값(levelMad)을 앞 블로우에 맞게 바꾼다. 다른 스킬이면 그대로.
+ * blowLevel: 앞 블로우 레벨(null = 마스터). 피니쉬 블로우 뒤는 블로우 mad가 마스터보다 1 낮을 때마다 10씩 줄어든다.
+ * 피니쉬 어택 자체 레벨은 실측이 10레벨(mad 70)뿐이라 하위 레벨은 같은 비율로 줄인다고 가정한다(미검증, 정수로 반올림).
+ */
+export function finishAttackSpellAtk(skillId: number, levelMad: number, blowLevel: number | null = null): number {
   const combo = finishAttackComboOf(skillId) ?? finishAttackSoloOf(skillId)
   if (!combo) return levelMad
-  return Math.round((levelMad * FINISH_ATTACK_COMBOS[combo].mad) / FINISH_ATTACK_COMBOS.afterTriple.mad)
+  const { blowId, mad } = FINISH_ATTACK_COMBOS[combo]
+  let base = mad
+  const blow = blowLevel != null && BLOW_LEVEL_SCALED.has(combo) ? findSkillById(blowId) : undefined
+  if (blow) {
+    const lv = Math.max(1, Math.min(blow.masterLevel, blowLevel!))
+    const blowMad = (level: number) => skillNum(skillPropsAtLevel(blow, level), 'mad')
+    base -= FA_PER_BLOW_MAD * (blowMad(blow.masterLevel) - blowMad(lv))
+  }
+  return Math.round((levelMad * base) / FINISH_ATTACK_COMBOS.afterTriple.mad)
 }
 
 /** 기본 스킬 → 변형 스킬 (id와 표시 이름만 바꾼 사본) */
