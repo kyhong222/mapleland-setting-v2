@@ -180,7 +180,13 @@ export default function InventoryPanel() {
       setMsg('장착할 수 없는 부위입니다')
       return
     }
-    const target = candidates.find((c) => !equipped[c]) ?? candidates[0]
+    // 인벤토리에 없는 id를 가리키는 칸은 빈칸으로 본다 — 장비 패널도 빈칸으로 그리는데
+    // 여기서만 '찼다'고 보면 펜던트2·반지2~4처럼 뒷칸에 영영 못 넣고 1번 칸만 바뀐다
+    const isFilled = (c: (typeof candidates)[number]) => {
+      const id = equipped[c]
+      return !!id && items.some((i) => i.id === id)
+    }
+    const target = candidates.find((c) => !isFilled(c)) ?? candidates[0]
     equip(target, inv.id)
     setMsg(`${base.name} 장착`)
   }

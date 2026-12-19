@@ -64,6 +64,7 @@ export function captureAll(): AppState {
 export function applyAll(state: AppState): void {
   useInventoryStore.getState().replaceAll((state.inventory ?? []).map(cloneItem))
   useBuildStore.getState().restoreFull(state.build)
+  pruneDanglingEquips()
   useMonsterStore.getState().select(state.selectedMobId ?? null)
   useNhitStore.getState().restore(state.nhit)
 }
@@ -223,6 +224,17 @@ export function clearAll(): void {
 }
 
 /**
+ * 인벤토리에 없는 아이템을 가리키는 장착 칸을 비운다.
+ * 저장슬롯이 장착 id를 들고 있는 동안 공용 아이템이 삭제되거나 다른 슬롯의 개인 인벤토리로
+ * 옮겨지면, 그 슬롯을 불러올 때 장착 칸만 남는다. 화면엔 빈칸인데 '찬 칸'으로 취급돼
+ * 펜던트2·반지2~4에 장착이 안 되던 원인이다.
+ */
+function pruneDanglingEquips(): void {
+  const ids = new Set(useInventoryStore.getState().items.map((it) => it.id))
+  useBuildStore.getState().pruneEquipped(ids)
+}
+
+/**
  * 전체 초기화 — 슬롯을 따라다니는 상태를 전부 비운다.
  * buildStore.reset()만 부르면 개인 인벤토리·대상 몬스터·n타 선택이 남아
  * 새 직업을 골라도 이전 빌드의 흔적이 그대로 보인다. 공용 인벤토리는 창고이므로 유지.
@@ -243,6 +255,7 @@ export function applySnapshot(snap: BuildSnapshot): void {
     (snap.personalItems ?? []).map((it) => ({ ...it, built: structuredClone(it.built) })),
   )
   useBuildStore.getState().loadSnapshot(snap)
+  pruneDanglingEquips()
   useMonsterStore.getState().select(snap.selectedMobId ?? null)
   useNhitStore.getState().restore(snap.nhit)
 }
