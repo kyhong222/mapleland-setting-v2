@@ -147,6 +147,8 @@ export interface BuildState {
   equip: (inst: EquipInstance, invId: string) => void
   unequip: (inst: EquipInstance) => void
   unequipByInvId: (invId: string) => void
+  /** 인벤토리에 없는 id를 가리키는 장착 칸을 비운다 (스냅샷·클라우드 복원 직후 — snapshot.ts) */
+  pruneEquipped: (validIds: ReadonlySet<string>) => void
   /** 버프 on/off 토글 (켤 때 스킬은 마스터레벨, 아이템은 1) */
   toggleBuff: (id: string) => void
   /** 활성 버프의 레벨 조정 (비활성이면 무시) */
@@ -302,6 +304,14 @@ export const useBuildStore = create<BuildState>()(
           for (const [k, v] of Object.entries(s.equipped) as [EquipInstance, string][]) {
             if (v !== invId) equipped[k] = v
           }
+          return { equipped }
+        }),
+      pruneEquipped: (validIds) =>
+        set((s) => {
+          const entries = Object.entries(s.equipped) as [EquipInstance, string][]
+          if (entries.every(([, v]) => validIds.has(v))) return s
+          const equipped: Partial<Record<EquipInstance, string>> = {}
+          for (const [k, v] of entries) if (validIds.has(v)) equipped[k] = v
           return { equipped }
         }),
       toggleBuff: (id) =>
