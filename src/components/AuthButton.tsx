@@ -20,6 +20,7 @@ import { isAfter, useUiStore } from '../store/uiStore'
 import { fetchFeedbackSeenAt, latestReplyAt } from '../data/cloud/feedback'
 import MyFeedbackDialog from './MyFeedbackDialog'
 import AdminFeedbackDialog from './AdminFeedbackDialog'
+import AdminDebugLoadDialog from './AdminDebugLoadDialog'
 
 /** 동기화 상태 한 줄. idle은 보여줄 게 없어 비운다 */
 const SYNC_LABEL: Record<string, string> = {
@@ -41,6 +42,7 @@ export default function AuthButton() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [myFeedbackOpen, setMyFeedbackOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
+  const [debugOpen, setDebugOpen] = useState(false)
   const userId = user?.id
   const [lastReplyAt, setLastReplyAt] = useState<string | null>(null)
   const seenAt = useUiStore((s) => (userId ? s.feedbackSeenAt[userId] : undefined))
@@ -138,6 +140,16 @@ export default function AuthButton() {
                 문의 관리
               </MenuItem>
             )}
+            {isAdmin && (
+              <MenuItem
+                onClick={() => {
+                  closeMenu()
+                  setDebugOpen(true)
+                }}
+              >
+                제보자 세팅 불러오기
+              </MenuItem>
+            )}
             <Divider />
             <MenuItem
               onClick={() => {
@@ -169,6 +181,7 @@ export default function AuthButton() {
 
       <MyFeedbackDialog open={myFeedbackOpen} onClose={() => setMyFeedbackOpen(false)} />
       {isAdmin && <AdminFeedbackDialog open={adminOpen} onClose={() => setAdminOpen(false)} />}
+      {isAdmin && <AdminDebugLoadDialog open={debugOpen} onClose={() => setDebugOpen(false)} />}
     </>
   )
 }
