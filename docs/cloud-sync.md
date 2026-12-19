@@ -254,11 +254,14 @@ Supabase 키가 없으면 탭 자체를 그리지 않는다 — 로컬 전용으
 src/data/cloud/supabase.ts    클라이언트 싱글턴 + 쿠키 세션 어댑터
 src/data/cloud/userData.ts    DTO ↔ 도메인 정규화, fetch/upsert
 src/data/cloud/sync.ts        push/pull·디바운스·충돌 (앱 비의존)
+src/data/cloud/adminState.ts  어드민 디버그: 다른 사용자 user_state 읽기 RPC (§9)
 src/store/authStore.ts        세션·프로필 (persist 하지 않음 — supabase가 관리)
 src/store/cloudSync.ts        snapshot.ts를 물려 sync를 기동
 src/store/cloudSchema.ts      서버 payload 전용 마이그레이션
 src/components/AuthButton.tsx     TopBar 버튼 + 계정 메뉴
 src/components/CloudSyncGate.tsx  로그인 ↔ 동기화 연결 + 확인 다이얼로그
+src/components/AdminDebugLoadDialog.tsx  제보자 세팅 불러오기 (§9)
+src/components/DebugViewBanner.tsx       디버그 보기 중 상단 띠 (§9)
 src/components/SlotManager.tsx     저장 슬롯 (계정/로컬 탭)
 ```
 
@@ -353,3 +356,69 @@ A~C를 반복할 필요가 없다. 해야 할 일은 두 가지뿐이다.
 - **로그인 순간의 3지선다 폐기** — 처음엔 `계정 것 / 이 기기 것 / 병합` 셋을 물었는데, 첫 화면치고
   읽을 게 너무 많았다. `계정이 기준`으로 단순화하고 합치는 일은 저장 슬롯의 두 탭으로 미뤘다(§5).
   덕분에 자동 병합 규칙(빈 칸 채우기 + '이 기기 빌드' 슬롯 생성)도 함께 없앴다.
+
+---
+
+## §9 어드민 디버그 — 제보자 세팅 불러오기
+
+제보를 재현하려고, 디스코드 사용자 ID로 그 사람이 **지금 보고 있는 세팅**을 어드민 화면에 띄운다.
+저장 슬롯이 아니라 `user_state`(2초 디바운스로 계정에 올라가는 현재 화면, §4)를 받는다.
+문의하기가 로그인 필수라 제보자는 이미 동기화 중이다. 비로그인 사용자는 서버에 아무것도 없어 대상이 아니다.
+
+| 진입 | 위치 |
+|---|---|
+| 디스코드 ID 입력 | 계정 메뉴 → `제보자 세팅 불러오기` (어드민에게만 보인다) |
+| 문의에서 바로 | `문의 관리` → 각 문의의 `제보자 세팅 불러오기` (작성자 계정으로 찾아 ID 입력이 필요 없다) |
+
+### 권한 — RPC 하나만 연다
+
+`user_state`·`profiles`의 RLS(본인 행만)는 **건드리지 않는다.** 두 표는 `*.mapleland.st` 전 서비스 공용이라
+정책을 넓히면 다른 서비스의 읽기 경로까지 바뀐다. 대신 어드민 판별을 안에 품은 읽기 전용 RPC를 둔다.
+어드민이 아니면 빈 결과가 돌아온다(`src/data/cloud/adminState.ts`).
+
+```sql
+create or replace function public.admin_user_state(
+  p_app_id     text,
+  p_discord_id text default null,
+  p_user_id    uuid default null
+)
+returns table (
+  user_id        uuid,
+  discord_id     text,
+  display_name   text,
+  schema_version int,
+  payload        jsonb,
+  updated_at     timestamptz
+)
+language sql stable security definer set search_path = '' as $fn$
+  select p.user_id, p.discord_id, p.display_name, s.schema_version, s.payload, s.updated_at
+    from public.profiles p
+    left join public.user_state s
+      on s.user_id = p.user_id and s.app_id = p_app_id
+   where public.is_admin()
+     and (case when p_user_id is not null then p.user_id = p_user_id
+               else p.discord_id = p_discord_id end)
+   limit 1
+$fn$;
+
+revoke all on function public.admin_user_state(text, text, uuid) from public, anon;
+grant execute on function public.admin_user_state(text, text, uuid) to authenticated;
+```
+
+`profiles.discord_id`는 디스코드 사용자 ID(숫자 snowflake)다 — 닉네임이 아니다. 디스코드 개발자 모드에서
+프로필 우클릭 → `사용자 ID 복사`로 얻는다.
+
+### 어드민 계정을 덮지 않게
+
+어드민도 로그인 중이라 화면이 곧 어드민 계정의 `user_state`다. 제보자 세팅을 그냥 적용하면 2초 뒤
+어드민 계정이 덮인다. 그래서 `enterDebugView()`(`store/cloudSync.ts`)는 이 순서로 간다.
+
+1. 어드민의 미저장 변경을 먼저 올린다(`flush`).
+2. 스토어 구독·탭 이벤트를 끊고, 엔진에 **보류(`setHold`)** 를 건다. 구독만 끊으면 엔진 안의
+   온라인 복귀 재시도가 여전히 화면을 올린다.
+3. 서버 payload와 같은 마이그레이션(`migrateCloudState`)을 태워 `applyAll()`.
+
+보는 동안은 무엇을 바꿔도 저장되지 않고, 상단에 경고 띠(`DebugViewBanner`)가 고정된다.
+`내 세팅으로 돌아가기`는 계정 것을 다시 받는다(`takeRemote`). **받기에 성공했을 때만** 보류를 풀고
+구독을 다시 켠다 — 실패한 채 켜면 화면의 제보자 세팅이 어드민 계정으로 올라간다.
+새로고침해도 결과는 같다(로그인 직후 분기가 계정 것을 받는다, §5).

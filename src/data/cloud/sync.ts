@@ -75,6 +75,12 @@ export interface CloudSync {
   schedulePush: () => void
   /** 디바운스를 건너뛰고 지금 올린다 (탭을 떠날 때 등) */
   flush: () => Promise<void>
+  /**
+   * 올리기 보류. 켜 두면 schedulePush/flush/온라인 복귀 재시도가 전부 아무것도 올리지 않는다.
+   * 화면에 계정과 무관한 데이터를 잠시 띄울 때 쓴다(어드민 디버그 보기, docs/cloud-sync.md §9).
+   * 충돌 대기(paused)와 따로 둔다 — takeRemote가 paused를 풀어도 보류는 유지돼야 한다.
+   */
+  setHold: (hold: boolean) => void
   dispose: () => void
 }
 
@@ -96,6 +102,8 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
 
   /** 충돌 상태에서는 사용자가 고를 때까지 아무것도 올리지 않는다 */
   let paused = false
+  /** 호출부가 건 보류(setHold) */
+  let held = false
   let timer: ReturnType<typeof setTimeout> | null = null
   /** 동시에 두 번 올리지 않도록 직렬화 */
   let running: Promise<void> = Promise.resolve()
@@ -142,7 +150,7 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
   }
 
   async function pushChanged(all: boolean): Promise<void> {
-    if (paused) return
+    if (paused || held) return
     status('syncing')
 
     const payload = deps.captureState()
@@ -245,7 +253,7 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
       }),
 
     schedulePush: () => {
-      if (paused || disposed) return
+      if (paused || held || disposed) return
       if (timer) clearTimeout(timer)
       timer = setTimeout(() => {
         timer = null
@@ -254,6 +262,14 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     },
 
     flush,
+
+    setHold: (hold) => {
+      held = hold
+      if (hold && timer) {
+        clearTimeout(timer)
+        timer = null
+      }
+    },
 
     dispose: () => {
       disposed = true

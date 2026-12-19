@@ -36,6 +36,7 @@ import {
   type FeedbackStatus,
 } from '../data/cloud/feedback'
 import { useAuthStore } from '../store/authStore'
+import AdminDebugLoadDialog, { type DebugTarget } from './AdminDebugLoadDialog'
 
 const STATUSES: FeedbackStatus[] = ['open', 'answered', 'resolved', 'wontfix']
 
@@ -49,6 +50,8 @@ export default function AdminFeedbackDialog({ open, onClose }: { open: boolean; 
   const [loading, setLoading] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** 제보자 세팅 불러오기 대상 (docs/cloud-sync.md §9) */
+  const [debugTarget, setDebugTarget] = useState<DebugTarget | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -188,6 +191,15 @@ export default function AdminFeedbackDialog({ open, onClose }: { open: boolean; 
                       }
                       label={<Typography variant="body2">대문 공개</Typography>}
                     />
+                    {/* 제보자가 지금 보고 있는 세팅을 이 화면에 띄운다 — 재현용 */}
+                    <Button
+                      size="small"
+                      variant="text"
+                      sx={{ ml: { sm: 'auto' } }}
+                      onClick={() => setDebugTarget({ userId: f.userId, name: f.authorName })}
+                    >
+                      제보자 세팅 불러오기
+                    </Button>
                   </Stack>
                 </Box>
               </FeedbackItem>
@@ -201,6 +213,12 @@ export default function AdminFeedbackDialog({ open, onClose }: { open: boolean; 
         </Button>
         <Button onClick={onClose}>닫기</Button>
       </DialogActions>
+      <AdminDebugLoadDialog
+        open={debugTarget !== null}
+        target={debugTarget}
+        onClose={() => setDebugTarget(null)}
+        onLoaded={onClose}
+      />
     </Dialog>
   )
 }
