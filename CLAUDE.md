@@ -290,10 +290,13 @@ id가 먼저 존재해야 하기 때문.
 Vite SPA 정적 배포. 앱 빌드에 서버리스 함수는 없다.
 
 단 **Supabase Edge Function 하나**가 앱과 별개로 배포된다 — `supabase/functions/feedback-discord`
-(문의 접수 DM + 디스코드에서 답변 등록). Deno 코드라 `yarn typecheck` 대상이 아니고(tsconfig는
+(문의 접수 DM + 디스코드에서 답변 등록 + Claude 처리 연결). Deno 코드라 `yarn typecheck` 대상이 아니고(tsconfig는
 `src`만 본다), 고친 뒤에는 `supabase functions deploy feedback-discord --no-verify-jwt --use-api`로 따로
 배포해야 반영된다. 봇 토큰 등 비밀값은 `supabase secrets`에만 있다. 절차는
 [docs/feedback.md](docs/feedback.md) §6.
+
+문의를 Claude가 이슈 → PR로 처리하는 **GitHub Actions 워크플로**(`.github/workflows/feedback-claude.yml`)도
+있다. 레포가 공개라 원문은 이슈·로그에 올리지 않고 정제본만 올린다 — 고치기 전에 [docs/feedback.md](docs/feedback.md) §8을 볼 것.
 
 앱 환경변수는 `VITE_SUPABASE_URL` · `VITE_SUPABASE_ANON_KEY` · `VITE_APP_ID` 셋뿐이고 전부 브라우저에
 노출되는 값이다 — **격리는 RLS가 하므로 테이블을 추가할 때 RLS 활성화를 빠뜨리면 안 된다.**
