@@ -42,11 +42,13 @@ export interface BuffDeriveRule {
 export type BuffDeriveMap = Partial<Record<EffectId, BuffDeriveRule>>
 
 /** JSON 원본 — effectsByLevel과 derive 중 하나 이상을 갖는다 */
-type RawSkillBuff = Omit<SkillBuff, 'effectsByLevel' | 'boostedBy'> & {
+type RawSkillBuff = Omit<SkillBuff, 'effectsByLevel' | 'boostedBy' | 'stacks'> & {
   effectsByLevel?: EffectMap[]
   derive?: BuffDeriveMap
   /** 강화분도 강화하는 쪽 스킬(id)의 스킬북에서 파생한다 */
   boostedBy?: { id: string; derive: BuffDeriveMap }
+  /** 중첩형 — 레벨별 최대 중첩 수도 스킬북 필드(field, 보통 x)에서 읽는다 */
+  stacks?: Omit<SkillBuff['stacks'] & object, 'maxByLevel'> & { field: string }
 }
 type RawBuff = Exclude<Buff, SkillBuff> | RawSkillBuff
 
@@ -96,8 +98,17 @@ function deriveTable(id: string, masterLevel: number, derive: BuffDeriveMap): Ef
 export function resolveBuffs(raw: unknown): Buff[] {
   return (raw as RawBuff[]).map((b) => {
     if (b.type !== 'skill') return b as Buff
-    const { derive, boostedBy, ...rest } = b
+    const { derive, boostedBy, stacks, ...rest } = b
     const out = { ...rest } as SkillBuff
+    if (stacks) {
+      const skill = findSkillById(Number(b.id))
+      const { field, ...meta } = stacks
+      out.stacks = {
+        ...meta,
+        maxByLevel: Array.from({ length: b.masterLevel }, (_, i) =>
+          Number((skill && skillPropsAtLevel(skill, i + 1)?.[field]) ?? 0) || 0),
+      }
+    }
     if (derive) {
       const derived = deriveEffects(b, derive)
       // 직접 적은 값이 파생값을 덮는다 (일부 능력치만 스킬북에 없는 버프)

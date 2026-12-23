@@ -1523,7 +1523,12 @@
       "aran"
     ],
     "icon": "/skill-icons/21000000.png",
-    "note": "콤보 최대 중첩 가정",
+    "stacks": {
+      "key": "aranCombo",
+      "field": "x",
+      "per": 10,
+      "counter": "콤보"
+    },
     "derive": {
       "pad": {
         "field": "x",
@@ -1550,7 +1555,12 @@
       "aran"
     ],
     "icon": "/skill-icons/21110000.png",
-    "note": "콤보 최대 중첩 가정",
+    "stacks": {
+      "key": "aranCombo",
+      "field": "x",
+      "per": 10,
+      "counter": "콤보"
+    },
     "derive": {
       "criticalP": {
         "field": "x",

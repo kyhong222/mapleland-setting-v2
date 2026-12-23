@@ -13,11 +13,12 @@ export function useBuffContext(): BuffContext {
   const appliedBuffs = useBuildStore((s) => s.appliedBuffs)
   const masteryLevels = useBuildStore((s) => s.masteryLevels)
   const masteryOff = useBuildStore((s) => s.masteryOff)
+  const buffStacks = useBuildStore((s) => s.buffStacks)
   const equipped = useBuildStore((s) => s.equipped)
   const invItems = useInventoryStore((s) => s.items)
   const weaponType = equippedWeaponType(equipped, invItems)
   const hasShield = equippedHasShield(equipped, invItems)
-  return { activeBuffs, appliedBuffs, masteryLevels, masteryOff, jobId, weaponType, hasShield }
+  return { activeBuffs, appliedBuffs, masteryLevels, masteryOff, jobId, weaponType, hasShield, buffStacks }
 }
 
 export function useBuffEffects(): EffectMap {

@@ -68,7 +68,7 @@ const JOB_PRIORITY_WEAPONS: Partial<Record<JobId, WeaponType[]>> = {
   striker: ['knuckle'],
   // 레지스탕스
   battleMage: ['staff'],
-  // 레전드
+  // 영웅
   aran: ['polearm'],
 }
 

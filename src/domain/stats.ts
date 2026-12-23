@@ -65,7 +65,7 @@ export function statMinimums(classId: ClassId): BaseStats {
   }
 }
 
-/** 계열별 최대 레벨 (모험가·레지스탕스·레전드 200 / 시그너스 120) */
+/** 계열별 최대 레벨 (모험가·레지스탕스·영웅 200 / 시그너스 120) */
 export const MAX_LEVEL_BY_ORDER: Record<JobOrder, number> = {
   explorer: 200,
   cygnus: 120,
@@ -99,7 +99,7 @@ export function minLevelForClass(classId: ClassId, order: JobOrder = 'explorer')
  *  - 시그너스: 3 + 레벨×5 + (10~70 구간 레벨업 +1, 최대 61) + (≥70:+5) + (≥120:+5)
  *    (실측검증: L120→스탯합 690[STR602/DEX80/4/4], L92→545[52/485/4/4])
  *  - 레지스탕스: 모험가와 같되 4차 전직(≥120) 보너스 AP가 없다
- *  - 레전드(아란): 모험가와 같다 — 3·4차 전직 +5 AP는 에반 외 전 직업 공통
+ *  - 영웅(아란): 모험가와 같다 — 3·4차 전직 +5 AP는 에반 외 전 직업 공통
  *    (kinoko ScriptManagerImpl 전직 처리 `jobLevel == 3 || jobLevel == 4 → +5`). 메랜 실측 전 가정.
  */
 export function totalAP(level: number, order: JobOrder = 'explorer'): number {

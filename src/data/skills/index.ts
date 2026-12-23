@@ -41,7 +41,7 @@ export const JOB_SKILLBOOKS: Record<JobId, number[]> = {
   striker: [1500, 1510, 1511],
   // 레지스탕스 (1~4차)
   battleMage: [3200, 3210, 3211, 3212],
-  // 레전드 (1~4차) — 상류에 없어 maplestory.io GMS v77에서 받았다 (scripts/importSkillbooksFromApi.mjs)
+  // 영웅 (1~4차) — 상류에 없어 maplestory.io GMS v77에서 받았다 (scripts/importSkillbooksFromApi.mjs)
   aran: [2100, 2110, 2111, 2112],
 }
 

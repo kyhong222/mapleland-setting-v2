@@ -9,11 +9,13 @@
  * maplearchive.app의 GMS v77 레벨별 설명 문구와 대조했다(아래 각 기대값 주석).
  *
  * 확인하는 것:
- *  §1 직업 규칙 — 레전드 계열, 전사 10레벨 전직, AP는 모험가와 같다
+ *  §1 직업 규칙 — 영웅 계열, 전사 10레벨 전직, AP는 모험가와 같다
  *  §2 공격 스킬 목록 — 파이널 차지는 공격, 스노우 차지·콤보 크리티컬·바디 프레셔는 아님,
  *     풀/오버 스윙 숨김 스킬은 "(hidden)" 없이 보인다, 전부 DPM 미산출
  *  §3 무기 게이팅 — 폴암 마스터리·하이 마스터리·폴암 부스터는 폴암을 들었을 때만
- *  §4 중첩형 패시브 — 콤보 어빌리티·콤보 크리티컬이 x(최대 중첩) × 중첩당 값으로 파생된다
+ *  §2-1 모션 — 아란 공격은 폴암 베기 계수 5.0 고정
+ *  §4 중첩형 패시브 — 콤보 어빌리티·콤보 크리티컬이 x(최대 중첩) × 중첩당 값으로 파생되고,
+ *     사용자가 정한 콤보 중첩(buffStacks.aranCombo)에 비례한다(0~최대로 잘림, 미설정은 최대)
  *  §5 피격 감소 — 하이 디펜스(아킬레스 채널), 콤보 배리어(별도 곱연산)
  *  §6 기존 직업 회귀 — 차지 제외 규칙을 바꾼 뒤에도 차지 블로우는 공격, 속성 차지는 제외
  */
@@ -25,7 +27,8 @@ import { activeBuffEffects } from '../src/store/aggregate'
 import type { BuffContext } from '../src/store/aggregate'
 import { masteryRatio } from '../src/domain/attackPower'
 import { reductionMultiplier } from '../src/domain/incomingDamage'
-import { JOBS } from '../src/domain/jobs'
+import { JOBS, JOB_ORDER_LABELS } from '../src/domain/jobs'
+import { skillMotionLines } from '../src/domain/skillCombat'
 import { totalAP, minLevelForClass, maxLevelForOrder } from '../src/domain/stats'
 import type { SkillBuff } from '../src/domain/buff'
 
@@ -42,8 +45,9 @@ function ctx(
   activeBuffs: Record<string, number>,
   appliedBuffs: Record<string, number> = {},
   weaponType: BuffContext['weaponType'] = 'polearm',
+  buffStacks?: Record<string, number>,
 ): BuffContext {
-  return { activeBuffs, appliedBuffs, masteryLevels: {}, jobId: 'aran', weaponType }
+  return { activeBuffs, appliedBuffs, masteryLevels: {}, jobId: 'aran', weaponType, buffStacks }
 }
 
 const POLEARM_BOOSTER = '21001003'
@@ -55,6 +59,7 @@ console.log('── 직업 규칙 ──')
 const aran = JOBS.aran
 expect('계열/클래스/주스탯/부스탯', [aran.order, aran.classId, aran.primaryStat, aran.secondaryStats], ['legend', 'warrior', 'STR', ['DEX']])
 expect('AP 70/120 (모험가와 동일)', [totalAP(70, 'legend'), totalAP(120, 'legend')], [totalAP(70, 'explorer'), totalAP(120, 'explorer')])
+expect('계열 표기', JOB_ORDER_LABELS[aran.order], '영웅')
 expect('최소/최대 레벨', [minLevelForClass('warrior', 'legend'), maxLevelForOrder('legend')], [10, 200])
 
 // ── §2 공격 스킬 ─────────────────────────────────────────────────
@@ -70,6 +75,14 @@ expect('공격 스킬 목록', ids, [
 expect('숨김 스킬 이름에 (hidden)이 없다', attacks.filter((s) => s.description?.name?.includes('hidden')).length, 0)
 expect('풀 스윙 - 더블 스윙 이름', findSkillById(21110007)?.description?.name, '풀 스윙 - 더블 스윙')
 expect('전부 DPM 미산출 (시전 간격 실측 없음)', attacks.filter((s) => !NO_SPEED_DATA.has(s.id)).map((s) => s.id), [])
+
+// ── §2-1 모션 ────────────────────────────────────────────────────
+console.log('\n── 모션 ──')
+expect('아란 공격 전부 폴암 계수 5.0 고정', attacks.every((s) => {
+  const lines = skillMotionLines(s.id, 'polearm', 2)
+  return !!lines && lines.every((l) => l.length === 1 && l[0].mult === 5)
+}), true)
+expect('그 외 폴암 일반 스킬은 그대로 3.0/5.0 혼합', skillMotionLines(1001004, 'polearm', 1)?.[0].map((c) => c.mult), [3, 5])
 
 // ── §3 무기 게이팅 ───────────────────────────────────────────────
 console.log('\n── 무기 게이팅 ──')
@@ -106,6 +119,17 @@ const mulOk = (buffId: string, effect: 'pad' | 'pdef' | 'criticalP' | 'criticalD
 }
 expect('콤보 어빌리티 전 레벨 pad = x×y, pdef = x×z', [mulOk(COMBO_ABILITY, 'pad', 'x', 'y'), mulOk(COMBO_ABILITY, 'pdef', 'x', 'z')], [true, true])
 expect('콤보 크리티컬 전 레벨 확률 = x×y, 데미지 = x×damage', [mulOk(COMBO_CRITICAL, 'criticalP', 'x', 'y'), mulOk(COMBO_CRITICAL, 'criticalDamage', 'x', 'damage')], [true, true])
+// 콤보 중첩 조정 — 두 버프가 aranCombo 하나를 공유한다
+const stacked = (n: number | undefined, abilityLv = 10, critLv = 20) => {
+  const e = activeBuffEffects(ctx({ [COMBO_ABILITY]: abilityLv, [COMBO_CRITICAL]: critLv }, {}, 'spear', n === undefined ? {} : { aranCombo: n }))
+  return [e.pad, e.pdef, e.criticalP, e.criticalDamage]
+}
+expect('중첩 미설정 = 최대 중첩', stacked(undefined), [10, 50, 60, 100])
+expect('콤보 5중첩 → 공 5·물방 25·크리 30%·크뎀 +50%', stacked(5), [5, 25, 30, 50])
+expect('콤보 0중첩 → 효과 없음', stacked(0), [undefined, undefined, undefined, undefined])
+expect('최대보다 크게 정하면 최대로 잘림', stacked(15), [10, 50, 60, 100])
+// 콤보 크리티컬 5레벨은 최대 3중첩(확률 2%·데미지 3%씩) — 5중첩을 정해도 3중첩
+expect('레벨별 최대 중첩으로 잘림 (크리티컬 5 → 3중첩)', stacked(5, 10, 5).slice(2), [6, 9])
 expect('프리즈 스탠딩 30 → 스탠스 90%', activeBuffEffects(ctx({}, { [FREEZE_STANDING]: 30 }, 'spear')).stanceP, 90)
 
 // ── §5 피격 감소 ─────────────────────────────────────────────────

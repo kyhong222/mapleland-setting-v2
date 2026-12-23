@@ -55,6 +55,8 @@ export interface BuildSnapshot {
   baseMpLevel?: number | null
   /** 팔라딘 차지 (구버전 스냅샷엔 없음) */
   charge?: ChargeUiState
+  /** 중첩형 버프의 중첩 수 — 아란 콤보 (구버전 스냅샷엔 없음 → 최대 중첩) */
+  buffStacks?: Record<string, number>
   /** 선택 대상 몬스터 (null = 미선택). 구버전 스냅샷엔 없음 */
   selectedMobId?: number | null
   /** n방컷 스킬 선택 (구버전 스냅샷엔 없음) */
@@ -93,6 +95,8 @@ export interface BuildPersisted {
   masteryOff: Record<string, boolean>
   statsTouched: boolean
   charge: ChargeUiState
+  /** 구버전 payload엔 없다 → {} (최대 중첩) */
+  buffStacks?: Record<string, number>
 }
 
 export interface BuildState {
@@ -138,6 +142,11 @@ export interface BuildState {
   statsTouched: boolean
   /** 팔라딘 차지 (메인/보조) */
   charge: ChargeUiState
+  /**
+   * 중첩형 버프의 중첩 수: 키 → 수 (domain/buff.ts BuffStacks).
+   * 없는 키는 최대 중첩으로 본다. 아란 콤보 어빌리티·콤보 크리티컬이 'aranCombo' 하나를 공유한다.
+   */
+  buffStacks: Record<string, number>
 
   selectJob: (id: JobId) => void
   reset: () => void
@@ -172,6 +181,8 @@ export interface BuildState {
   toggleMastery: (id: string) => void
   /** 팔라딘 차지 상태 부분 갱신 */
   setCharge: (patch: Partial<ChargeUiState>) => void
+  /** 중첩 수 설정 (같은 키를 쓰는 버프가 함께 바뀐다) */
+  setBuffStacks: (key: string, n: number) => void
   /** 기본(맨몸) HP/MP 설정 (null = 미입력으로 되돌림). 현재 레벨도 함께 기록한다 */
   setBaseResources: (patch: { hp?: number | null; mp?: number | null }) => void
   snapshot: () => BuildSnapshot | null
@@ -255,6 +266,7 @@ export const useBuildStore = create<BuildState>()(
       masteryOff: {},
       statsTouched: false,
       charge: DEFAULT_CHARGE,
+      buffStacks: {},
       baseHp: null,
       baseMp: null,
       baseHpLevel: null,
@@ -266,7 +278,7 @@ export const useBuildStore = create<BuildState>()(
           const level = minLevelForClass(JOBS[id].classId, JOBS[id].order)
           return { jobId: id, level, baseStats: recomputeStats(id, level, statDefaults(JOBS[id].classId), false), statsTouched: false }
         }),
-      reset: () => set({ jobId: null, level: 1, baseStats: baseFour(), equipped: {}, activeBuffs: {}, appliedBuffs: {}, dopingList: {}, masteryLevels: {}, buffLevels: {}, masteryOff: {}, statsTouched: false, charge: DEFAULT_CHARGE, baseHp: null, baseMp: null, baseHpLevel: null, baseMpLevel: null }),
+      reset: () => set({ jobId: null, level: 1, baseStats: baseFour(), equipped: {}, activeBuffs: {}, appliedBuffs: {}, dopingList: {}, masteryLevels: {}, buffLevels: {}, masteryOff: {}, statsTouched: false, charge: DEFAULT_CHARGE, buffStacks: {}, baseHp: null, baseMp: null, baseHpLevel: null, baseMpLevel: null }),
       setLevel: (n) =>
         set((s) => {
           const min = s.jobId ? minLevelForClass(JOBS[s.jobId].classId, JOBS[s.jobId].order) : 1
@@ -420,6 +432,7 @@ export const useBuildStore = create<BuildState>()(
           return { masteryOff: next }
         }),
       setCharge: (patch) => set((s) => ({ charge: { ...(s.charge ?? DEFAULT_CHARGE), ...patch } })),
+      setBuffStacks: (key, n) => set((s) => ({ buffStacks: { ...(s.buffStacks ?? {}), [key]: Math.max(0, Math.floor(n) || 0) } })),
       setBaseResources: (patch) =>
         set((s) => ({
           baseHp: patch.hp === undefined ? s.baseHp : patch.hp,
@@ -429,7 +442,7 @@ export const useBuildStore = create<BuildState>()(
           baseMpLevel: patch.mp === undefined ? s.baseMpLevel : patch.mp === null ? null : s.level,
         })),
       snapshot: () => {
-        const { jobId, level, baseStats, equipped, activeBuffs, appliedBuffs, dopingList, masteryLevels, charge, baseHp, baseMp, baseHpLevel, baseMpLevel } = get()
+        const { jobId, level, baseStats, equipped, activeBuffs, appliedBuffs, dopingList, masteryLevels, charge, buffStacks, baseHp, baseMp, baseHpLevel, baseMpLevel } = get()
         return jobId === null
           ? null
           : {
@@ -442,6 +455,7 @@ export const useBuildStore = create<BuildState>()(
               dopingList: mergeDopingList(dopingList, appliedBuffs),
               masteryLevels,
               charge: charge ?? DEFAULT_CHARGE,
+              buffStacks: { ...(buffStacks ?? {}) },
               baseHp,
               baseMp,
               baseHpLevel,
@@ -467,6 +481,7 @@ export const useBuildStore = create<BuildState>()(
           masteryOff: { ...s.masteryOff },
           statsTouched: s.statsTouched,
           charge: { ...(s.charge ?? DEFAULT_CHARGE) },
+          buffStacks: { ...(s.buffStacks ?? {}) },
         }
       },
       restoreFull: (p) => {
@@ -489,6 +504,7 @@ export const useBuildStore = create<BuildState>()(
           masteryOff: { ...(p.masteryOff ?? {}) },
           statsTouched: p.statsTouched ?? true,
           charge: { ...DEFAULT_CHARGE, ...(p.charge ?? {}) },
+          buffStacks: { ...(p.buffStacks ?? {}) },
         })
       },
       loadSnapshot: (snap) => {
@@ -506,6 +522,7 @@ export const useBuildStore = create<BuildState>()(
           masteryOff: {},
           statsTouched: true,
           charge: { ...(snap.charge ?? DEFAULT_CHARGE) },
+          buffStacks: { ...(snap.buffStacks ?? {}) },
           baseHp: snap.baseHp ?? null,
           baseMp: snap.baseMp ?? null,
           baseHpLevel: baseLevelOf(snap.baseHp, snap.baseHpLevel, snap.level),
@@ -515,7 +532,7 @@ export const useBuildStore = create<BuildState>()(
     }),
     {
       name: 'mlsv2:build',
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const state = persisted as Partial<BuildState> & {
           commonSlots?: Record<string, string>
@@ -536,6 +553,10 @@ export const useBuildStore = create<BuildState>()(
         // v2 → v3: 도핑 목록(꺼진 항목 포함)이 생겼다 — 지금 켜져 있던 것으로 채운다
         if (version < 3 && state) {
           state.dopingList = mergeDopingList(state.dopingList, state.appliedBuffs ?? {})
+        }
+        // v3 → v4: 중첩형 버프(아란 콤보)의 중첩 수가 생겼다 — 비어 있으면 최대 중첩
+        if (version < 4 && state) {
+          state.buffStacks = { ...(state.buffStacks ?? {}) }
         }
         return state as BuildState
       },
