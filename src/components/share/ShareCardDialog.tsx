@@ -89,9 +89,29 @@ function buffOrder(id: string, applied: boolean): number {
  * 등급색 윤곽선을 이미지에 직접 구워 넣은 data URL.
  * 장비창(ItemIcon)은 CSS drop-shadow로 그리지만, html-to-image 캡처(SVG foreignObject)에서는
  * 필터가 빠져 복사본에 윤곽선이 안 나온다 → 캔버스로 스프라이트를 상하좌우 1px 밀어 찍고
- * 등급색으로 칠한 뒤 원본을 위에 얹는다. maplestory.io가 CORS를 허용해 캔버스를 읽을 수 있다.
+ * 등급색으로 칠한 뒤 원본을 위에 얹는다. maplestory.io가 CORS를 허용해 캔버스를 읽을 수 있다
+ * (단 캐시 함정이 있어 corsUrl()로 받는다 — 아래 참고).
  */
 const outlineCache = new Map<string, Promise<string>>()
+
+/**
+ * 캔버스·fetch로 픽셀을 읽을 아이콘 URL. 다른 출처면 `cors=1` 쿼리를 붙여 캐시 키를 따로 쓴다.
+ *
+ * maplestory.io는 요청에 Origin이 있을 때만 `Access-Control-Allow-Origin`을 붙이고 `Vary: Origin`을
+ * 보내지 않는다. 화면의 <img>(CORS 없이, Origin 없음)가 먼저 받은 응답이 브라우저 캐시·CDN에 남으면
+ * 같은 URL의 CORS 요청이 그 응답(ACAO 없음)을 재사용해 막힌다 — 화면엔 보이는데 캡처에서만 빠지던
+ * 문스톤링 3캐럿(1112302, #223). 쿼리를 붙이면 그 캐시와 갈라져 항상 Origin 달린 요청으로 채워진다.
+ */
+function corsUrl(src: string): string {
+  try {
+    const u = new URL(src, location.href)
+    if (u.origin === location.origin) return src
+    u.searchParams.set('cors', '1')
+    return u.href
+  } catch {
+    return src
+  }
+}
 function outlinedIcon(src: string, color: string): Promise<string> {
   const key = `${src}|${color}`
   let p = outlineCache.get(key)
@@ -114,7 +134,7 @@ function outlinedIcon(src: string, color: string): Promise<string> {
         resolve(canvas.toDataURL('image/png'))
       }
       img.onerror = () => reject(new Error('icon load'))
-      img.src = src
+      img.src = corsUrl(src)
     })
     p.catch(() => outlineCache.delete(key)) // 실패는 다음에 다시 시도
     outlineCache.set(key, p)
@@ -350,8 +370,8 @@ function ShareCard({ cardRef }: { cardRef: Ref<HTMLDivElement> }) {
   )
 }
 
-async function fetchAsDataUrl(src: string, cache?: RequestCache): Promise<string> {
-  const res = await fetch(src, { mode: 'cors', cache })
+async function fetchAsDataUrl(src: string): Promise<string> {
+  const res = await fetch(corsUrl(src), { mode: 'cors' })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const b = await res.blob()
   return new Promise<string>((resolve, reject) => {
@@ -377,23 +397,19 @@ function canvasDataUrl(src: string): Promise<string> {
       } catch (e) { reject(e) }
     }
     im.onerror = () => reject(new Error('icon load'))
-    im.src = src
+    im.src = corsUrl(src)
   })
 }
 
 /**
- * 아이콘 URL → data URL. 한 번 실패했다고 아이콘이 통째로 빠지지 않게 단계별로 재시도한다:
- * 기본 fetch → 캐시 무시 재요청(비-CORS로 캐시된 응답이 걸리는 경우) → 캔버스 변환.
+ * 아이콘 URL → data URL. fetch가 실패하면 캔버스 변환으로 한 번 더 시도한다.
+ * (비-CORS 캐시에 걸리는 문제는 corsUrl()이 막는다)
  */
 async function iconToDataUrl(src: string): Promise<string> {
   try {
     return await fetchAsDataUrl(src)
   } catch {
-    try {
-      return await fetchAsDataUrl(src, 'reload')
-    } catch {
-      return canvasDataUrl(src)
-    }
+    return canvasDataUrl(src)
   }
 }
 
