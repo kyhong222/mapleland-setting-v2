@@ -198,13 +198,21 @@ jobs:
           # 스레드 전문 — 커밋에 섞이지 않게 exclude
           mkdir -p .feedback
           echo '.feedback/' >> .git/info/exclude
+          # 비TTY(Actions)에서 `gh issue view --comments`는 댓글만 찍고 제목·본문을 빼므로
+          # (댓글이 없으면 빈 파일) --json으로 받아 직접 조립한다
+          thread_md='
+            "# \(.title)\n\n작성: \(.author.login)\n\n\(.body)\n",
+            (.comments[] | "\n---\n### 댓글 — \(.author.login) (\(.authorAssociation), \(.createdAt))\n\n\(.body)\n"),
+            ((.reviews // [])[] | select(.body != "")
+              | "\n---\n### 리뷰 — \(.author.login) (\(.state), \(.submittedAt))\n\n\(.body)\n")'
           {
-            gh issue view "$issue" --comments
+            gh issue view "$issue" --json title,body,author,comments --jq "$thread_md"
             if [ -n "$pr" ]; then
               printf '\n\n=================== PR #%s ===================\n' "$pr"
-              gh pr view "$pr" --comments
+              gh pr view "$pr" --json title,body,author,comments,reviews --jq "$thread_md"
             fi
           } > .feedback/thread.md
+          [ -s .feedback/thread.md ] || { echo "스레드를 받지 못했다"; exit 1; }
 
           {
             echo "issue=$issue"
