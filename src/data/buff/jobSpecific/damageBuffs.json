@@ -14,7 +14,15 @@
       "finalDamageP": {
         "field": "damage"
       }
-    }
+    },
+    "effectsByLevel": [
+      { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 },
+      { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 },
+      { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 },
+      { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 },
+      { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 },
+      { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }, { "hpHalve": 1 }
+    ]
   },
   {
     "id": "1111002",

@@ -49,7 +49,7 @@ const RESOURCE_EFFECT_IDS: Record<ResourceKind, { flat: EffectId; percent: Effec
 }
 
 /** HP/MP 계산에 관여하는 효과 id 전부 (기여 요소 추출용) */
-export const RESOURCE_IDS: readonly EffectId[] = ['hp', 'mp', 'hpP', 'mpP', 'hpP_botf', 'mpP_botf']
+export const RESOURCE_IDS: readonly EffectId[] = ['hp', 'mp', 'hpP', 'mpP', 'hpP_botf', 'mpP_botf', 'hpHalve']
 
 /**
  * 보관 중인 기본(맨몸) 값 — 입력 당시 레벨과 짝으로 다닌다.
@@ -70,6 +70,8 @@ export interface ResourceParts {
   flat: number
   /** 증가율 합(%) — 일반 채널 + 정령의 축복 독립 채널 */
   percent: number
+  /** 최대치가 절반으로 줄어든 상태인가(버서크: 하이퍼 바디까지 반영한 최종 HP의 50%) */
+  halved: boolean
   /** 최종 표시값. base가 없거나 다른 레벨에서 입력한 값(staleLevel)이면 null */
   total: number | null
   /** 입력 당시 레벨이 현재 레벨과 다를 때 그 레벨. 아니면 null */
@@ -79,8 +81,10 @@ export interface ResourceParts {
 export type ResourceStats = Record<ResourceKind, ResourceParts>
 
 /** 최종값 = ⌊(기본 + 고정) × (1 + %/100)⌋ */
-export function resourceTotal(base: number, flat: number, percent: number): number {
-  return Math.floor(((base + flat) * (100 + percent)) / 100)
+export function resourceTotal(base: number, flat: number, percent: number, halved = false): number {
+  const full = Math.floor(((base + flat) * (100 + percent)) / 100)
+  // 버서크: 최종 HP의 절반, 끝수 버림
+  return halved ? Math.floor(full / 2) : full
 }
 
 /**
@@ -89,8 +93,10 @@ export function resourceTotal(base: number, flat: number, percent: number): numb
  * ⌊x × m⌋ = shown 인 정수 x의 최솟값이 ⌈shown / m⌉이므로 거기서 고정분을 뺀다.
  * (버림 때문에 원래 x의 후보가 여러 개일 수는 없다 — m ≥ 1이라 구간 길이가 1 이하다.)
  */
-export function baseFromShown(shown: number, flat: number, percent: number): number {
-  return Math.max(0, Math.ceil((shown * 100) / (100 + percent)) - flat)
+export function baseFromShown(shown: number, flat: number, percent: number, halved = false): number {
+  // ⌊full/2⌋ = shown 인 full의 최솟값은 shown × 2
+  const fullShown = halved ? shown * 2 : shown
+  return Math.max(0, Math.ceil((fullShown * 100) / (100 + percent)) - flat)
 }
 
 /**
@@ -125,8 +131,10 @@ export function resourceParts(kind: ResourceKind, effects: EffectMap, base: Base
   // 정령의 축복은 독립 채널이라 여기서 명시적으로 더한다
   const percent = (effects[ids.percent] ?? 0) + (effects[ids.botf] ?? 0)
   const staleLevel = base.value !== null && base.level !== null && base.level !== level ? base.level : null
-  const total = base.value === null || staleLevel !== null ? null : resourceTotal(base.value, flat, percent)
-  return { base: base.value, flat, percent, total, staleLevel }
+  // 최대 HP 절반은 HP에만 있다
+  const halved = kind === 'hp' && (effects.hpHalve ?? 0) > 0
+  const total = base.value === null || staleLevel !== null ? null : resourceTotal(base.value, flat, percent, halved)
+  return { base: base.value, flat, percent, halved, total, staleLevel }
 }
 
 /** 합산 효과 + 기본 HP/MP → HP·MP 구성 */

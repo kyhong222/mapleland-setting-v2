@@ -84,9 +84,9 @@ export default function BaseResourceDialog({ kind, onClose }: { kind: ResourceKi
 
   const n = Number(draft)
   const valid = draft.trim() !== '' && Number.isFinite(n) && n > 0
-  const base = valid ? baseFromShown(n, parts.flat, parts.percent) : null
+  const base = valid ? baseFromShown(n, parts.flat, parts.percent, parts.halved) : null
   // 역산값을 다시 씌워도 입력값이 안 나오면 도달할 수 없는 표시값이다(오타 등)
-  const roundTrip = base === null ? null : resourceTotal(base, parts.flat, parts.percent)
+  const roundTrip = base === null ? null : resourceTotal(base, parts.flat, parts.percent, parts.halved)
 
   const save = (value: number | null) => {
     setBaseResources(kind === 'hp' ? { hp: value } : { mp: value })
