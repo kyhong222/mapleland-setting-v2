@@ -4,7 +4,7 @@
  *
  *  - GET https://maplestory.io/api/<region>/<version>/job/<code>/skillbook
  *  - 아이콘(base64)은 public/skill-icons/<skillId>.png 로 분리 (importSkills.mjs와 동일)
- *  - 이미지 덩어리 필드(iconDisabled/iconMouseOver/soundPath/effect/hit/affected)는 버린다
+ *  - 이미지 덩어리 필드(iconDisabled/iconMouseOver/soundPath/effect/hit/affected/ball)는 버린다
  *  - weapons는 API가 숫자로 주므로 타입(string[])에 맞춰 문자열로 바꾼다
  *  - levelProperties 순서는 API 그대로(h1, h10, h11 … 문자열 순) — 기존 스킬북과 같고,
  *    읽는 쪽(skillPropsAtLevel)이 hs로 정렬한다
@@ -52,8 +52,9 @@ async function fetchBook(code) {
 }
 
 function stripSkill(s) {
-  const { icon, iconDisabled, iconMouseOver, soundPath, effect, hit, affected, ...rest } = s
-  void icon; void iconDisabled; void iconMouseOver; void soundPath; void effect; void hit; void affected
+  // ball = 투사체 애니메이션(base64) — 콤보 스매쉬·펜릴 등에서 스킬북을 수백 KB로 불린다
+  const { icon, iconDisabled, iconMouseOver, soundPath, effect, hit, affected, ball, ...rest } = s
+  void icon; void iconDisabled; void iconMouseOver; void soundPath; void effect; void hit; void affected; void ball
   // 숨김 스킬 이름의 "(hidden) " 접두어는 떼어 낸다 — 아란 풀 스윙/오버 스윙이 더블·트리플 스윙을
   // 대체하는 실제 공격 항목이라 n방컷 목록에 그대로 보인다. 숨김 여부는 invisible 필드가 따로 들고 있다.
   const description = rest.description && {

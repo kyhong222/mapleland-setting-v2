@@ -5,13 +5,15 @@
  *
  * 기대값: OK만 출력. FAIL이 하나라도 있으면 아란 배선이 깨진 것.
  *
- * 스킬북은 maplestory.io GMS v77(아란 최초 버전)에서 받았고, 버프 해석은
+ * 스킬북은 상류(ms-skill-simulator)가 GMS v77(아란 최초 버전)에서 만든 것을 받았고, 버프 해석은
  * maplearchive.app의 GMS v77 레벨별 설명 문구와 대조했다(아래 각 기대값 주석).
  *
  * 확인하는 것:
  *  §1 직업 규칙 — 영웅 계열, 전사 10레벨 전직, AP는 모험가와 같다
  *  §2 공격 스킬 목록 — 파이널 차지는 공격, 스노우 차지·콤보 크리티컬·바디 프레셔는 아님,
- *     풀/오버 스윙 숨김 스킬은 "(hidden)" 없이 보인다, 전부 DPM 미산출
+ *     풀/오버 스윙은 공격 항목이 아니다(패시브), 전부 DPM 미산출
+ *  §2-2 스윙 강화 — 풀 스윙/오버 스윙을 켜면 더블/트리플 스윙의 계수·타수가 그 레벨 값으로 바뀐다
+ *     (오버 스윙 우선), 오버 스윙을 켜면 풀 스윙이 20레벨로 켜지고 고정된다
  *  §3 무기 게이팅 — 폴암 마스터리·하이 마스터리·폴암 부스터는 폴암을 들었을 때만
  *  §2-1 모션 — 아란 공격은 폴암 베기 계수 5.0 고정
  *  §4 중첩형 패시브 — 콤보 어빌리티·콤보 크리티컬이 x(최대 중첩) × 중첩당 값으로 파생되고,
@@ -20,8 +22,8 @@
  *  §6 기존 직업 회귀 — 차지 제외 규칙을 바꾼 뒤에도 차지 블로우는 공격, 속성 차지는 제외
  */
 
-import { attackSkillsForJob, findSkillById, skillPropsAtLevel, skillNum } from '../src/data/skills'
-import { getBuff } from '../src/data/buff'
+import { attackSkillsForJob, findSkillById, skillPropsAtLevel, skillNum, swingUpgradeFor } from '../src/data/skills'
+import { getBuff, pinnedBy } from '../src/data/buff'
 import { NO_SPEED_DATA } from '../src/data/attackSpeed'
 import { activeBuffEffects } from '../src/store/aggregate'
 import type { BuffContext } from '../src/store/aggregate'
@@ -69,11 +71,10 @@ const ids = attacks.map((s) => s.id).sort((a, b) => a - b)
 expect('공격 스킬 목록', ids, [
   21000002, // 더블 스윙
   21100001, 21100002, 21100004, // 트리플 스윙·파이널 차지·콤보 스매쉬
-  21110003, 21110004, 21110006, 21110007, 21110008, // 파이널 토스·콤보 펜릴·롤링 스핀·풀 스윙 2종
-  21120005, 21120006, 21120009, 21120010, // 파이널 블로우·콤보 템페스트·오버 스윙 2종
+  21110003, 21110004, 21110006, // 파이널 토스·콤보 펜릴·롤링 스핀
+  21120005, 21120006, // 파이널 블로우·콤보 템페스트
 ])
-expect('숨김 스킬 이름에 (hidden)이 없다', attacks.filter((s) => s.description?.name?.includes('hidden')).length, 0)
-expect('풀 스윙 - 더블 스윙 이름', findSkillById(21110007)?.description?.name, '풀 스윙 - 더블 스윙')
+expect('숨김 스킬(21110007 등)은 상류에서 패시브로 합쳐져 없다', [21110007, 21110008, 21120009, 21120010].map((id) => !!findSkillById(id)), [false, false, false, false])
 expect('전부 DPM 미산출 (시전 간격 실측 없음)', attacks.filter((s) => !NO_SPEED_DATA.has(s.id)).map((s) => s.id), [])
 
 // ── §2-1 모션 ────────────────────────────────────────────────────
@@ -83,6 +84,27 @@ expect('아란 공격 전부 폴암 계수 5.0 고정', attacks.every((s) => {
   return !!lines && lines.every((l) => l.length === 1 && l[0].mult === 5)
 }), true)
 expect('그 외 폴암 일반 스킬은 그대로 3.0/5.0 혼합', skillMotionLines(1001004, 'polearm', 1)?.[0].map((c) => c.mult), [3, 5])
+
+// ── §2-2 스윙 강화 ───────────────────────────────────────────────
+console.log('\n── 스윙 강화 ──')
+const FULL_SWING = '21110002', OVER_SWING = '21120002'
+const DOUBLE = 21000002, TRIPLE = 21100001
+const sw = (id: number, on: Record<string, number>) => {
+  const u = swingUpgradeFor(id, on)
+  return u ? [u.upgradeId, u.damage, u.attackCount] : null
+}
+// GMS v77 숨김 스킬 값(풀 스윙 - 더블 1:72%×2 / M:110%×2, 트리플 M:260%×1 · 오버 스윙 M: 170%×2 / 190%×2)
+expect('강화 없음 → 대체 없음', [sw(DOUBLE, {}), sw(TRIPLE, {})], [null, null])
+expect('풀 스윙 1 → 더블 72%×2', sw(DOUBLE, { [FULL_SWING]: 1 }), [21110002, 72, 2])
+expect('풀 스윙 20 → 더블 110%×2 · 트리플 260%×1', [sw(DOUBLE, { [FULL_SWING]: 20 }), sw(TRIPLE, { [FULL_SWING]: 20 })], [[21110002, 110, 2], [21110002, 260, 1]])
+expect('오버 스윙 우선 → 더블 170%×2 · 트리플 190%×2',
+  [sw(DOUBLE, { [FULL_SWING]: 20, [OVER_SWING]: 30 }), sw(TRIPLE, { [FULL_SWING]: 20, [OVER_SWING]: 30 })],
+  [[21120002, 170, 2], [21120002, 190, 2]])
+expect('다른 공격은 대체 안 함 (파이널 차지)', sw(21100002, { [OVER_SWING]: 30 }), null)
+expect('풀/오버 스윙 토글은 효과표가 비어 있다 (계산은 n방컷에서)', [FULL_SWING, OVER_SWING].map((id) => (getBuff(id) as SkillBuff).effectsByLevel.length), [20, 30])
+expect('오버 스윙 → 풀 스윙 20 고정', (getBuff(OVER_SWING) as SkillBuff).pins, { id: FULL_SWING, level: 20 })
+expect('오버 스윙이 꺼져 있으면 고정 아님', pinnedBy(FULL_SWING, { [FULL_SWING]: 5 }), undefined)
+expect('오버 스윙이 켜져 있으면 고정', pinnedBy(FULL_SWING, { [OVER_SWING]: 1 })?.level, 20)
 
 // ── §3 무기 게이팅 ───────────────────────────────────────────────
 console.log('\n── 무기 게이팅 ──')
@@ -149,6 +171,42 @@ const paladin = attackSkillsForJob('paladin').map((s) => s.description?.name)
 expect('팔라딘: 차지 블로우는 공격', paladin.includes('차지 블로우'), true)
 expect('팔라딘: 속성 차지는 공격 아님', paladin.some((n) => n?.endsWith(' 차지')), false)
 expect('소울마스터: 소울 차지는 공격 아님', attackSkillsForJob('soulMaster').some((s) => s.description?.name === '소울 차지'), false)
+
+// ── §7 스토어 — 오버 스윙이 풀 스윙을 켜고 잠근다 ─────────────────────
+console.log('\n── 스토어 고정 ──')
+// zustand persist가 window.localStorage를 보므로 스토어 import 전에 깔아 둔다 (cloudSmoke.ts 참고)
+const mem = new Map<string, string>()
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  writable: true,
+  value: {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => void mem.set(k, v),
+    removeItem: (k: string) => void mem.delete(k),
+    clear: () => mem.clear(),
+    key: (i: number) => [...mem.keys()][i] ?? null,
+    get length() {
+      return mem.size
+    },
+  } as Storage,
+})
+;(globalThis as unknown as { window: typeof globalThis }).window ??= globalThis
+const { useBuildStore } = await import('../src/store/buildStore')
+const st = useBuildStore.getState
+st().selectJob('aran')
+st().setBuffLevel(FULL_SWING, 7)
+st().toggleBuff(FULL_SWING)
+expect('풀 스윙 단독 7레벨', st().activeBuffs[FULL_SWING], 7)
+st().toggleBuff(OVER_SWING)
+expect('오버 스윙을 켜면 풀 스윙 20', [st().activeBuffs[OVER_SWING], st().activeBuffs[FULL_SWING]], [30, 20])
+st().setBuffLevel(FULL_SWING, 3)
+st().toggleBuff(FULL_SWING)
+expect('고정 중엔 풀 스윙 레벨 변경·끄기 불가', st().activeBuffs[FULL_SWING], 20)
+st().toggleBuff(OVER_SWING)
+st().toggleBuff(FULL_SWING)
+expect('오버 스윙을 끄면 풀 스윙을 끌 수 있다', FULL_SWING in st().activeBuffs, false)
+st().toggleBuff(OVER_SWING)
+expect('풀 스윙이 꺼진 채 오버 스윙을 켜도 풀 스윙 20으로 켜짐', st().activeBuffs[FULL_SWING], 20)
 
 console.log(fails ? `\n${fails}건 실패` : '\n전부 통과')
 process.exit(fails ? 1 : 0)

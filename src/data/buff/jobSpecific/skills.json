@@ -1604,5 +1604,35 @@
     "icon": "/skill-icons/21111005.png",
     "note": "얼음 속성 부여",
     "derive": {}
+  },
+  {
+    "id": "21110002",
+    "type": "skill",
+    "name": "풀 스윙",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 20,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21110002.png",
+    "derive": {}
+  },
+  {
+    "id": "21120002",
+    "type": "skill",
+    "name": "오버 스윙",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 30,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21120002.png",
+    "pins": {
+      "id": "21110002",
+      "level": 20
+    },
+    "derive": {}
   }
 ]

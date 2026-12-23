@@ -15,14 +15,15 @@
     {
       "masterLevel": 30,
       "weapons": [
-        "44"
+        44
       ],
       "id": 21120001,
       "description": {
         "id": 21120001,
-        "desc": "폴암 계열 무기의 숙련도와 공격력을 향상시킨다.\\n필요 스킬 : #c폴암 마스터리 20레벨 이상#",
+        "desc": "폴암 계열 무기의 숙련도와 공격력을 향상시킨다.",
         "name": "하이 마스터리",
-        "bookName": ""
+        "bookName": "",
+        "detail": "폴암 계열 무기의 숙련도 #mastery%, 물리공격력 #x 상승"
       },
       "requiredSkillLevels": {
         "21100000": 20
@@ -32,6 +33,46 @@
           "hs": "h1",
           "mastery": "11",
           "x": "0"
+        },
+        {
+          "hs": "h2",
+          "mastery": "11",
+          "x": "0"
+        },
+        {
+          "hs": "h3",
+          "mastery": "11",
+          "x": "1"
+        },
+        {
+          "hs": "h4",
+          "mastery": "11",
+          "x": "1"
+        },
+        {
+          "hs": "h5",
+          "mastery": "11",
+          "x": "1"
+        },
+        {
+          "hs": "h6",
+          "mastery": "12",
+          "x": "2"
+        },
+        {
+          "hs": "h7",
+          "mastery": "12",
+          "x": "2"
+        },
+        {
+          "hs": "h8",
+          "mastery": "12",
+          "x": "2"
+        },
+        {
+          "hs": "h9",
+          "mastery": "12",
+          "x": "3"
         },
         {
           "hs": "h10",
@@ -84,11 +125,6 @@
           "x": "6"
         },
         {
-          "hs": "h2",
-          "mastery": "11",
-          "x": "0"
-        },
-        {
           "hs": "h20",
           "mastery": "14",
           "x": "6"
@@ -139,44 +175,9 @@
           "x": "9"
         },
         {
-          "hs": "h3",
-          "mastery": "11",
-          "x": "1"
-        },
-        {
           "hs": "h30",
           "mastery": "16",
           "x": "10"
-        },
-        {
-          "hs": "h4",
-          "mastery": "11",
-          "x": "1"
-        },
-        {
-          "hs": "h5",
-          "mastery": "11",
-          "x": "1"
-        },
-        {
-          "hs": "h6",
-          "mastery": "12",
-          "x": "2"
-        },
-        {
-          "hs": "h7",
-          "mastery": "12",
-          "x": "2"
-        },
-        {
-          "hs": "h8",
-          "mastery": "12",
-          "x": "2"
-        },
-        {
-          "hs": "h9",
-          "mastery": "12",
-          "x": "3"
         }
       ]
     },
@@ -186,103 +187,344 @@
       "id": 21120002,
       "description": {
         "id": 21120002,
-        "desc": "더블 스윙과 트리플 스윙의 데미지를 극한까지 높여준다.\\n필요 스킬 : #c풀 스윙 20레벨 이상#",
+        "desc": "더블 스윙과 트리플 스윙의 데미지를 극한까지 높여준다.",
         "name": "오버 스윙",
-        "bookName": ""
+        "bookName": "",
+        "detail": "더블 스윙 MP 소비량 #dsMpCon, 데미지 #dsDamage% #dsAttackCount번 공격, 트리플 스윙 MP 소비량 #tsMpCon, 데미지 #tsDamage% #tsAttackCount번 공격"
       },
       "requiredSkillLevels": {
         "21110002": 20
       },
       "levelProperties": [
         {
-          "hs": "h1"
+          "hs": "h1",
+          "dsAttackCount": "2",
+          "dsDamage": "112",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "132",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h10"
+          "hs": "h2",
+          "dsAttackCount": "2",
+          "dsDamage": "114",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "134",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h11"
+          "hs": "h3",
+          "dsAttackCount": "2",
+          "dsDamage": "116",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "136",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h12"
+          "hs": "h4",
+          "dsAttackCount": "2",
+          "dsDamage": "118",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "138",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h13"
+          "hs": "h5",
+          "dsAttackCount": "2",
+          "dsDamage": "120",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "140",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h14"
+          "hs": "h6",
+          "dsAttackCount": "2",
+          "dsDamage": "122",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "142",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h15"
+          "hs": "h7",
+          "dsAttackCount": "2",
+          "dsDamage": "124",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "144",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h16"
+          "hs": "h8",
+          "dsAttackCount": "2",
+          "dsDamage": "126",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "146",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h17"
+          "hs": "h9",
+          "dsAttackCount": "2",
+          "dsDamage": "128",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "148",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h18"
+          "hs": "h10",
+          "dsAttackCount": "2",
+          "dsDamage": "130",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "150",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
         },
         {
-          "hs": "h19"
+          "hs": "h11",
+          "dsAttackCount": "2",
+          "dsDamage": "132",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "152",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h2"
+          "hs": "h12",
+          "dsAttackCount": "2",
+          "dsDamage": "134",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "154",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h20"
+          "hs": "h13",
+          "dsAttackCount": "2",
+          "dsDamage": "136",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "156",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h21"
+          "hs": "h14",
+          "dsAttackCount": "2",
+          "dsDamage": "138",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "158",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h22"
+          "hs": "h15",
+          "dsAttackCount": "2",
+          "dsDamage": "140",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "160",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h23"
+          "hs": "h16",
+          "dsAttackCount": "2",
+          "dsDamage": "142",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "162",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h24"
+          "hs": "h17",
+          "dsAttackCount": "2",
+          "dsDamage": "144",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "164",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h25"
+          "hs": "h18",
+          "dsAttackCount": "2",
+          "dsDamage": "146",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "166",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h26"
+          "hs": "h19",
+          "dsAttackCount": "2",
+          "dsDamage": "148",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "168",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h27"
+          "hs": "h20",
+          "dsAttackCount": "2",
+          "dsDamage": "150",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "170",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
         },
         {
-          "hs": "h28"
+          "hs": "h21",
+          "dsAttackCount": "2",
+          "dsDamage": "152",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "172",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h29"
+          "hs": "h22",
+          "dsAttackCount": "2",
+          "dsDamage": "154",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "174",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h3"
+          "hs": "h23",
+          "dsAttackCount": "2",
+          "dsDamage": "156",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "176",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h30"
+          "hs": "h24",
+          "dsAttackCount": "2",
+          "dsDamage": "158",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "178",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h4"
+          "hs": "h25",
+          "dsAttackCount": "2",
+          "dsDamage": "160",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "180",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h5"
+          "hs": "h26",
+          "dsAttackCount": "2",
+          "dsDamage": "162",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "182",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h6"
+          "hs": "h27",
+          "dsAttackCount": "2",
+          "dsDamage": "164",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "184",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h7"
+          "hs": "h28",
+          "dsAttackCount": "2",
+          "dsDamage": "166",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "186",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h8"
+          "hs": "h29",
+          "dsAttackCount": "2",
+          "dsDamage": "168",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "188",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         },
         {
-          "hs": "h9"
+          "hs": "h30",
+          "dsAttackCount": "2",
+          "dsDamage": "170",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "190",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
         }
       ]
     },
@@ -294,12 +536,45 @@
         "id": 21120004,
         "desc": "한 차원 높은 방어 기술로 적에게 입는 데미지를 영구적으로 줄여 준다.",
         "name": "하이 디펜스",
-        "bookName": ""
+        "bookName": "",
+        "detail": "적에게 입는 데미지 #x% 감소"
       },
       "levelProperties": [
         {
           "hs": "h1",
           "x": "995"
+        },
+        {
+          "hs": "h2",
+          "x": "990"
+        },
+        {
+          "hs": "h3",
+          "x": "985"
+        },
+        {
+          "hs": "h4",
+          "x": "980"
+        },
+        {
+          "hs": "h5",
+          "x": "975"
+        },
+        {
+          "hs": "h6",
+          "x": "970"
+        },
+        {
+          "hs": "h7",
+          "x": "965"
+        },
+        {
+          "hs": "h8",
+          "x": "960"
+        },
+        {
+          "hs": "h9",
+          "x": "955"
         },
         {
           "hs": "h10",
@@ -342,10 +617,6 @@
           "x": "905"
         },
         {
-          "hs": "h2",
-          "x": "990"
-        },
-        {
           "hs": "h20",
           "x": "900"
         },
@@ -386,53 +657,23 @@
           "x": "855"
         },
         {
-          "hs": "h3",
-          "x": "985"
-        },
-        {
           "hs": "h30",
           "x": "850"
-        },
-        {
-          "hs": "h4",
-          "x": "980"
-        },
-        {
-          "hs": "h5",
-          "x": "975"
-        },
-        {
-          "hs": "h6",
-          "x": "970"
-        },
-        {
-          "hs": "h7",
-          "x": "965"
-        },
-        {
-          "hs": "h8",
-          "x": "960"
-        },
-        {
-          "hs": "h9",
-          "x": "955"
         }
       ]
     },
     {
       "masterLevel": 30,
-      "actions": [
-        "poleArmFinish"
-      ],
       "weapons": [
-        "44"
+        44
       ],
       "id": 21120005,
       "description": {
         "id": 21120005,
-        "desc": "폴암을 크게 휘둘러 최대 12마리의 적에게 강력한 공격을 가한다. #c트리플 스윙 직후#에만 발동 가능하다.\\n필요 스킬 : #c트리플 스윙 20레벨 이상#\\n[발동 커맨드 : 트리플 스윙 + #c↓ + 공격키#]",
+        "desc": "폴암을 크게 휘둘러 최대 12마리의 적에게 강력한 공격을 가한다. 트리플 스윙 직후에만 발동 가능하다.\\n[발동 커맨드 : 트리플 스윙 + ↓ + 공격키]",
         "name": "파이널 블로우",
-        "bookName": ""
+        "bookName": "",
+        "detail": "MP #conMP 소비, 데미지 #damage%, #mobCount마리 공격"
       },
       "requiredSkillLevels": {
         "21100001": 20
@@ -442,6 +683,70 @@
           "conMP": "20",
           "damage": "310",
           "hs": "h1",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "320",
+          "hs": "h2",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "330",
+          "hs": "h3",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "340",
+          "hs": "h4",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "350",
+          "hs": "h5",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "360",
+          "hs": "h6",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "370",
+          "hs": "h7",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "380",
+          "hs": "h8",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "390",
+          "hs": "h9",
           "lt": "Point [ X=-350, Y=-200 ]",
           "mobCount": "12",
           "rb": "Point [ X=0, Y=10 ]"
@@ -527,14 +832,6 @@
           "rb": "Point [ X=0, Y=10 ]"
         },
         {
-          "conMP": "20",
-          "damage": "320",
-          "hs": "h2",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
           "conMP": "25",
           "damage": "500",
           "hs": "h20",
@@ -615,65 +912,9 @@
           "rb": "Point [ X=0, Y=10 ]"
         },
         {
-          "conMP": "20",
-          "damage": "330",
-          "hs": "h3",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
           "conMP": "30",
           "damage": "600",
           "hs": "h30",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
-          "conMP": "20",
-          "damage": "340",
-          "hs": "h4",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
-          "conMP": "20",
-          "damage": "350",
-          "hs": "h5",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
-          "conMP": "20",
-          "damage": "360",
-          "hs": "h6",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
-          "conMP": "20",
-          "damage": "370",
-          "hs": "h7",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
-          "conMP": "20",
-          "damage": "380",
-          "hs": "h8",
-          "lt": "Point [ X=-350, Y=-200 ]",
-          "mobCount": "12",
-          "rb": "Point [ X=0, Y=10 ]"
-        },
-        {
-          "conMP": "20",
-          "damage": "390",
-          "hs": "h9",
           "lt": "Point [ X=-350, Y=-200 ]",
           "mobCount": "12",
           "rb": "Point [ X=0, Y=10 ]"
@@ -682,18 +923,16 @@
     },
     {
       "masterLevel": 30,
-      "actions": [
-        "icestorm"
-      ],
       "weapons": [
-        "44"
+        44
       ],
       "id": 21120006,
       "description": {
         "id": 21120006,
-        "desc": "주변의 몬스터를 약간의 충격만 줘도 즉사하는 얼음으로 만들고, 보스 몬스터에게는 2번 연속으로 강력한 데미지를 준다. #c콤보 카운트가 200 이상# 모였을 때만 사용할 수 있다.\\n필요 스킬 : #c콤보 펜릴 10레벨 이상#\\n[발동 커맨드 : #c↓→ + 공격키#]",
+        "desc": "주변의 몬스터를 약간의 충격만 줘도 즉사하는 얼음으로 만들고, 보스 몬스터에게는 2번 연속으로 강력한 데미지를 준다. 콤보 카운트가 200 이상 모였을 때만 사용할 수 있다.\\n[발동 커맨드 : ↓→ + 공격키]",
         "name": "콤보 템페스트",
-        "bookName": ""
+        "bookName": "",
+        "detail": "보스 몬스터에게 데미지 #damage%로 #attackCount번 공격, 최대 #mobCount마리, 얼음화 지속시간 #time초"
       },
       "requiredSkillLevels": {
         "21110004": 10
@@ -707,6 +946,78 @@
           "mobCount": "15",
           "rb": "Point [ X=800, Y=600 ]",
           "time": "10"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1220",
+          "hs": "h2",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "11"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1230",
+          "hs": "h3",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "12"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1240",
+          "hs": "h4",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "13"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1250",
+          "hs": "h5",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "14"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1260",
+          "hs": "h6",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "15"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1270",
+          "hs": "h7",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "16"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1280",
+          "hs": "h8",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "17"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1290",
+          "hs": "h9",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "18"
         },
         {
           "attackCount": "2",
@@ -800,15 +1111,6 @@
         },
         {
           "attackCount": "2",
-          "damage": "1220",
-          "hs": "h2",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "11"
-        },
-        {
-          "attackCount": "2",
           "damage": "1400",
           "hs": "h20",
           "lt": "Point [ X=-800, Y=-600 ]",
@@ -899,92 +1201,27 @@
         },
         {
           "attackCount": "2",
-          "damage": "1230",
-          "hs": "h3",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "12"
-        },
-        {
-          "attackCount": "2",
           "damage": "1500",
           "hs": "h30",
           "lt": "Point [ X=-800, Y=-600 ]",
           "mobCount": "15",
           "rb": "Point [ X=800, Y=600 ]",
           "time": "40"
-        },
-        {
-          "attackCount": "2",
-          "damage": "1240",
-          "hs": "h4",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "13"
-        },
-        {
-          "attackCount": "2",
-          "damage": "1250",
-          "hs": "h5",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "1260",
-          "hs": "h6",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "15"
-        },
-        {
-          "attackCount": "2",
-          "damage": "1270",
-          "hs": "h7",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "1280",
-          "hs": "h8",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "17"
-        },
-        {
-          "attackCount": "2",
-          "damage": "1290",
-          "hs": "h9",
-          "lt": "Point [ X=-800, Y=-600 ]",
-          "mobCount": "15",
-          "rb": "Point [ X=800, Y=600 ]",
-          "time": "18"
         }
       ]
     },
     {
       "masterLevel": 30,
-      "actions": [
-        "genesis"
-      ],
       "weapons": [
-        "44"
+        44
       ],
       "id": 21120007,
       "description": {
         "id": 21120007,
-        "desc": "받는 데미지를 일정 시간동안 감소시켜주는 버프를 주변의 파티원에게 사용한다. #c콤보 카운트가 200 이상# 모였을 때만 사용할 수 있다.\\n필요 스킬 : #c콤보 드레인 10레벨 이상#\\n[발동 커맨드 : #c↓↓ + 공격키#]",
+        "desc": "받는 데미지를 일정 시간동안 감소시켜주는 버프를 주변의 파티원에게 사용한다. 콤보 카운트가 200 이상 모였을 때만 사용할 수 있다.\\n[발동 커맨드 : ↓↓ + 공격키]",
         "name": "콤보 배리어",
-        "bookName": ""
+        "bookName": "",
+        "detail": "지속시간 #time초, #x%의 데미지를 흡수"
       },
       "requiredSkillLevels": {
         "21100005": 10
@@ -996,6 +1233,62 @@
           "rb": "Point [ X=200, Y=150 ]",
           "time": "60",
           "x": "916"
+        },
+        {
+          "hs": "h2",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "66",
+          "x": "912"
+        },
+        {
+          "hs": "h3",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "72",
+          "x": "908"
+        },
+        {
+          "hs": "h4",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "78",
+          "x": "904"
+        },
+        {
+          "hs": "h5",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "84",
+          "x": "900"
+        },
+        {
+          "hs": "h6",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "90",
+          "x": "896"
+        },
+        {
+          "hs": "h7",
+          "lt": "Point [ X=-250, Y=-150 ]",
+          "rb": "Point [ X=250, Y=150 ]",
+          "time": "96",
+          "x": "892"
+        },
+        {
+          "hs": "h8",
+          "lt": "Point [ X=-250, Y=-150 ]",
+          "rb": "Point [ X=250, Y=150 ]",
+          "time": "102",
+          "x": "888"
+        },
+        {
+          "hs": "h9",
+          "lt": "Point [ X=-250, Y=-200 ]",
+          "rb": "Point [ X=250, Y=200 ]",
+          "time": "108",
+          "x": "884"
         },
         {
           "hs": "h10",
@@ -1068,13 +1361,6 @@
           "x": "844"
         },
         {
-          "hs": "h2",
-          "lt": "Point [ X=-200, Y=-150 ]",
-          "rb": "Point [ X=200, Y=150 ]",
-          "time": "66",
-          "x": "912"
-        },
-        {
           "hs": "h20",
           "lt": "Point [ X=-350, Y=-250 ]",
           "rb": "Point [ X=350, Y=250 ]",
@@ -1145,529 +1431,24 @@
           "x": "804"
         },
         {
-          "hs": "h3",
-          "lt": "Point [ X=-200, Y=-150 ]",
-          "rb": "Point [ X=200, Y=150 ]",
-          "time": "72",
-          "x": "908"
-        },
-        {
           "hs": "h30",
           "lt": "Point [ X=-400, Y=-300 ]",
           "rb": "Point [ X=400, Y=300 ]",
           "time": "240",
           "x": "800"
-        },
-        {
-          "hs": "h4",
-          "lt": "Point [ X=-200, Y=-150 ]",
-          "rb": "Point [ X=200, Y=150 ]",
-          "time": "78",
-          "x": "904"
-        },
-        {
-          "hs": "h5",
-          "lt": "Point [ X=-200, Y=-150 ]",
-          "rb": "Point [ X=200, Y=150 ]",
-          "time": "84",
-          "x": "900"
-        },
-        {
-          "hs": "h6",
-          "lt": "Point [ X=-200, Y=-150 ]",
-          "rb": "Point [ X=200, Y=150 ]",
-          "time": "90",
-          "x": "896"
-        },
-        {
-          "hs": "h7",
-          "lt": "Point [ X=-250, Y=-150 ]",
-          "rb": "Point [ X=250, Y=150 ]",
-          "time": "96",
-          "x": "892"
-        },
-        {
-          "hs": "h8",
-          "lt": "Point [ X=-250, Y=-150 ]",
-          "rb": "Point [ X=250, Y=150 ]",
-          "time": "102",
-          "x": "888"
-        },
-        {
-          "hs": "h9",
-          "lt": "Point [ X=-250, Y=-200 ]",
-          "rb": "Point [ X=250, Y=200 ]",
-          "time": "108",
-          "x": "884"
-        }
-      ]
-    },
-    {
-      "invisible": true,
-      "masterLevel": 30,
-      "actions": [
-        "overSwingDouble"
-      ],
-      "weapons": [],
-      "id": 21120009,
-      "description": {
-        "id": 21120009,
-        "desc": "[마스터 레벨 : 30]",
-        "name": "오버 스윙 - 더블 스윙",
-        "bookName": ""
-      },
-      "levelProperties": [
-        {
-          "attackCount": "2",
-          "damage": "112",
-          "hs": "h1",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "130",
-          "hs": "h10",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "132",
-          "hs": "h11",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "134",
-          "hs": "h12",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "136",
-          "hs": "h13",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "138",
-          "hs": "h14",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "140",
-          "hs": "h15",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "142",
-          "hs": "h16",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "144",
-          "hs": "h17",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "146",
-          "hs": "h18",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "148",
-          "hs": "h19",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "114",
-          "hs": "h2",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "150",
-          "hs": "h20",
-          "mobCount": "12",
-          "mpCon": "16"
-        },
-        {
-          "attackCount": "2",
-          "damage": "152",
-          "hs": "h21",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "154",
-          "hs": "h22",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "156",
-          "hs": "h23",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "158",
-          "hs": "h24",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "160",
-          "hs": "h25",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "162",
-          "hs": "h26",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "164",
-          "hs": "h27",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "166",
-          "hs": "h28",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "168",
-          "hs": "h29",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "116",
-          "hs": "h3",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "170",
-          "hs": "h30",
-          "mobCount": "12",
-          "mpCon": "18"
-        },
-        {
-          "attackCount": "2",
-          "damage": "118",
-          "hs": "h4",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "120",
-          "hs": "h5",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "122",
-          "hs": "h6",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "124",
-          "hs": "h7",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "126",
-          "hs": "h8",
-          "mobCount": "12",
-          "mpCon": "14"
-        },
-        {
-          "attackCount": "2",
-          "damage": "128",
-          "hs": "h9",
-          "mobCount": "12",
-          "mpCon": "14"
-        }
-      ]
-    },
-    {
-      "invisible": true,
-      "masterLevel": 30,
-      "actions": [
-        "overSwingTriple"
-      ],
-      "weapons": [],
-      "id": 21120010,
-      "description": {
-        "id": 21120010,
-        "desc": "[마스터 레벨 : 30]",
-        "name": "오버 스윙 - 트리플 스윙",
-        "bookName": ""
-      },
-      "levelProperties": [
-        {
-          "attackCount": "2",
-          "damage": "132",
-          "hs": "h1",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "150",
-          "hs": "h10",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "152",
-          "hs": "h11",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "154",
-          "hs": "h12",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "156",
-          "hs": "h13",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "158",
-          "hs": "h14",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "160",
-          "hs": "h15",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "162",
-          "hs": "h16",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "164",
-          "hs": "h17",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "166",
-          "hs": "h18",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "168",
-          "hs": "h19",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "134",
-          "hs": "h2",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "170",
-          "hs": "h20",
-          "mobCount": "12",
-          "mpCon": "24"
-        },
-        {
-          "attackCount": "2",
-          "damage": "172",
-          "hs": "h21",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "174",
-          "hs": "h22",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "176",
-          "hs": "h23",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "178",
-          "hs": "h24",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "180",
-          "hs": "h25",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "182",
-          "hs": "h26",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "184",
-          "hs": "h27",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "186",
-          "hs": "h28",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "188",
-          "hs": "h29",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "136",
-          "hs": "h3",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "190",
-          "hs": "h30",
-          "mobCount": "12",
-          "mpCon": "26"
-        },
-        {
-          "attackCount": "2",
-          "damage": "138",
-          "hs": "h4",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "140",
-          "hs": "h5",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "142",
-          "hs": "h6",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "144",
-          "hs": "h7",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "146",
-          "hs": "h8",
-          "mobCount": "12",
-          "mpCon": "22"
-        },
-        {
-          "attackCount": "2",
-          "damage": "148",
-          "hs": "h9",
-          "mobCount": "12",
-          "mpCon": "22"
         }
       ]
     },
     {
       "masterLevel": 30,
-      "actions": [
-        "alert3"
-      ],
       "weapons": [],
       "id": 21121000,
       "description": {
         "id": 21121000,
         "desc": "일정 시간 동안 파티원의 모든 스탯을 일정 퍼센트 올려 준다.",
         "name": "메이플 용사",
-        "bookName": ""
+        "bookName": "",
+        "detail": "MP #mpCon 소비하여 #time초간 모든 스탯 #x% 향상"
       },
       "levelProperties": [
         {
@@ -1677,6 +1458,70 @@
           "rb": "Point [ X=400, Y=300 ]",
           "time": "30",
           "x": "1"
+        },
+        {
+          "hs": "h2",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "60",
+          "x": "1"
+        },
+        {
+          "hs": "h3",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "90",
+          "x": "2"
+        },
+        {
+          "hs": "h4",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "120",
+          "x": "2"
+        },
+        {
+          "hs": "h5",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "150",
+          "x": "3"
+        },
+        {
+          "hs": "h6",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "180",
+          "x": "3"
+        },
+        {
+          "hs": "h7",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "210",
+          "x": "4"
+        },
+        {
+          "hs": "h8",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "240",
+          "x": "4"
+        },
+        {
+          "hs": "h9",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "270",
+          "x": "5"
         },
         {
           "hs": "h10",
@@ -1759,14 +1604,6 @@
           "x": "10"
         },
         {
-          "hs": "h2",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "10",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "60",
-          "x": "1"
-        },
-        {
           "hs": "h20",
           "lt": "Point [ X=-400, Y=-300 ]",
           "mpCon": "40",
@@ -1847,83 +1684,25 @@
           "x": "15"
         },
         {
-          "hs": "h3",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "10",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "90",
-          "x": "2"
-        },
-        {
           "hs": "h30",
           "lt": "Point [ X=-400, Y=-300 ]",
           "mpCon": "60",
           "rb": "Point [ X=400, Y=300 ]",
           "time": "900",
           "x": "15"
-        },
-        {
-          "hs": "h4",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "10",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "120",
-          "x": "2"
-        },
-        {
-          "hs": "h5",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "10",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "150",
-          "x": "3"
-        },
-        {
-          "hs": "h6",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "20",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "180",
-          "x": "3"
-        },
-        {
-          "hs": "h7",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "20",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "210",
-          "x": "4"
-        },
-        {
-          "hs": "h8",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "20",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "240",
-          "x": "4"
-        },
-        {
-          "hs": "h9",
-          "lt": "Point [ X=-400, Y=-300 ]",
-          "mpCon": "20",
-          "rb": "Point [ X=400, Y=300 ]",
-          "time": "270",
-          "x": "5"
         }
       ]
     },
     {
       "masterLevel": 30,
-      "actions": [
-        "alert6"
-      ],
       "weapons": [],
       "id": 21121003,
       "description": {
         "id": 21121003,
         "desc": "얼어붙은 빙하와 같은 무게감으로 적의 공격에도 뒤로 물러서지 않는다.",
         "name": "프리즈 스탠딩",
-        "bookName": ""
+        "bookName": "",
+        "detail": "MP #mpCon 소비, #time초간 #prop%의 확률로 넉백되지 않음"
       },
       "levelProperties": [
         {
@@ -1931,6 +1710,62 @@
           "mpCon": "30",
           "prop": "42",
           "time": "10",
+          "x": "1"
+        },
+        {
+          "hs": "h2",
+          "mpCon": "30",
+          "prop": "44",
+          "time": "20",
+          "x": "1"
+        },
+        {
+          "hs": "h3",
+          "mpCon": "30",
+          "prop": "46",
+          "time": "30",
+          "x": "1"
+        },
+        {
+          "hs": "h4",
+          "mpCon": "30",
+          "prop": "48",
+          "time": "40",
+          "x": "1"
+        },
+        {
+          "hs": "h5",
+          "mpCon": "30",
+          "prop": "50",
+          "time": "50",
+          "x": "1"
+        },
+        {
+          "hs": "h6",
+          "mpCon": "36",
+          "prop": "52",
+          "time": "60",
+          "x": "1"
+        },
+        {
+          "hs": "h7",
+          "mpCon": "36",
+          "prop": "54",
+          "time": "70",
+          "x": "1"
+        },
+        {
+          "hs": "h8",
+          "mpCon": "36",
+          "prop": "56",
+          "time": "80",
+          "x": "1"
+        },
+        {
+          "hs": "h9",
+          "mpCon": "36",
+          "prop": "58",
+          "time": "90",
           "x": "1"
         },
         {
@@ -2004,13 +1839,6 @@
           "x": "1"
         },
         {
-          "hs": "h2",
-          "mpCon": "30",
-          "prop": "44",
-          "time": "20",
-          "x": "1"
-        },
-        {
           "hs": "h20",
           "mpCon": "48",
           "prop": "80",
@@ -2081,59 +1909,10 @@
           "x": "1"
         },
         {
-          "hs": "h3",
-          "mpCon": "30",
-          "prop": "46",
-          "time": "30",
-          "x": "1"
-        },
-        {
           "hs": "h30",
           "mpCon": "50",
           "prop": "90",
           "time": "300",
-          "x": "1"
-        },
-        {
-          "hs": "h4",
-          "mpCon": "30",
-          "prop": "48",
-          "time": "40",
-          "x": "1"
-        },
-        {
-          "hs": "h5",
-          "mpCon": "30",
-          "prop": "50",
-          "time": "50",
-          "x": "1"
-        },
-        {
-          "hs": "h6",
-          "mpCon": "36",
-          "prop": "52",
-          "time": "60",
-          "x": "1"
-        },
-        {
-          "hs": "h7",
-          "mpCon": "36",
-          "prop": "54",
-          "time": "70",
-          "x": "1"
-        },
-        {
-          "hs": "h8",
-          "mpCon": "36",
-          "prop": "56",
-          "time": "80",
-          "x": "1"
-        },
-        {
-          "hs": "h9",
-          "mpCon": "36",
-          "prop": "58",
-          "time": "90",
           "x": "1"
         }
       ]
@@ -2146,7 +1925,8 @@
         "id": 21121008,
         "desc": "특정 상태 이상에서 벗어날 수 있다. 레벨이 올라감에 따라 재사용 대기시간이 단축된다.",
         "name": "용사의 의지",
-        "bookName": ""
+        "bookName": "",
+        "detail": "MP #mpCon 소비, 재사용 대기시간 #cooltime초"
       },
       "levelProperties": [
         {

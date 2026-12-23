@@ -107,6 +107,7 @@ const COMPUTED_IN_DOMAIN = new Set([
   // 배틀메이지 슈퍼바디 — 자기 효과 없이 켜진 오라에 강화분(boostedBy)만 얹는다
   '32111005',
   '21111005', // 아란 스노우 차지 — 데미지배수·속성배수를 NhitPanel SKILL_CHARGES가 스킬북에서 읽는다
+  '21110002', '21120002', // 아란 풀 스윙·오버 스윙 — 더블/트리플 스윙 계수·타수를 NhitPanel이 ds*/ts* 키로 대체
 ])
 const empty = skillBuffs.filter(
   (b) => !COMPUTED_IN_DOMAIN.has(b.id) && b.effectsByLevel.every((e) => !Object.keys(e).length),

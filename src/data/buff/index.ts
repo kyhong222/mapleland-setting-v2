@@ -67,6 +67,21 @@ export function getBuff(id: string): Buff | undefined {
   return BUFF_BY_ID.get(id)
 }
 
+/** 하위 토글을 고정하는(pins) 버프들 */
+const PINNERS = ALL_BUFFS.filter((b) => b.type === 'skill' && b.pins)
+
+/**
+ * 토글 id를 고정 중인 상위 버프 — 상위가 켜져 있을 때만. 예: 오버 스윙이 켜져 있으면 풀 스윙은 20레벨 고정
+ * @param activeBuffs 토글 버프 id → 레벨 (buildStore.activeBuffs)
+ */
+export function pinnedBy(id: string, activeBuffs: Record<string, number>): { by: Buff; level: number } | undefined {
+  for (const b of PINNERS) {
+    const pin = b.type === 'skill' ? b.pins : undefined
+    if (pin && pin.id === id && b.id in activeBuffs) return { by: b, level: pin.level }
+  }
+  return undefined
+}
+
 /** 선택 직업이 사용 가능한 버프 목록 */
 export function buffsForJob(jobId: JobId): Buff[] {
   return ALL_BUFFS.filter((b) => canUseBuff(b, jobId))

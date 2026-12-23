@@ -41,7 +41,7 @@ export const JOB_SKILLBOOKS: Record<JobId, number[]> = {
   striker: [1500, 1510, 1511],
   // 레지스탕스 (1~4차)
   battleMage: [3200, 3210, 3211, 3212],
-  // 영웅 (1~4차) — 상류에 없어 maplestory.io GMS v77에서 받았다 (scripts/importSkillbooksFromApi.mjs)
+  // 영웅 (1~4차) — GMS v77(아란 최초 버전) 기준. 풀/오버 스윙 숨김 스킬 수치는 상류가 패시브의 ds*/ts* 키로 합쳤다
   aran: [2100, 2110, 2111, 2112],
 }
 
@@ -288,6 +288,46 @@ export function comboFinalDamageP(comboId: number, comboLevel: number, advId: nu
 export function skillNumAt(id: number, level: number, key: string): number {
   const sk = findSkillById(id)
   return sk ? skillNum(skillPropsAtLevel(sk, level), key) : 0
+}
+
+/**
+ * 아란 스윙 강화 패시브 — 배우면 더블 스윙·트리플 스윙의 계수·타수가 바뀐다.
+ * 원래는 숨김 스킬(21110007/8 · 21120009/10)에 따로 있던 수치를 상류(ms-skill-simulator)가
+ * 패시브 쪽에 `ds*`(더블 스윙)·`ts*`(트리플 스윙) 키로 합쳐 두었다. 레벨은 패시브 레벨을 따른다.
+ * 둘 다 켜져 있으면 4차(오버 스윙)가 우선한다 — 차지 블로우 ↔ 어드밴스드 차지와 같은 대체 관계.
+ */
+export const OVER_SWING_ID = 21120002
+export const FULL_SWING_ID = 21110002
+const SWING_UPGRADES = [OVER_SWING_ID, FULL_SWING_ID] as const
+/** 강화 대상 공격 → 패시브 쪽 키 접두사 */
+const SWING_PREFIX: Record<number, 'ds' | 'ts'> = { 21000002: 'ds', 21100001: 'ts' }
+export const SWING_TARGET_NAMES: Record<'ds' | 'ts', string> = { ds: '더블 스윙', ts: '트리플 스윙' }
+
+/** 스윙 강화 패시브(id, 레벨)가 주는 대상 공격의 계수%·타수 */
+export function swingUpgradeStats(upgradeId: number, level: number, prefix: 'ds' | 'ts'): { damage: number; attackCount: number } {
+  return {
+    damage: skillNumAt(upgradeId, level, `${prefix}Damage`),
+    attackCount: skillNumAt(upgradeId, level, `${prefix}AttackCount`) || 1,
+  }
+}
+
+/**
+ * 켜진 스윙 강화 패시브가 공격(baseId)을 대체하는 값. 대상이 아니거나 패시브가 꺼져 있으면 null.
+ * @param activeBuffs 토글 버프 id → 레벨 (buildStore.activeBuffs)
+ */
+export function swingUpgradeFor(
+  baseId: number,
+  activeBuffs: Record<string, number>,
+): { upgradeId: number; level: number; damage: number; attackCount: number } | null {
+  const prefix = SWING_PREFIX[baseId]
+  if (!prefix) return null
+  for (const id of SWING_UPGRADES) {
+    const lv = activeBuffs[String(id)]
+    if (!lv) continue
+    const st = swingUpgradeStats(id, lv, prefix)
+    if (st.damage > 0) return { upgradeId: id, level: lv, ...st }
+  }
+  return null
 }
 
 /** 팔라딘 차지 원소 → 차지 스킬 id(검 대표) */

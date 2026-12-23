@@ -58,7 +58,7 @@ yarn tsx scripts/transferSkillSmoke.ts # 전이 스킬(체인 라이트닝·에�
 yarn tsx scripts/capsuleSkillSmoke.ts  # 캡슐 스킬(파이어 버너·쿨링 이펙트) 캡슐/불릿 항목·배율·속성강화 패시브
 yarn tsx scripts/healSmoke.ts          # 힐 회복량 공식·대상 수 1~6·저장/복원
 yarn tsx scripts/finishAttackSmoke.ts  # 블로우 + 피니쉬 어택 연계·단독 항목·시전 합치기·기본 공격력·실측 대조
-yarn tsx scripts/aranSmoke.ts          # 아란 직업 규칙·공격 목록·계수 5.0·폴암 게이팅·콤보 중첩(mulField·buffStacks)·하이 디펜스/콤보 배리어
+yarn tsx scripts/aranSmoke.ts          # 아란 직업 규칙·공격 목록·계수 5.0·폴암 게이팅·콤보 중첩(mulField·buffStacks)·풀/오버 스윙 대체·고정(pins)·하이 디펜스/콤보 배리어
 ```
 
 변경 후에는 최소한 `yarn typecheck`를 돌린다.
@@ -173,9 +173,10 @@ maplestory.io API ───┘   (로컬 카탈로그 우선 → GMS 62 → GMS 
 - `requiresShield` 버프(블로킹)는 보조무기에 방패가 있어야 적용
 - `conditional` 버프(스턴 마스터리)는 **상시 합산에서 빠진다.** 그 상황을 가정하는 계산에서만
   `conditionalBuffEffects(ctx, 'stun')`으로 따로 더한다 → 아래 "스킬 변형" 참고
-- 토글(`activeBuffs`) 사이의 관계 셋: `requires`(선행 토글이 꺼지면 합산에서도 빠짐) ·
+- 토글(`activeBuffs`) 사이의 관계 넷: `requires`(선행 토글이 꺼지면 합산에서도 빠짐) ·
   `supersedes`(상위 스킬이 하위 값을 이어받을 때 하위 효과를 뺌 — 어드밴스드 오라 → 기본 오라) ·
-  `boostedBy`(다른 토글이 함께 켜지면 같은 항목에 강화분을 얹음 — 슈퍼바디 → 켜진 오라)
+  `boostedBy`(다른 토글이 함께 켜지면 같은 항목에 강화분을 얹음 — 슈퍼바디 → 켜진 오라) ·
+  `pins`(켜면 하위 토글을 지정 레벨로 켜고 잠금 — 오버 스윙 → 풀 스윙 20, 선행 조건이 하위 마스터일 때)
 
 주의점 두 가지가 실제로 버그를 낸 적 있다:
 
@@ -261,7 +262,7 @@ id가 먼저 존재해야 하기 때문.
 - `buildScrolls.mjs` — maplestory.io → `src/data/scrolls.json`
 - `importSkills.mjs` — ms-skill-simulator → `src/data/skills/skillbooks/`, 아이콘은 `public/skill-icons/`로 분리
 - `importSkillbooksFromApi.mjs` — 상류에 아직 없는 직업의 스킬북을 maplestory.io에서 직접 받는다
-  (`<region> <version> <code...> --write`, 없으면 드라이런). 아란(2100~2112)은 최초 버전인 GMS v77로 받았다.
+  (`<region> <version> <code...> --write`, 없으면 드라이런). 아란(2100~2112)도 처음엔 이걸로 GMS v77에서 받았다가 상류에 들어와 갈아탔다.
   상류에 들어오면 `importSkills.mjs`로 갈아탄다
 - `skillbookUpstreamDiff.mjs` — 스킬북이 상류(ms-skill-simulator)와 어긋난 곳 탐지. 읽기 전용이고
   형제 디렉토리에 상류 레포가 있어야 한다. 상류를 일부러 안 따르는 건 스크립트 안

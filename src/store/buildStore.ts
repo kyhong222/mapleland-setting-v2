@@ -17,7 +17,7 @@ import type { BaseStats, StatId } from '../domain/stats'
 import { STAT_BASE, STAT_IDS, totalAP, minLevelForClass, maxLevelForOrder, statDefaults, statMinimums } from '../domain/stats'
 import { defaultBuffLevel, effectiveMasterLevel } from '../domain/buff'
 import { baseLevelOf } from '../domain/resource'
-import { getBuff } from '../data/buff'
+import { getBuff, pinnedBy } from '../data/buff'
 import type { EquipInstance } from './equipInstance'
 import type { ChargeElement } from '../domain/paladinCharge'
 import type { NhitSelection } from './nhitStore'
@@ -331,6 +331,8 @@ export const useBuildStore = create<BuildState>()(
           const active = { ...s.activeBuffs }
           const levels = { ...s.buffLevels }
           if (id in active) {
+            // 상위 토글이 고정 중이면 끌 수 없다 (오버 스윙 → 풀 스윙)
+            if (pinnedBy(id, active)) return s
             levels[id] = active[id] // 끄기 전 레벨 기억
             delete active[id]
           } else {
@@ -348,6 +350,9 @@ export const useBuildStore = create<BuildState>()(
             }
             const eff = b ? effectiveMasterLevel(b, s.jobId) : 1
             active[id] = Math.min(levels[id] ?? (b ? defaultBuffLevel(b, s.jobId) : 1), eff) // 기억된 레벨 복원(직업 상한 클램프)
+            // 하위 토글 고정: 선행 조건(하위 마스터)대로 하위도 그 레벨로 켠다. 기억 레벨은 건드리지 않는다
+            const pin = b && b.type === 'skill' ? b.pins : undefined
+            if (pin) active[pin.id] = pin.level
           }
           return { activeBuffs: active, buffLevels: levels }
         }),
@@ -356,6 +361,8 @@ export const useBuildStore = create<BuildState>()(
           const b = getBuff(id)
           const max = b ? effectiveMasterLevel(b, s.jobId) : 1
           const n = Math.floor(level)
+          // 상위 토글이 고정 중이면 레벨을 바꿀 수 없다
+          if (pinnedBy(id, s.activeBuffs)) return s
           const lv = Math.max(0, Math.min(max, Number.isFinite(n) ? n : 0))
           const levels = { ...s.buffLevels, [id]: lv }
           const active = id in s.activeBuffs ? { ...s.activeBuffs, [id]: lv } : s.activeBuffs
