@@ -35,7 +35,7 @@ import { getMonster } from '../../data/mobs'
 import { effectivePDDamage, elementReaction, formatElements, PHYSICAL_ELEMENT } from '../../domain/monster'
 import type { ElementReaction } from '../../domain/damage'
 import {
-  skillAttackAt, skillLineCount, comboFinalDamageP, COMBO_SKILLS, findSkillById, skillNumAt, chargeStats, skillElements, HEAL_SKILL_ID,
+  skillAttackAt, skillLineCount, comboFinalDamageP, COMBO_SKILLS, findSkillById, skillNumAt, chargeStats, skillElements, HEAL_SKILL_ID, swingUpgradeFor,
 } from '../../data/skills'
 import type { IJobSkill } from '../../data/skills'
 import {
@@ -67,10 +67,14 @@ import { speedLabel } from '../../lib/speedLabel'
  * 차지류는 무기 속성을 바꾸는 방식이라 스킬 자체에 elemAttr가 붙지 않고(팔라딘도 동일),
  * 게다가 이 데이터셋은 시그너스 98개 스킬 전부 속성값이 비어 있다(플레임위자드
  * 파이어 에로우조차 undefined). 즉 elemAttr 부재는 판단 근거가 못 된다.
+ *
+ * 아란 스노우 차지도 같은 구조라 여기 둔다 — "폴암에 얼음 속성 부여", 데미지 100→110%,
+ * z 13→100(팔라딘 아이스 차지와 같은 곡선 → 마스터 약점 1.5 / 반감 0.5 / 무효 0).
  */
 const SKILL_CHARGES: Record<string, { id: number; element: ChargeElement }> = {
   striker: { id: 15101006, element: 'lightning' }, // 라이트닝 차지
   soulMaster: { id: 11111007, element: 'holy' },   // 소울 차지
+  aran: { id: 21111005, element: 'ice' },          // 스노우 차지
 }
 
 /** 변형 스킬(…(스턴) 등)은 아이콘이 따로 없으므로 원래 스킬 id로 받는다 */
@@ -322,6 +326,9 @@ export default function NhitPanel() {
       const advAtt = adv ? skillAttackAt(adv, advLv) : null
       if (advAtt) effSkillPercent = advAtt.skillPercent
     }
+    // 더블 스윙·트리플 스윙(아란): 풀 스윙/오버 스윙을 켰으면 계수·타수를 그 패시브 레벨 값으로 대체 (오버 스윙 우선)
+    const swing = swingUpgradeFor(baseId, activeBuffs)
+    if (swing) effSkillPercent = swing.damage
     // 파이어 버너 · 쿨링 이펙트: 속성강화(5220001)를 켰으면 그 damage를 스킬 데미지%에 더한다 (190% + 200 → 390%)
     if (CAPSULE_SKILLS.has(baseId)) {
       const ebLv = activeBuffs[String(ELEMENTAL_BOOST_ID)] ?? 0
@@ -427,7 +434,7 @@ export default function NhitPanel() {
     const cast = computeCast({
       weaponType: atkWeapon ?? 'oneHandedSword',
       skillId: baseId,
-      attackCount: skillLineCount(sk, lv),
+      attackCount: swing ? swing.attackCount : skillLineCount(sk, lv),
       kind: att.kind,
       primary: finalStats[job.primaryStat],
       secondary: job.secondaryStats.reduce((a, s) => a + finalStats[s], 0),
@@ -1023,7 +1030,11 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
   const isMagic = att?.kind === 'magic'
   // 힐은 데미지 계수가 없고 회복력%가 계수다
   const isHeal = skill.id === HEAL_SKILL_ID
-  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : att ? (isMagic ? finishAttackSpellAtk(skill.id, att.spellAtk, levelBlow ? draftBlowLevel : null) : att.skillPercent) : 0
+  // 더블/트리플 스윙(아란): 풀 스윙·오버 스윙이 켜져 있으면 계수는 그 패시브 레벨을 따른다 — 이 스킬의 레벨과 무관
+  const activeBuffs = useBuildStore((s) => s.activeBuffs)
+  const swing = swingUpgradeFor(baseSkillId(skill.id), activeBuffs)
+  const swingName = swing ? findSkillById(swing.upgradeId)?.description?.name ?? '' : ''
+  const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : swing ? swing.damage : att ?(isMagic ? finishAttackSpellAtk(skill.id, att.spellAtk, levelBlow ? draftBlowLevel : null) : att.skillPercent) : 0
   // 입력 중 빈칸을 허용하려고 문자열로 들고 있는다. 처음 켤 때는 현재 레벨 계수로 채운다.
   const [coefText, setCoefText] = useState(String(coefOverride ?? levelCoef))
   const coefNum = Number(coefText)
@@ -1071,7 +1082,9 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
             label={levelBlow ? `${faName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
           />
           <Typography variant="body2" color={custom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
-            Lv.{draftLevel} 계수: {att || isHeal ? fmt(levelCoef) : '—'}
+            {swing
+              ? `${swingName} Lv.${swing.level} 계수: ${fmt(levelCoef)}${swing.attackCount > 1 ? ` · ${swing.attackCount}타` : ''}`
+              : `Lv.${draftLevel} 계수: ${att || isHeal ? fmt(levelCoef) : '—'}`}
           </Typography>
 
           {!levelBlow && <Divider sx={{ my: 1.5 }} />}

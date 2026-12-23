@@ -35,7 +35,8 @@ function reducedTypes(eff: EffectMap): Set<IncomingType> {
   const v = (k: keyof EffectMap) => (eff[k] ?? 0) as number
   if (v('damageReflectP') > 0) s.add('touch') // 파워가드
   if (v('incomingDamageReduceP') > 0) ALL_TYPES.forEach((t) => s.add(t)) // 매직가드·블루 오라
-  if (v('damageReduce') > 0) ALL_TYPES.forEach((t) => s.add(t)) // 아킬레스(전사)/메소가드(도적)
+  if (v('damageReduce') > 0) ALL_TYPES.forEach((t) => s.add(t)) // 아킬레스·하이 디펜스(전사)/메소가드(도적)
+  if (v('comboBarrierReduceP') > 0) ALL_TYPES.forEach((t) => s.add(t)) // 콤보 배리어(파티)
   if (v('monsterAttackReduceP') > 0) ALL_TYPES.forEach((t) => s.add(t)) // 위협(몬스터 공격력↓)
   if (v('physicalRes') > 0) { s.add('touch'); s.add('physical') }
   if (v('allRes') > 0) ELEM_TYPES.forEach((t) => s.add(t)) // 엘리멘탈 레지스턴스

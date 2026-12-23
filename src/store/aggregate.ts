@@ -10,7 +10,7 @@ import { computeBaseStats } from '../domain/stats'
 import type { BaseStats } from '../domain/stats'
 import { resolveBuiltItem } from '../domain/builtItem'
 import type { BuiltItem } from '../domain/builtItem'
-import { buffEffectsAtLevel, canUseBuff, effectiveMasterLevel } from '../domain/buff'
+import { buffEffectsAtLevel, buffEffectsWithStacks, canUseBuff, effectiveMasterLevel } from '../domain/buff'
 import type { Buff, BuffCondition, SkillBuff } from '../domain/buff'
 import { getBuff, JOB_BUFFS } from '../data/buff'
 import type { JobId } from '../domain/jobs'
@@ -148,6 +148,8 @@ export interface BuffContext {
   weaponType?: WeaponType
   /** 방패 착용 여부 (requiresShield 버프 게이팅) */
   hasShield?: boolean
+  /** 중첩형 버프의 중첩 수 (키 → 수). 없으면 최대 중첩 — 아란 콤보 */
+  buffStacks?: Record<string, number>
 }
 
 /** 전개된 버프 한 항목 — 게이팅/레벨 클램프까지 끝나고 들어갈 풀이 확정된 상태 */
@@ -175,7 +177,7 @@ export interface BuffEntry {
  * 두 곳의 규칙이 갈라지지 않게 한다.
  */
 export function activeBuffEntries(ctx: BuffContext): BuffEntry[] {
-  const { activeBuffs, appliedBuffs, masteryLevels, masteryOff, jobId, weaponType, hasShield } = ctx
+  const { activeBuffs, appliedBuffs, masteryLevels, masteryOff, jobId, weaponType, hasShield, buffStacks } = ctx
   const out: BuffEntry[] = []
   // 선행 버프(requires)가 꺼져 있으면 켜져 있어도 off 취급 (어드밴스드 오라 → 기본 오라)
   const toggleOn = (id: string): boolean => {
@@ -200,7 +202,8 @@ export function activeBuffEntries(ctx: BuffContext): BuffEntry[] {
     const lv = Math.min(level, effectiveMasterLevel(b, jobId))
     const nonStacking = b.type === 'skill' && b.nonStacking
     const conditional = b.type === 'skill' ? b.conditional : undefined
-    let effects = buffEffectsAtLevel(b, lv)
+    // 중첩형(아란 콤보 어빌리티·콤보 크리티컬)은 정한 중첩 수에 비례
+    let effects = buffEffectsWithStacks(b, lv, buffStacks)
     // 강화 버프(슈퍼바디)가 함께 켜져 있으면 강화분을 같은 항목에 얹는다
     const boost = b.type === 'skill' ? b.boostedBy : undefined
     if (boost && toggleOn(boost.id)) {

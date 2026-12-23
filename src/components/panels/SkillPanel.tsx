@@ -23,8 +23,8 @@ import { useBuildStore } from '../../store/buildStore'
 import { useUiStore } from '../../store/uiStore'
 import { useInventoryStore } from '../../store/inventoryStore'
 import { equippedWeaponType, equippedHasShield, jobMasteries, displayedMasteries, appliedMasteries, weaponGateOk } from '../../store/aggregate'
-import { COMMON_BUFFS, PARTY_BUFFS, PERSONAL_BUFFS, DOPING_ITEMS, JOB_BUFFS, getBuff } from '../../data/buff'
-import { canUseBuff, buffEffectsAtLevel, defaultBuffLevel, effectiveMasterLevel } from '../../domain/buff'
+import { COMMON_BUFFS, PARTY_BUFFS, PERSONAL_BUFFS, DOPING_ITEMS, JOB_BUFFS, getBuff, pinnedBy } from '../../data/buff'
+import { canUseBuff, buffEffectsAtLevel, buffEffectsWithStacks, defaultBuffLevel, effectiveMasterLevel, effectiveStacks, maxStacksAtLevel } from '../../domain/buff'
 import type { Buff } from '../../domain/buff'
 import { maxEffects } from '../../domain/effects'
 import { BUFF_CATEGORIES, buffCategoriesOf } from '../../domain/buffCategory'
@@ -33,7 +33,7 @@ import type { EffectMap } from '../../domain/effects'
 import type { JobId } from '../../domain/jobs'
 import { WEAPON_CONSTANTS } from '../../domain/weapons'
 import type { WeaponType } from '../../domain/weapons'
-import { comboFinalDamageP, COMBO_SKILLS, findSkillById, skillAttackAt, skillNumAt, chargeDamagePercent, chargeStats } from '../../data/skills'
+import { comboFinalDamageP, COMBO_SKILLS, findSkillById, skillAttackAt, skillNumAt, chargeDamagePercent, chargeStats, swingUpgradeStats, SWING_TARGET_NAMES, FULL_SWING_ID, OVER_SWING_ID } from '../../data/skills'
 import { CHARGE_LABEL, CHARGE_MASTER, CHARGE_ELEMENTS } from '../../domain/paladinCharge'
 import type { ChargeElement } from '../../domain/paladinCharge'
 import { DEFAULT_CHARGE } from '../../store/buildStore'
@@ -277,6 +277,7 @@ function BuffDialog({ buff, kind, onClose }: { buff: Buff; kind: BuffKind; onClo
   const setAppliedLevel = useBuildStore((s) => s.setAppliedLevel)
   const setMasteryLevel = useBuildStore((s) => s.setMasteryLevel)
   const removeBuff = useBuildStore((s) => s.removeBuff)
+  const setBuffStacks = useBuildStore((s) => s.setBuffStacks)
   const jobId = useBuildStore((s) => s.jobId)
 
   const isSkill = buff.type === 'skill'
@@ -297,11 +298,23 @@ function BuffDialog({ buff, kind, onClose }: { buff: Buff; kind: BuffKind; onClo
 
   const [draftLevel, setDraftLevel] = useState(storeLevel)
   const [draftActive, setDraftActive] = useState(storeActive)
+  // 상위 토글이 고정 중(오버 스윙 → 풀 스윙 20)이면 켜기/끄기·레벨 모두 잠근다
+  const [pin] = useState(() => (kind === 'toggle' ? pinnedBy(buff.id, useBuildStore.getState().activeBuffs) : undefined))
+  // 중첩형(아란 콤보): 중첩 수도 draft로 들고 있다가 [적용]에서 커밋. 레벨을 내리면 최대에 맞춰 잘린다
+  const stackDef = buff.type === 'skill' ? buff.stacks : undefined
+  // null = 아직 정한 적 없음(최대 중첩) — 창에서 레벨을 바꾸면 그 레벨의 최대를 따라간다
+  const [draftStacks, setDraftStacks] = useState<number | null>(() =>
+    stackDef ? useBuildStore.getState().buffStacks?.[stackDef.key] ?? null : null)
+  const maxStacks = maxStacksAtLevel(buff, draftLevel)
+  const shownStacks = maxStacks === null ? 0 : Math.min(draftStacks ?? maxStacks, maxStacks)
 
   const hasLevel = isSkill && master > 1
-  const eff = buffEffectsAtLevel(buff, draftLevel)
+  const eff = stackDef
+    ? buffEffectsWithStacks(buff, draftLevel, { [stackDef.key]: shownStacks })
+    : buffEffectsAtLevel(buff, draftLevel)
 
   const apply = () => {
+    if (stackDef && draftStacks !== null) setBuffStacks(stackDef.key, shownStacks)
     if (kind === 'toggle') {
       setBuffLevel(buff.id, draftLevel) // 메모리(+활성 시 레벨) 갱신
       if (draftActive !== storeActive) toggleBuff(buff.id) // 활성 상태 반영(켤 때 방금 저장한 레벨 사용)
@@ -313,7 +326,7 @@ function BuffDialog({ buff, kind, onClose }: { buff: Buff; kind: BuffKind; onClo
     onClose()
   }
 
-  const levelDisabled = kind === 'toggle' && !draftActive
+  const levelDisabled = (kind === 'toggle' && !draftActive) || !!pin
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
@@ -323,7 +336,12 @@ function BuffDialog({ buff, kind, onClose }: { buff: Buff; kind: BuffKind; onClo
       </DialogTitle>
       <DialogContent>
         {kind === 'toggle' && (
-          <FormControlLabel control={<Switch checked={draftActive} onChange={(e) => setDraftActive(e.target.checked)} />} label="적용" />
+          <FormControlLabel control={<Switch checked={draftActive} disabled={!!pin} onChange={(e) => setDraftActive(e.target.checked)} />} label="적용" />
+        )}
+        {pin && (
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', px: 1 }}>
+            {pin.by.name}을(를) 켜 두면 선행 조건대로 {pin.level}레벨로 고정됩니다
+          </Typography>
         )}
         {buff.type === 'skill' && buff.variants ? (
           <Box sx={{ mt: 1, px: 1 }}>
@@ -371,6 +389,29 @@ function BuffDialog({ buff, kind, onClose }: { buff: Buff; kind: BuffKind; onClo
         ) : (
           <Typography variant="caption" color="text.disabled">레벨 조정 없음</Typography>
         )}
+        {stackDef && maxStacks !== null && (
+          <Box sx={{ mt: 1, px: 1 }}>
+            <Typography variant="body2" gutterBottom>
+              {stackDef.counter} 중첩: {shownStacks} / {maxStacks}
+              <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.75 }}>
+                ({stackDef.counter} {shownStacks * stackDef.per} 이상)
+              </Typography>
+            </Typography>
+            <Slider
+              min={0}
+              max={maxStacks}
+              step={1}
+              marks
+              value={shownStacks}
+              disabled={levelDisabled}
+              onChange={(_, v) => setDraftStacks(v as number)}
+              valueLabelDisplay="auto"
+            />
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              {stackDef.counter} {stackDef.per}마다 1중첩 · 같은 {stackDef.counter}를 쓰는 스킬에 함께 적용됩니다
+            </Typography>
+          </Box>
+        )}
         {buff.id === SUPER_BODY_ID ? (
           // 슈퍼바디: 세 오라의 강화 내용을 모두 보여준다
           <Box sx={{ mt: 1 }}>
@@ -391,7 +432,7 @@ function BuffDialog({ buff, kind, onClose }: { buff: Buff; kind: BuffKind; onClo
           </Box>
         ) : (
           <Typography variant="body2" color="success.main" sx={{ mt: 1 }}>
-            {buff.id === '1220010' ? advChargeCaption(draftLevel) : (magicGuardCaption(buff, draftLevel) ?? (formatEffects(eff) || '—'))}
+            {buff.id === '1220010' ? advChargeCaption(draftLevel) : (swingCaption(buff.id, draftLevel) ?? magicGuardCaption(buff, draftLevel) ?? (formatEffects(eff) || '—'))}
           </Typography>
         )}
       </DialogContent>
@@ -423,6 +464,7 @@ function BuffRow({ buff, onOpen }: { buff: Buff; onOpen: (b: Buff) => void }) {
   const toggleBuff = useBuildStore((s) => s.toggleBuff)
   const jobId = useBuildStore((s) => s.jobId)
   const activeBuffs = useBuildStore((s) => s.activeBuffs)
+  const buffStacks = useBuildStore((s) => s.buffStacks)
   const equipped = useBuildStore((s) => s.equipped)
   const invItems = useInventoryStore((s) => s.items)
   // 선행 버프(requires)가 off면 이 버프도 off로 취급(표시)
@@ -433,20 +475,28 @@ function BuffRow({ buff, onOpen }: { buff: Buff; onOpen: (b: Buff) => void }) {
   const shieldOk = !requiresShield || equippedHasShield(equipped, invItems)
   const active = level !== undefined && reqActive && shieldOk
   const shownLevel = Math.min(active ? (level as number) : remembered ?? defaultBuffLevel(buff, jobId), effectiveMasterLevel(buff, jobId))
-  const eff = buffEffectsAtLevel(buff, shownLevel)
+  // 중첩형(아란 콤보)은 정한 중첩 수만큼만 — 캡션에 중첩 수를 붙인다
+  const eff = buffEffectsWithStacks(buff, shownLevel, buffStacks)
+  const stackN = effectiveStacks(buff, shownLevel, buffStacks)
+  const stackText = stackN !== null && buff.type === 'skill' && buff.stacks
+    ? `${buff.stacks.counter} ${stackN}/${maxStacksAtLevel(buff, shownLevel)}중첩`
+    : null
   const comboText = comboEffectText(buff, activeBuffs, jobId)
   // 어드밴스드 차지: 차지 블로우 계수 강화 설명
   const advText = buff.id === '1220010' ? advChargeCaption(shownLevel) : null
+  // 풀 스윙·오버 스윙: 대체하는 더블/트리플 스윙 계수. 오버 스윙이 풀 스윙을 고정 중이면 그 안내
+  const pin = pinnedBy(buff.id, activeBuffs)
+  const swingText = pin ? `${pin.by.name} 습득 · ${pin.level}레벨 고정` : swingCaption(buff.id, shownLevel)
   // 속성강화: note(적용 대상)보다 스펙을 먼저 보여준다 — 적용 대상은 툴팁·편집 창에 있다
   const ebText = buff.id === ELEMENTAL_BOOST_BUFF_ID ? elementalBoostCaption(shownLevel) : null
   const mgText = magicGuardCaption(buff, shownLevel)
   const lcText = skillChargeCaption(buff, shownLevel, eff)
-  const effText = formatEffects(eff)
+  const effText = [formatEffects(eff), stackText].filter(Boolean).join(' · ')
   // note는 보조 안내문 — 효과가 있으면 뒤에 덧붙이고(스턴 마스터리의 적용 범위 안내),
   // 효과가 없으면 단독 표시(미구현 스킬 표기)
   const noteText = buff.note ? (effText ? `${effText} · ${buff.note}` : buff.note) : null
   const sbText = superBodyCaption(buff, shownLevel, activeBuffs)
-  const caption = requiresShield && !shieldOk ? '방패 착용 필요' : (mgText ?? lcText ?? sbText ?? ebText ?? noteText ?? advText ?? comboText ?? (effText || '—'))
+  const caption = requiresShield && !shieldOk ? '방패 착용 필요' : (mgText ?? lcText ?? sbText ?? ebText ?? noteText ?? advText ?? swingText ?? comboText ?? (effText || '—'))
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, py: 0.25 }}>
       <BuffIcon buff={buff} active={active} highlightActive onClick={() => toggleBuff(buff.id)} onLongPress={() => onOpen(buff)} />
@@ -503,6 +553,19 @@ function elementalBoostCaption(level: number): string {
 }
 
 /** 어드밴스드 차지 설명: 차지 블로우 계수를 레벨별 값으로 강화 */
+/**
+ * 풀 스윙·오버 스윙 — 더블/트리플 스윙을 대체하는 계수·타수. 그 외 버프면 null.
+ * 오버 스윙은 트리플 스윙도 2타라 타수를 붙인다 (계산은 NhitPanel swingUpgradeFor)
+ */
+function swingCaption(buffId: string, level: number): string | null {
+  const id = Number(buffId)
+  if (id !== FULL_SWING_ID && id !== OVER_SWING_ID) return null
+  return (['ds', 'ts'] as const).map((p) => {
+    const st = swingUpgradeStats(id, level, p)
+    return `${SWING_TARGET_NAMES[p]} ${st.damage}%${st.attackCount > 1 ? `×${st.attackCount}` : ''}`
+  }).join(' · ')
+}
+
 function advChargeCaption(level: number): string {
   const sk = findSkillById(1220010)
   const att = sk ? skillAttackAt(sk, level) : null

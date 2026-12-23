@@ -1,0 +1,1965 @@
+{
+  "id": 2112,
+  "job": {
+    "id": 2112,
+    "name": "Aran (4th)"
+  },
+  "description": {
+    "id": 2112,
+    "desc": "",
+    "name": "",
+    "shortDesc": "",
+    "bookName": "아란"
+  },
+  "skills": [
+    {
+      "masterLevel": 30,
+      "weapons": [
+        44
+      ],
+      "id": 21120001,
+      "description": {
+        "id": 21120001,
+        "desc": "폴암 계열 무기의 숙련도와 공격력을 향상시킨다.",
+        "name": "하이 마스터리",
+        "bookName": "",
+        "detail": "폴암 계열 무기의 숙련도 #mastery%, 물리공격력 #x 상승"
+      },
+      "requiredSkillLevels": {
+        "21100000": 20
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "mastery": "11",
+          "x": "0"
+        },
+        {
+          "hs": "h2",
+          "mastery": "11",
+          "x": "0"
+        },
+        {
+          "hs": "h3",
+          "mastery": "11",
+          "x": "1"
+        },
+        {
+          "hs": "h4",
+          "mastery": "11",
+          "x": "1"
+        },
+        {
+          "hs": "h5",
+          "mastery": "11",
+          "x": "1"
+        },
+        {
+          "hs": "h6",
+          "mastery": "12",
+          "x": "2"
+        },
+        {
+          "hs": "h7",
+          "mastery": "12",
+          "x": "2"
+        },
+        {
+          "hs": "h8",
+          "mastery": "12",
+          "x": "2"
+        },
+        {
+          "hs": "h9",
+          "mastery": "12",
+          "x": "3"
+        },
+        {
+          "hs": "h10",
+          "mastery": "12",
+          "x": "3"
+        },
+        {
+          "hs": "h11",
+          "mastery": "13",
+          "x": "3"
+        },
+        {
+          "hs": "h12",
+          "mastery": "13",
+          "x": "4"
+        },
+        {
+          "hs": "h13",
+          "mastery": "13",
+          "x": "4"
+        },
+        {
+          "hs": "h14",
+          "mastery": "13",
+          "x": "4"
+        },
+        {
+          "hs": "h15",
+          "mastery": "13",
+          "x": "5"
+        },
+        {
+          "hs": "h16",
+          "mastery": "14",
+          "x": "5"
+        },
+        {
+          "hs": "h17",
+          "mastery": "14",
+          "x": "5"
+        },
+        {
+          "hs": "h18",
+          "mastery": "14",
+          "x": "6"
+        },
+        {
+          "hs": "h19",
+          "mastery": "14",
+          "x": "6"
+        },
+        {
+          "hs": "h20",
+          "mastery": "14",
+          "x": "6"
+        },
+        {
+          "hs": "h21",
+          "mastery": "15",
+          "x": "7"
+        },
+        {
+          "hs": "h22",
+          "mastery": "15",
+          "x": "7"
+        },
+        {
+          "hs": "h23",
+          "mastery": "15",
+          "x": "7"
+        },
+        {
+          "hs": "h24",
+          "mastery": "15",
+          "x": "8"
+        },
+        {
+          "hs": "h25",
+          "mastery": "15",
+          "x": "8"
+        },
+        {
+          "hs": "h26",
+          "mastery": "16",
+          "x": "8"
+        },
+        {
+          "hs": "h27",
+          "mastery": "16",
+          "x": "9"
+        },
+        {
+          "hs": "h28",
+          "mastery": "16",
+          "x": "9"
+        },
+        {
+          "hs": "h29",
+          "mastery": "16",
+          "x": "9"
+        },
+        {
+          "hs": "h30",
+          "mastery": "16",
+          "x": "10"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [],
+      "id": 21120002,
+      "description": {
+        "id": 21120002,
+        "desc": "더블 스윙과 트리플 스윙의 데미지를 극한까지 높여준다.",
+        "name": "오버 스윙",
+        "bookName": "",
+        "detail": "더블 스윙 MP 소비량 #dsMpCon, 데미지 #dsDamage% #dsAttackCount번 공격, 트리플 스윙 MP 소비량 #tsMpCon, 데미지 #tsDamage% #tsAttackCount번 공격"
+      },
+      "requiredSkillLevels": {
+        "21110002": 20
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "dsAttackCount": "2",
+          "dsDamage": "112",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "132",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h2",
+          "dsAttackCount": "2",
+          "dsDamage": "114",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "134",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h3",
+          "dsAttackCount": "2",
+          "dsDamage": "116",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "136",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h4",
+          "dsAttackCount": "2",
+          "dsDamage": "118",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "138",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h5",
+          "dsAttackCount": "2",
+          "dsDamage": "120",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "140",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h6",
+          "dsAttackCount": "2",
+          "dsDamage": "122",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "142",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h7",
+          "dsAttackCount": "2",
+          "dsDamage": "124",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "144",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h8",
+          "dsAttackCount": "2",
+          "dsDamage": "126",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "146",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h9",
+          "dsAttackCount": "2",
+          "dsDamage": "128",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "148",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h10",
+          "dsAttackCount": "2",
+          "dsDamage": "130",
+          "dsMobCount": "12",
+          "dsMpCon": "14",
+          "tsAttackCount": "2",
+          "tsDamage": "150",
+          "tsMobCount": "12",
+          "tsMpCon": "22"
+        },
+        {
+          "hs": "h11",
+          "dsAttackCount": "2",
+          "dsDamage": "132",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "152",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h12",
+          "dsAttackCount": "2",
+          "dsDamage": "134",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "154",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h13",
+          "dsAttackCount": "2",
+          "dsDamage": "136",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "156",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h14",
+          "dsAttackCount": "2",
+          "dsDamage": "138",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "158",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h15",
+          "dsAttackCount": "2",
+          "dsDamage": "140",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "160",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h16",
+          "dsAttackCount": "2",
+          "dsDamage": "142",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "162",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h17",
+          "dsAttackCount": "2",
+          "dsDamage": "144",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "164",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h18",
+          "dsAttackCount": "2",
+          "dsDamage": "146",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "166",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h19",
+          "dsAttackCount": "2",
+          "dsDamage": "148",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "168",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h20",
+          "dsAttackCount": "2",
+          "dsDamage": "150",
+          "dsMobCount": "12",
+          "dsMpCon": "16",
+          "tsAttackCount": "2",
+          "tsDamage": "170",
+          "tsMobCount": "12",
+          "tsMpCon": "24"
+        },
+        {
+          "hs": "h21",
+          "dsAttackCount": "2",
+          "dsDamage": "152",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "172",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h22",
+          "dsAttackCount": "2",
+          "dsDamage": "154",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "174",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h23",
+          "dsAttackCount": "2",
+          "dsDamage": "156",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "176",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h24",
+          "dsAttackCount": "2",
+          "dsDamage": "158",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "178",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h25",
+          "dsAttackCount": "2",
+          "dsDamage": "160",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "180",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h26",
+          "dsAttackCount": "2",
+          "dsDamage": "162",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "182",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h27",
+          "dsAttackCount": "2",
+          "dsDamage": "164",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "184",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h28",
+          "dsAttackCount": "2",
+          "dsDamage": "166",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "186",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h29",
+          "dsAttackCount": "2",
+          "dsDamage": "168",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "188",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        },
+        {
+          "hs": "h30",
+          "dsAttackCount": "2",
+          "dsDamage": "170",
+          "dsMobCount": "12",
+          "dsMpCon": "18",
+          "tsAttackCount": "2",
+          "tsDamage": "190",
+          "tsMobCount": "12",
+          "tsMpCon": "26"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [],
+      "id": 21120004,
+      "description": {
+        "id": 21120004,
+        "desc": "한 차원 높은 방어 기술로 적에게 입는 데미지를 영구적으로 줄여 준다.",
+        "name": "하이 디펜스",
+        "bookName": "",
+        "detail": "적에게 입는 데미지 #x% 감소"
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "x": "995"
+        },
+        {
+          "hs": "h2",
+          "x": "990"
+        },
+        {
+          "hs": "h3",
+          "x": "985"
+        },
+        {
+          "hs": "h4",
+          "x": "980"
+        },
+        {
+          "hs": "h5",
+          "x": "975"
+        },
+        {
+          "hs": "h6",
+          "x": "970"
+        },
+        {
+          "hs": "h7",
+          "x": "965"
+        },
+        {
+          "hs": "h8",
+          "x": "960"
+        },
+        {
+          "hs": "h9",
+          "x": "955"
+        },
+        {
+          "hs": "h10",
+          "x": "950"
+        },
+        {
+          "hs": "h11",
+          "x": "945"
+        },
+        {
+          "hs": "h12",
+          "x": "940"
+        },
+        {
+          "hs": "h13",
+          "x": "935"
+        },
+        {
+          "hs": "h14",
+          "x": "930"
+        },
+        {
+          "hs": "h15",
+          "x": "925"
+        },
+        {
+          "hs": "h16",
+          "x": "920"
+        },
+        {
+          "hs": "h17",
+          "x": "915"
+        },
+        {
+          "hs": "h18",
+          "x": "910"
+        },
+        {
+          "hs": "h19",
+          "x": "905"
+        },
+        {
+          "hs": "h20",
+          "x": "900"
+        },
+        {
+          "hs": "h21",
+          "x": "895"
+        },
+        {
+          "hs": "h22",
+          "x": "890"
+        },
+        {
+          "hs": "h23",
+          "x": "885"
+        },
+        {
+          "hs": "h24",
+          "x": "880"
+        },
+        {
+          "hs": "h25",
+          "x": "875"
+        },
+        {
+          "hs": "h26",
+          "x": "870"
+        },
+        {
+          "hs": "h27",
+          "x": "865"
+        },
+        {
+          "hs": "h28",
+          "x": "860"
+        },
+        {
+          "hs": "h29",
+          "x": "855"
+        },
+        {
+          "hs": "h30",
+          "x": "850"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [
+        44
+      ],
+      "id": 21120005,
+      "description": {
+        "id": 21120005,
+        "desc": "폴암을 크게 휘둘러 최대 12마리의 적에게 강력한 공격을 가한다. 트리플 스윙 직후에만 발동 가능하다.\\n[발동 커맨드 : 트리플 스윙 + ↓ + 공격키]",
+        "name": "파이널 블로우",
+        "bookName": "",
+        "detail": "MP #conMP 소비, 데미지 #damage%, #mobCount마리 공격"
+      },
+      "requiredSkillLevels": {
+        "21100001": 20
+      },
+      "levelProperties": [
+        {
+          "conMP": "20",
+          "damage": "310",
+          "hs": "h1",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "320",
+          "hs": "h2",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "330",
+          "hs": "h3",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "340",
+          "hs": "h4",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "350",
+          "hs": "h5",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "360",
+          "hs": "h6",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "370",
+          "hs": "h7",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "380",
+          "hs": "h8",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "390",
+          "hs": "h9",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "20",
+          "damage": "400",
+          "hs": "h10",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "410",
+          "hs": "h11",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "420",
+          "hs": "h12",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "430",
+          "hs": "h13",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "440",
+          "hs": "h14",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "450",
+          "hs": "h15",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "460",
+          "hs": "h16",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "470",
+          "hs": "h17",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "480",
+          "hs": "h18",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "490",
+          "hs": "h19",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "25",
+          "damage": "500",
+          "hs": "h20",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "510",
+          "hs": "h21",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "520",
+          "hs": "h22",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "530",
+          "hs": "h23",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "540",
+          "hs": "h24",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "550",
+          "hs": "h25",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "560",
+          "hs": "h26",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "570",
+          "hs": "h27",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "580",
+          "hs": "h28",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "590",
+          "hs": "h29",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        },
+        {
+          "conMP": "30",
+          "damage": "600",
+          "hs": "h30",
+          "lt": "Point [ X=-350, Y=-200 ]",
+          "mobCount": "12",
+          "rb": "Point [ X=0, Y=10 ]"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [
+        44
+      ],
+      "id": 21120006,
+      "description": {
+        "id": 21120006,
+        "desc": "주변의 몬스터를 약간의 충격만 줘도 즉사하는 얼음으로 만들고, 보스 몬스터에게는 2번 연속으로 강력한 데미지를 준다. 콤보 카운트가 200 이상 모였을 때만 사용할 수 있다.\\n[발동 커맨드 : ↓→ + 공격키]",
+        "name": "콤보 템페스트",
+        "bookName": "",
+        "detail": "보스 몬스터에게 데미지 #damage%로 #attackCount번 공격, 최대 #mobCount마리, 얼음화 지속시간 #time초"
+      },
+      "requiredSkillLevels": {
+        "21110004": 10
+      },
+      "levelProperties": [
+        {
+          "attackCount": "2",
+          "damage": "1210",
+          "hs": "h1",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "10"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1220",
+          "hs": "h2",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "11"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1230",
+          "hs": "h3",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "12"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1240",
+          "hs": "h4",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "13"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1250",
+          "hs": "h5",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "14"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1260",
+          "hs": "h6",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "15"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1270",
+          "hs": "h7",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "16"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1280",
+          "hs": "h8",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "17"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1290",
+          "hs": "h9",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "18"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1300",
+          "hs": "h10",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "19"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1310",
+          "hs": "h11",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "20"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1320",
+          "hs": "h12",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "21"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1330",
+          "hs": "h13",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "22"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1340",
+          "hs": "h14",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "23"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1350",
+          "hs": "h15",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "24"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1360",
+          "hs": "h16",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "25"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1370",
+          "hs": "h17",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "26"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1380",
+          "hs": "h18",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "27"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1390",
+          "hs": "h19",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "28"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1400",
+          "hs": "h20",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "29"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1410",
+          "hs": "h21",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "30"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1420",
+          "hs": "h22",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "31"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1430",
+          "hs": "h23",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "32"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1440",
+          "hs": "h24",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "33"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1450",
+          "hs": "h25",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "34"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1460",
+          "hs": "h26",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "35"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1470",
+          "hs": "h27",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "36"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1480",
+          "hs": "h28",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "37"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1490",
+          "hs": "h29",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "38"
+        },
+        {
+          "attackCount": "2",
+          "damage": "1500",
+          "hs": "h30",
+          "lt": "Point [ X=-800, Y=-600 ]",
+          "mobCount": "15",
+          "rb": "Point [ X=800, Y=600 ]",
+          "time": "40"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [
+        44
+      ],
+      "id": 21120007,
+      "description": {
+        "id": 21120007,
+        "desc": "받는 데미지를 일정 시간동안 감소시켜주는 버프를 주변의 파티원에게 사용한다. 콤보 카운트가 200 이상 모였을 때만 사용할 수 있다.\\n[발동 커맨드 : ↓↓ + 공격키]",
+        "name": "콤보 배리어",
+        "bookName": "",
+        "detail": "지속시간 #time초, #x%의 데미지를 흡수"
+      },
+      "requiredSkillLevels": {
+        "21100005": 10
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "60",
+          "x": "916"
+        },
+        {
+          "hs": "h2",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "66",
+          "x": "912"
+        },
+        {
+          "hs": "h3",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "72",
+          "x": "908"
+        },
+        {
+          "hs": "h4",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "78",
+          "x": "904"
+        },
+        {
+          "hs": "h5",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "84",
+          "x": "900"
+        },
+        {
+          "hs": "h6",
+          "lt": "Point [ X=-200, Y=-150 ]",
+          "rb": "Point [ X=200, Y=150 ]",
+          "time": "90",
+          "x": "896"
+        },
+        {
+          "hs": "h7",
+          "lt": "Point [ X=-250, Y=-150 ]",
+          "rb": "Point [ X=250, Y=150 ]",
+          "time": "96",
+          "x": "892"
+        },
+        {
+          "hs": "h8",
+          "lt": "Point [ X=-250, Y=-150 ]",
+          "rb": "Point [ X=250, Y=150 ]",
+          "time": "102",
+          "x": "888"
+        },
+        {
+          "hs": "h9",
+          "lt": "Point [ X=-250, Y=-200 ]",
+          "rb": "Point [ X=250, Y=200 ]",
+          "time": "108",
+          "x": "884"
+        },
+        {
+          "hs": "h10",
+          "lt": "Point [ X=-250, Y=-200 ]",
+          "rb": "Point [ X=250, Y=200 ]",
+          "time": "114",
+          "x": "880"
+        },
+        {
+          "hs": "h11",
+          "lt": "Point [ X=-250, Y=-200 ]",
+          "rb": "Point [ X=250, Y=200 ]",
+          "time": "120",
+          "x": "876"
+        },
+        {
+          "hs": "h12",
+          "lt": "Point [ X=-250, Y=-200 ]",
+          "rb": "Point [ X=250, Y=200 ]",
+          "time": "126",
+          "x": "872"
+        },
+        {
+          "hs": "h13",
+          "lt": "Point [ X=-300, Y=-200 ]",
+          "rb": "Point [ X=300, Y=200 ]",
+          "time": "132",
+          "x": "868"
+        },
+        {
+          "hs": "h14",
+          "lt": "Point [ X=-300, Y=-200 ]",
+          "rb": "Point [ X=300, Y=200 ]",
+          "time": "138",
+          "x": "864"
+        },
+        {
+          "hs": "h15",
+          "lt": "Point [ X=-300, Y=-200 ]",
+          "rb": "Point [ X=300, Y=200 ]",
+          "time": "144",
+          "x": "860"
+        },
+        {
+          "hs": "h16",
+          "lt": "Point [ X=-300, Y=-200 ]",
+          "rb": "Point [ X=300, Y=200 ]",
+          "time": "150",
+          "x": "856"
+        },
+        {
+          "hs": "h17",
+          "lt": "Point [ X=-300, Y=-250 ]",
+          "rb": "Point [ X=300, Y=250 ]",
+          "time": "156",
+          "x": "852"
+        },
+        {
+          "hs": "h18",
+          "lt": "Point [ X=-300, Y=-250 ]",
+          "rb": "Point [ X=300, Y=250 ]",
+          "time": "162",
+          "x": "848"
+        },
+        {
+          "hs": "h19",
+          "lt": "Point [ X=-350, Y=-250 ]",
+          "rb": "Point [ X=350, Y=250 ]",
+          "time": "168",
+          "x": "844"
+        },
+        {
+          "hs": "h20",
+          "lt": "Point [ X=-350, Y=-250 ]",
+          "rb": "Point [ X=350, Y=250 ]",
+          "time": "174",
+          "x": "840"
+        },
+        {
+          "hs": "h21",
+          "lt": "Point [ X=-350, Y=-250 ]",
+          "rb": "Point [ X=350, Y=250 ]",
+          "time": "180",
+          "x": "836"
+        },
+        {
+          "hs": "h22",
+          "lt": "Point [ X=-350, Y=-250 ]",
+          "rb": "Point [ X=350, Y=250 ]",
+          "time": "186",
+          "x": "832"
+        },
+        {
+          "hs": "h23",
+          "lt": "Point [ X=-350, Y=-250 ]",
+          "rb": "Point [ X=350, Y=250 ]",
+          "time": "192",
+          "x": "828"
+        },
+        {
+          "hs": "h24",
+          "lt": "Point [ X=-350, Y=-250 ]",
+          "rb": "Point [ X=350, Y=250 ]",
+          "time": "198",
+          "x": "824"
+        },
+        {
+          "hs": "h25",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "204",
+          "x": "820"
+        },
+        {
+          "hs": "h26",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "210",
+          "x": "816"
+        },
+        {
+          "hs": "h27",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "216",
+          "x": "812"
+        },
+        {
+          "hs": "h28",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "222",
+          "x": "808"
+        },
+        {
+          "hs": "h29",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "228",
+          "x": "804"
+        },
+        {
+          "hs": "h30",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "240",
+          "x": "800"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [],
+      "id": 21121000,
+      "description": {
+        "id": 21121000,
+        "desc": "일정 시간 동안 파티원의 모든 스탯을 일정 퍼센트 올려 준다.",
+        "name": "메이플 용사",
+        "bookName": "",
+        "detail": "MP #mpCon 소비하여 #time초간 모든 스탯 #x% 향상"
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "30",
+          "x": "1"
+        },
+        {
+          "hs": "h2",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "60",
+          "x": "1"
+        },
+        {
+          "hs": "h3",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "90",
+          "x": "2"
+        },
+        {
+          "hs": "h4",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "120",
+          "x": "2"
+        },
+        {
+          "hs": "h5",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "10",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "150",
+          "x": "3"
+        },
+        {
+          "hs": "h6",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "180",
+          "x": "3"
+        },
+        {
+          "hs": "h7",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "210",
+          "x": "4"
+        },
+        {
+          "hs": "h8",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "240",
+          "x": "4"
+        },
+        {
+          "hs": "h9",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "270",
+          "x": "5"
+        },
+        {
+          "hs": "h10",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "20",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "300",
+          "x": "5"
+        },
+        {
+          "hs": "h11",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "30",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "330",
+          "x": "6"
+        },
+        {
+          "hs": "h12",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "30",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "360",
+          "x": "6"
+        },
+        {
+          "hs": "h13",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "30",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "390",
+          "x": "7"
+        },
+        {
+          "hs": "h14",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "30",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "420",
+          "x": "7"
+        },
+        {
+          "hs": "h15",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "30",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "450",
+          "x": "8"
+        },
+        {
+          "hs": "h16",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "40",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "480",
+          "x": "8"
+        },
+        {
+          "hs": "h17",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "40",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "510",
+          "x": "9"
+        },
+        {
+          "hs": "h18",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "40",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "540",
+          "x": "9"
+        },
+        {
+          "hs": "h19",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "40",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "570",
+          "x": "10"
+        },
+        {
+          "hs": "h20",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "40",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "600",
+          "x": "10"
+        },
+        {
+          "hs": "h21",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "50",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "630",
+          "x": "11"
+        },
+        {
+          "hs": "h22",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "50",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "660",
+          "x": "11"
+        },
+        {
+          "hs": "h23",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "50",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "690",
+          "x": "12"
+        },
+        {
+          "hs": "h24",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "50",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "720",
+          "x": "12"
+        },
+        {
+          "hs": "h25",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "50",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "750",
+          "x": "13"
+        },
+        {
+          "hs": "h26",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "60",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "780",
+          "x": "13"
+        },
+        {
+          "hs": "h27",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "60",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "810",
+          "x": "14"
+        },
+        {
+          "hs": "h28",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "60",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "840",
+          "x": "14"
+        },
+        {
+          "hs": "h29",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "60",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "870",
+          "x": "15"
+        },
+        {
+          "hs": "h30",
+          "lt": "Point [ X=-400, Y=-300 ]",
+          "mpCon": "60",
+          "rb": "Point [ X=400, Y=300 ]",
+          "time": "900",
+          "x": "15"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [],
+      "id": 21121003,
+      "description": {
+        "id": 21121003,
+        "desc": "얼어붙은 빙하와 같은 무게감으로 적의 공격에도 뒤로 물러서지 않는다.",
+        "name": "프리즈 스탠딩",
+        "bookName": "",
+        "detail": "MP #mpCon 소비, #time초간 #prop%의 확률로 넉백되지 않음"
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "mpCon": "30",
+          "prop": "42",
+          "time": "10",
+          "x": "1"
+        },
+        {
+          "hs": "h2",
+          "mpCon": "30",
+          "prop": "44",
+          "time": "20",
+          "x": "1"
+        },
+        {
+          "hs": "h3",
+          "mpCon": "30",
+          "prop": "46",
+          "time": "30",
+          "x": "1"
+        },
+        {
+          "hs": "h4",
+          "mpCon": "30",
+          "prop": "48",
+          "time": "40",
+          "x": "1"
+        },
+        {
+          "hs": "h5",
+          "mpCon": "30",
+          "prop": "50",
+          "time": "50",
+          "x": "1"
+        },
+        {
+          "hs": "h6",
+          "mpCon": "36",
+          "prop": "52",
+          "time": "60",
+          "x": "1"
+        },
+        {
+          "hs": "h7",
+          "mpCon": "36",
+          "prop": "54",
+          "time": "70",
+          "x": "1"
+        },
+        {
+          "hs": "h8",
+          "mpCon": "36",
+          "prop": "56",
+          "time": "80",
+          "x": "1"
+        },
+        {
+          "hs": "h9",
+          "mpCon": "36",
+          "prop": "58",
+          "time": "90",
+          "x": "1"
+        },
+        {
+          "hs": "h10",
+          "mpCon": "36",
+          "prop": "60",
+          "time": "100",
+          "x": "1"
+        },
+        {
+          "hs": "h11",
+          "mpCon": "42",
+          "prop": "62",
+          "time": "110",
+          "x": "1"
+        },
+        {
+          "hs": "h12",
+          "mpCon": "42",
+          "prop": "64",
+          "time": "120",
+          "x": "1"
+        },
+        {
+          "hs": "h13",
+          "mpCon": "42",
+          "prop": "66",
+          "time": "130",
+          "x": "1"
+        },
+        {
+          "hs": "h14",
+          "mpCon": "42",
+          "prop": "68",
+          "time": "140",
+          "x": "1"
+        },
+        {
+          "hs": "h15",
+          "mpCon": "42",
+          "prop": "70",
+          "time": "150",
+          "x": "1"
+        },
+        {
+          "hs": "h16",
+          "mpCon": "48",
+          "prop": "72",
+          "time": "160",
+          "x": "1"
+        },
+        {
+          "hs": "h17",
+          "mpCon": "48",
+          "prop": "74",
+          "time": "170",
+          "x": "1"
+        },
+        {
+          "hs": "h18",
+          "mpCon": "48",
+          "prop": "76",
+          "time": "180",
+          "x": "1"
+        },
+        {
+          "hs": "h19",
+          "mpCon": "48",
+          "prop": "78",
+          "time": "190",
+          "x": "1"
+        },
+        {
+          "hs": "h20",
+          "mpCon": "48",
+          "prop": "80",
+          "time": "200",
+          "x": "1"
+        },
+        {
+          "hs": "h21",
+          "mpCon": "54",
+          "prop": "81",
+          "time": "210",
+          "x": "1"
+        },
+        {
+          "hs": "h22",
+          "mpCon": "54",
+          "prop": "82",
+          "time": "220",
+          "x": "1"
+        },
+        {
+          "hs": "h23",
+          "mpCon": "54",
+          "prop": "83",
+          "time": "230",
+          "x": "1"
+        },
+        {
+          "hs": "h24",
+          "mpCon": "54",
+          "prop": "84",
+          "time": "240",
+          "x": "1"
+        },
+        {
+          "hs": "h25",
+          "mpCon": "54",
+          "prop": "85",
+          "time": "250",
+          "x": "1"
+        },
+        {
+          "hs": "h26",
+          "mpCon": "53",
+          "prop": "86",
+          "time": "260",
+          "x": "1"
+        },
+        {
+          "hs": "h27",
+          "mpCon": "52",
+          "prop": "87",
+          "time": "270",
+          "x": "1"
+        },
+        {
+          "hs": "h28",
+          "mpCon": "51",
+          "prop": "88",
+          "time": "280",
+          "x": "1"
+        },
+        {
+          "hs": "h29",
+          "mpCon": "50",
+          "prop": "89",
+          "time": "290",
+          "x": "1"
+        },
+        {
+          "hs": "h30",
+          "mpCon": "50",
+          "prop": "90",
+          "time": "300",
+          "x": "1"
+        }
+      ]
+    },
+    {
+      "masterLevel": 5,
+      "weapons": [],
+      "id": 21121008,
+      "description": {
+        "id": 21121008,
+        "desc": "특정 상태 이상에서 벗어날 수 있다. 레벨이 올라감에 따라 재사용 대기시간이 단축된다.",
+        "name": "용사의 의지",
+        "bookName": "",
+        "detail": "MP #mpCon 소비, 재사용 대기시간 #cooltime초"
+      },
+      "levelProperties": [
+        {
+          "cooltime": "600",
+          "hs": "h1",
+          "mpCon": "30",
+          "time": "1"
+        },
+        {
+          "cooltime": "540",
+          "hs": "h2",
+          "mpCon": "30",
+          "time": "1"
+        },
+        {
+          "cooltime": "480",
+          "hs": "h3",
+          "mpCon": "30",
+          "time": "1"
+        },
+        {
+          "cooltime": "420",
+          "hs": "h4",
+          "mpCon": "30",
+          "time": "1"
+        },
+        {
+          "cooltime": "360",
+          "hs": "h5",
+          "mpCon": "30",
+          "time": "1"
+        }
+      ]
+    }
+  ]
+}

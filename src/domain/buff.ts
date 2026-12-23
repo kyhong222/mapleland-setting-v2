@@ -104,6 +104,11 @@ export interface SkillBuff extends BuffBase {
    */
   exclusiveGroup?: string
   /**
+   * 고정하는 하위 토글 — 이 버프를 켜면 그 토글도 지정 레벨로 켜지고, 켜져 있는 동안 끄거나 레벨을 바꿀 수 없다.
+   * 상위 스킬의 선행 조건이 하위 스킬 마스터일 때 쓴다. 예: 오버 스윙 → 풀 스윙 20레벨
+   */
+  pins?: { id: string; level: number }
+  /**
    * 도핑/개인/파티 버프와 중첩되지 않는 효과. 특화 섹션의 토글이지만 합산 대신
    * 그쪽과 같은 "능력치별 최댓값" 풀에 들어간다.
    * 예: 에너지 차지(바이퍼/스트라이커)의 명중/회피 — 타코야끼 등과 함께 켜도 높은 쪽만 적용.
@@ -117,6 +122,23 @@ export interface SkillBuff extends BuffBase {
    * 예: 스턴 마스터리 — 스턴 상태인 적을 때리는 '(스턴)' 변형 스킬에만 크리가 붙는다.
    */
   conditional?: BuffCondition
+  /**
+   * 중첩형 효과 — effectsByLevel은 "최대 중첩"일 때의 값이고, 실제 효과는 사용자가 정한
+   * 중첩 수에 비례한다(중첩당 값 × 중첩 수). 같은 key의 버프는 중첩 수 하나를 공유한다.
+   * 예: 아란 콤보 어빌리티·콤보 크리티컬 — 콤보 카운트 10마다 1중첩, 최대 x중첩(레벨별).
+   */
+  stacks?: BuffStacks
+}
+
+/** 중첩형 버프의 중첩 정의 */
+export interface BuffStacks {
+  /** 중첩 수를 공유하는 키 (빌드 상태 buffStacks의 키) */
+  key: string
+  /** 레벨별 최대 중첩 수. maxByLevel[lv - 1] */
+  maxByLevel: number[]
+  /** 1중첩에 필요한 카운터 수와 그 이름 (표기용) — 예: 콤보 10 */
+  per: number
+  counter: string
 }
 
 export type Buff = ItemBuff | SkillBuff
@@ -155,4 +177,40 @@ export function buffEffectsAtLevel(buff: Buff, level: number): EffectMap {
   if (level <= 0) return {}
   const lv = Math.min(Math.floor(level), buff.masterLevel)
   return buff.effectsByLevel[lv - 1] ?? {}
+}
+
+/** 중첩형 버프의 해당 레벨 최대 중첩 수 (중첩형이 아니면 null) */
+export function maxStacksAtLevel(buff: Buff, level: number): number | null {
+  if (buff.type !== 'skill' || !buff.stacks || level <= 0) return null
+  const lv = Math.min(Math.floor(level), buff.masterLevel)
+  return buff.stacks.maxByLevel[lv - 1] ?? 0
+}
+
+/**
+ * 실제 적용 중첩 수 — 정한 값(없으면 최대)을 0~최대로 자른다. 중첩형이 아니면 null.
+ * 레벨을 낮춰 최대가 줄면 저장값보다 작게 잘린다(저장값은 그대로 둔다).
+ */
+export function effectiveStacks(buff: Buff, level: number, stacks: Record<string, number> | undefined): number | null {
+  const max = maxStacksAtLevel(buff, level)
+  if (max === null || buff.type !== 'skill' || !buff.stacks) return null
+  const want = stacks?.[buff.stacks.key]
+  return want === undefined ? max : Math.max(0, Math.min(max, Math.floor(want)))
+}
+
+/**
+ * 중첩을 반영한 효과. effectsByLevel이 최대 중첩 기준이라 (중첩 수 / 최대)를 곱한다.
+ * 파생값이 전부 "중첩당 값 × 최대 중첩"이라 이 비례가 정확하다(scripts/aranSmoke.ts가 확인).
+ */
+export function buffEffectsWithStacks(buff: Buff, level: number, stacks: Record<string, number> | undefined): EffectMap {
+  const eff = buffEffectsAtLevel(buff, level)
+  const max = maxStacksAtLevel(buff, level)
+  if (max === null) return eff
+  const k = effectiveStacks(buff, level, stacks) ?? max
+  if (k === max) return eff
+  if (k === 0 || max === 0) return {}
+  const out: EffectMap = {}
+  for (const [id, v] of Object.entries(eff) as [keyof EffectMap, number][]) {
+    out[id] = Math.round((v * k / max) * 1000) / 1000
+  }
+  return out
 }

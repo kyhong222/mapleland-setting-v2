@@ -1,5 +1,5 @@
 /**
- * 클래스(5종)와 직업 정의 (모험가 12종 + 시그너스 5종 + 레지스탕스).
+ * 클래스(5종)와 직업 정의 (모험가 12종 + 시그너스 5종 + 레지스탕스 + 영웅).
  *
  * 클래스 = 전사/마법사/궁수/도적/해적
  * 직업 = 4차 전직 기준 12종. 공격력 공식 입력으로 쓰일 주스탯/부스탯/공격타입을 갖는다.
@@ -45,11 +45,13 @@ export type JobId =
   | 'striker'
   // 레지스탕스
   | 'battleMage'
+  // 영웅
+  | 'aran'
 
 export type AttackType = 'physical' | 'magical'
 
-/** 직업 계열: 모험가(explorer) / 시그너스 기사단(cygnus) / 레지스탕스(resistance) */
-export type JobOrder = 'explorer' | 'cygnus' | 'resistance'
+/** 직업 계열: 모험가(explorer) / 시그너스 기사단(cygnus) / 레지스탕스(resistance) / 영웅(legend — 아란) */
+export type JobOrder = 'explorer' | 'cygnus' | 'resistance' | 'legend'
 
 export interface JobDef {
   id: JobId
@@ -87,6 +89,9 @@ export const JOBS: Record<JobId, JobDef> = {
 
   // ── 레지스탕스 ──
   battleMage: { id: 'battleMage', label: '배틀메이지', classId: 'magician', order: 'resistance', primaryStat: 'INT', secondaryStats: ['LUK'], attackType: 'magical' },
+
+  // ── 영웅 (폴암 전사, 1~4차) ──
+  aran: { id: 'aran', label: '아란', classId: 'warrior', order: 'legend', primaryStat: 'STR', secondaryStats: ['DEX'], attackType: 'physical' },
 }
 
 export const ALL_CLASSES: ClassDef[] = Object.values(CLASSES)
@@ -97,6 +102,7 @@ export const JOB_ORDER_LABELS: Record<JobOrder, string> = {
   explorer: '모험가',
   cygnus: '시그너스 기사단',
   resistance: '레지스탕스',
+  legend: '영웅',
 }
 
 /** 특정 클래스에 속한 직업 목록 (order 지정 시 계열로 추가 필터) */

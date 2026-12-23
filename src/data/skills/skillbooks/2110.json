@@ -1,0 +1,1005 @@
+{
+  "id": 2110,
+  "job": {
+    "id": 2110,
+    "name": "Aran (2nd)"
+  },
+  "description": {
+    "id": 2110,
+    "desc": "",
+    "name": "",
+    "shortDesc": "",
+    "bookName": "아란"
+  },
+  "skills": [
+    {
+      "masterLevel": 20,
+      "weapons": [
+        44
+      ],
+      "id": 21100000,
+      "description": {
+        "id": 21100000,
+        "desc": "폴암 계열 무기의 숙련도와 명중률을 상승시킨다. 이 기술은 폴암을 들었을 경우에만 적용된다.",
+        "name": "폴암 마스터리",
+        "bookName": "",
+        "detail": "폴암 계열 무기의 숙련도 #mastery%, 명중률 #x 상승"
+      },
+      "requiredSkillLevels": {
+        "21100001": 3
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "mastery": "1",
+          "x": "1"
+        },
+        {
+          "hs": "h2",
+          "mastery": "1",
+          "x": "2"
+        },
+        {
+          "hs": "h3",
+          "mastery": "2",
+          "x": "3"
+        },
+        {
+          "hs": "h4",
+          "mastery": "2",
+          "x": "4"
+        },
+        {
+          "hs": "h5",
+          "mastery": "3",
+          "x": "5"
+        },
+        {
+          "hs": "h6",
+          "mastery": "3",
+          "x": "6"
+        },
+        {
+          "hs": "h7",
+          "mastery": "4",
+          "x": "7"
+        },
+        {
+          "hs": "h8",
+          "mastery": "4",
+          "x": "8"
+        },
+        {
+          "hs": "h9",
+          "mastery": "5",
+          "x": "9"
+        },
+        {
+          "hs": "h10",
+          "mastery": "5",
+          "x": "10"
+        },
+        {
+          "hs": "h11",
+          "mastery": "6",
+          "x": "11"
+        },
+        {
+          "hs": "h12",
+          "mastery": "6",
+          "x": "12"
+        },
+        {
+          "hs": "h13",
+          "mastery": "7",
+          "x": "13"
+        },
+        {
+          "hs": "h14",
+          "mastery": "7",
+          "x": "14"
+        },
+        {
+          "hs": "h15",
+          "mastery": "8",
+          "x": "15"
+        },
+        {
+          "hs": "h16",
+          "mastery": "8",
+          "x": "16"
+        },
+        {
+          "hs": "h17",
+          "mastery": "9",
+          "x": "17"
+        },
+        {
+          "hs": "h18",
+          "mastery": "9",
+          "x": "18"
+        },
+        {
+          "hs": "h19",
+          "mastery": "10",
+          "x": "19"
+        },
+        {
+          "hs": "h20",
+          "mastery": "10",
+          "x": "20"
+        }
+      ]
+    },
+    {
+      "masterLevel": 20,
+      "weapons": [
+        44
+      ],
+      "id": 21100001,
+      "description": {
+        "id": 21100001,
+        "desc": "공격키를 세번 연타해 최대 12마리의 적에게 3단 공격을 가한다.",
+        "name": "트리플 스윙",
+        "bookName": "",
+        "detail": "MP #mpCon 소비하여 데미지 #damage%, #mobCount마리 공격"
+      },
+      "requiredSkillLevels": {
+        "21000002": 20
+      },
+      "levelProperties": [
+        {
+          "damage": "142",
+          "hs": "h1",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "6",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "144",
+          "hs": "h2",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "6",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "146",
+          "hs": "h3",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "6",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "148",
+          "hs": "h4",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "6",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "150",
+          "hs": "h5",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "6",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "152",
+          "hs": "h6",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "8",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "154",
+          "hs": "h7",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "8",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "156",
+          "hs": "h8",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "8",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "158",
+          "hs": "h9",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "8",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "160",
+          "hs": "h10",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "8",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "162",
+          "hs": "h11",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "10",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "164",
+          "hs": "h12",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "10",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "166",
+          "hs": "h13",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "10",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "168",
+          "hs": "h14",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "10",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "170",
+          "hs": "h15",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "10",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "172",
+          "hs": "h16",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "12",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "174",
+          "hs": "h17",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "12",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "176",
+          "hs": "h18",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "12",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "178",
+          "hs": "h19",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "12",
+          "rb": "Point [ X=10, Y=10 ]"
+        },
+        {
+          "damage": "180",
+          "hs": "h20",
+          "lt": "Point [ X=-180, Y=-140 ]",
+          "mobCount": "12",
+          "mpCon": "12",
+          "rb": "Point [ X=10, Y=10 ]"
+        }
+      ]
+    },
+    {
+      "masterLevel": 30,
+      "weapons": [
+        44
+      ],
+      "id": 21100002,
+      "description": {
+        "id": 21100002,
+        "desc": "앞에 있는 적을 밀고 지나간다. 트리플 스윙 직후에만 발동 가능하다.\\n[발동 커맨드 : 트리플 스윙 + → + 공격키]",
+        "name": "파이널 차지",
+        "bookName": "",
+        "detail": "MP #mpCon 소비, 데미지 #damage%, 최대 #mobCount마리 공격"
+      },
+      "requiredSkillLevels": {
+        "21100001": 20
+      },
+      "levelProperties": [
+        {
+          "damage": "50",
+          "hs": "h1",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "5",
+          "mpCon": "10",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "51",
+          "hs": "h2",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "5",
+          "mpCon": "10",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "52",
+          "hs": "h3",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "5",
+          "mpCon": "10",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "53",
+          "hs": "h4",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "5",
+          "mpCon": "10",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "54",
+          "hs": "h5",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "6",
+          "mpCon": "10",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "55",
+          "hs": "h6",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "6",
+          "mpCon": "12",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "56",
+          "hs": "h7",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "6",
+          "mpCon": "12",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "57",
+          "hs": "h8",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "6",
+          "mpCon": "12",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "58",
+          "hs": "h9",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "7",
+          "mpCon": "12",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "59",
+          "hs": "h10",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "7",
+          "mpCon": "12",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "60",
+          "hs": "h11",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "7",
+          "mpCon": "14",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "61",
+          "hs": "h12",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "7",
+          "mpCon": "14",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "62",
+          "hs": "h13",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "8",
+          "mpCon": "14",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "63",
+          "hs": "h14",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "8",
+          "mpCon": "14",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "64",
+          "hs": "h15",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "8",
+          "mpCon": "14",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "65",
+          "hs": "h16",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "8",
+          "mpCon": "16",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "66",
+          "hs": "h17",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "9",
+          "mpCon": "16",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "67",
+          "hs": "h18",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "9",
+          "mpCon": "16",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "68",
+          "hs": "h19",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "9",
+          "mpCon": "16",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "70",
+          "hs": "h20",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "9",
+          "mpCon": "16",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "72",
+          "hs": "h21",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "10",
+          "mpCon": "18",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "74",
+          "hs": "h22",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "10",
+          "mpCon": "18",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "76",
+          "hs": "h23",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "10",
+          "mpCon": "18",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "78",
+          "hs": "h24",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "10",
+          "mpCon": "18",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "80",
+          "hs": "h25",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "11",
+          "mpCon": "18",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "82",
+          "hs": "h26",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "11",
+          "mpCon": "20",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "84",
+          "hs": "h27",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "11",
+          "mpCon": "20",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "86",
+          "hs": "h28",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "11",
+          "mpCon": "20",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "88",
+          "hs": "h29",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "12",
+          "mpCon": "20",
+          "rb": "Point [ X=0, Y=0 ]"
+        },
+        {
+          "damage": "90",
+          "hs": "h30",
+          "lt": "Point [ X=-250, Y=-50 ]",
+          "mobCount": "12",
+          "mpCon": "20",
+          "rb": "Point [ X=0, Y=0 ]"
+        }
+      ]
+    },
+    {
+      "masterLevel": 20,
+      "weapons": [
+        44
+      ],
+      "id": 21100004,
+      "description": {
+        "id": 21100004,
+        "desc": "폴암에 투기를 모아 앞쪽의 적을 향해 던진다. 콤보 카운트가 30 이상 모였을 때만 사용할 수 있다.\\n[발동 커맨드 : ↓→ + 공격키]",
+        "name": "콤보 스매쉬",
+        "bookName": "",
+        "detail": "데미지 #damage%, 최대 #mobCount마리 공격"
+      },
+      "requiredSkillLevels": {
+        "21000000": 1
+      },
+      "levelProperties": [
+        {
+          "damage": "320",
+          "hs": "h1",
+          "mobCount": "4",
+          "range": "450"
+        },
+        {
+          "damage": "340",
+          "hs": "h2",
+          "mobCount": "4",
+          "range": "450"
+        },
+        {
+          "damage": "360",
+          "hs": "h3",
+          "mobCount": "4",
+          "range": "450"
+        },
+        {
+          "damage": "380",
+          "hs": "h4",
+          "mobCount": "4",
+          "range": "450"
+        },
+        {
+          "damage": "400",
+          "hs": "h5",
+          "mobCount": "5",
+          "range": "450"
+        },
+        {
+          "damage": "420",
+          "hs": "h6",
+          "mobCount": "5",
+          "range": "450"
+        },
+        {
+          "damage": "440",
+          "hs": "h7",
+          "mobCount": "5",
+          "range": "450"
+        },
+        {
+          "damage": "460",
+          "hs": "h8",
+          "mobCount": "6",
+          "range": "450"
+        },
+        {
+          "damage": "480",
+          "hs": "h9",
+          "mobCount": "6",
+          "range": "450"
+        },
+        {
+          "damage": "500",
+          "hs": "h10",
+          "mobCount": "6",
+          "range": "450"
+        },
+        {
+          "damage": "520",
+          "hs": "h11",
+          "mobCount": "7",
+          "range": "450"
+        },
+        {
+          "damage": "540",
+          "hs": "h12",
+          "mobCount": "7",
+          "range": "450"
+        },
+        {
+          "damage": "560",
+          "hs": "h13",
+          "mobCount": "7",
+          "range": "450"
+        },
+        {
+          "damage": "580",
+          "hs": "h14",
+          "mobCount": "8",
+          "range": "450"
+        },
+        {
+          "damage": "600",
+          "hs": "h15",
+          "mobCount": "8",
+          "range": "450"
+        },
+        {
+          "damage": "620",
+          "hs": "h16",
+          "mobCount": "8",
+          "range": "450"
+        },
+        {
+          "damage": "640",
+          "hs": "h17",
+          "mobCount": "9",
+          "range": "450"
+        },
+        {
+          "damage": "660",
+          "hs": "h18",
+          "mobCount": "9",
+          "range": "450"
+        },
+        {
+          "damage": "680",
+          "hs": "h19",
+          "mobCount": "9",
+          "range": "450"
+        },
+        {
+          "damage": "700",
+          "hs": "h20",
+          "mobCount": "10",
+          "range": "450"
+        }
+      ]
+    },
+    {
+      "masterLevel": 20,
+      "weapons": [
+        44
+      ],
+      "id": 21100005,
+      "description": {
+        "id": 21100005,
+        "desc": "적을 공격하는 데미지의 일부 만큼 HP를 회복시켜주는 버프를 사용한다. 콤보 카운트가 30 이상 모였을 때만 사용할 수 있다.\\n[발동 커맨드 : ↓↓ + 공격키]",
+        "name": "콤보 드레인",
+        "bookName": "",
+        "detail": "지속시간 #time초, 데미지의 #x% 만큼 HP 회복"
+      },
+      "requiredSkillLevels": {
+        "21000000": 1
+      },
+      "levelProperties": [
+        {
+          "hs": "h1",
+          "time": "44",
+          "x": "1"
+        },
+        {
+          "hs": "h2",
+          "time": "48",
+          "x": "1"
+        },
+        {
+          "hs": "h3",
+          "time": "52",
+          "x": "1"
+        },
+        {
+          "hs": "h4",
+          "time": "56",
+          "x": "1"
+        },
+        {
+          "hs": "h5",
+          "time": "60",
+          "x": "1"
+        },
+        {
+          "hs": "h6",
+          "time": "64",
+          "x": "2"
+        },
+        {
+          "hs": "h7",
+          "time": "68",
+          "x": "2"
+        },
+        {
+          "hs": "h8",
+          "time": "72",
+          "x": "2"
+        },
+        {
+          "hs": "h9",
+          "time": "76",
+          "x": "2"
+        },
+        {
+          "hs": "h10",
+          "time": "80",
+          "x": "2"
+        },
+        {
+          "hs": "h11",
+          "time": "84",
+          "x": "3"
+        },
+        {
+          "hs": "h12",
+          "time": "88",
+          "x": "3"
+        },
+        {
+          "hs": "h13",
+          "time": "92",
+          "x": "3"
+        },
+        {
+          "hs": "h14",
+          "time": "96",
+          "x": "3"
+        },
+        {
+          "hs": "h15",
+          "time": "100",
+          "x": "3"
+        },
+        {
+          "hs": "h16",
+          "time": "104",
+          "x": "4"
+        },
+        {
+          "hs": "h17",
+          "time": "108",
+          "x": "4"
+        },
+        {
+          "hs": "h18",
+          "time": "112",
+          "x": "4"
+        },
+        {
+          "hs": "h19",
+          "time": "116",
+          "x": "4"
+        },
+        {
+          "hs": "h20",
+          "time": "120",
+          "x": "4"
+        }
+      ]
+    },
+    {
+      "masterLevel": 20,
+      "weapons": [],
+      "id": 21101003,
+      "description": {
+        "id": 21101003,
+        "desc": "일정 시간동안 몬스터에게 바디 어택이 가능하며, 일정 확률로 공격한 몬스터를 5초 동안 무력화시킨다.",
+        "name": "바디 프레셔",
+        "bookName": "",
+        "detail": "MP #mpCon 소비, 지속시간 #time초, 바디 어택 데미지 #damage%, #prop% 확률로 #x초간 무력화"
+      },
+      "levelProperties": [
+        {
+          "damage": "5",
+          "hs": "h1",
+          "mpCon": "40",
+          "prop": "21",
+          "time": "25",
+          "x": "5"
+        },
+        {
+          "damage": "10",
+          "hs": "h2",
+          "mpCon": "39",
+          "prop": "22",
+          "time": "30",
+          "x": "5"
+        },
+        {
+          "damage": "15",
+          "hs": "h3",
+          "mpCon": "38",
+          "prop": "23",
+          "time": "35",
+          "x": "5"
+        },
+        {
+          "damage": "20",
+          "hs": "h4",
+          "mpCon": "37",
+          "prop": "24",
+          "time": "40",
+          "x": "5"
+        },
+        {
+          "damage": "25",
+          "hs": "h5",
+          "mpCon": "36",
+          "prop": "25",
+          "time": "45",
+          "x": "5"
+        },
+        {
+          "damage": "30",
+          "hs": "h6",
+          "mpCon": "35",
+          "prop": "26",
+          "time": "50",
+          "x": "5"
+        },
+        {
+          "damage": "35",
+          "hs": "h7",
+          "mpCon": "34",
+          "prop": "27",
+          "time": "55",
+          "x": "5"
+        },
+        {
+          "damage": "40",
+          "hs": "h8",
+          "mpCon": "33",
+          "prop": "28",
+          "time": "60",
+          "x": "5"
+        },
+        {
+          "damage": "45",
+          "hs": "h9",
+          "mpCon": "32",
+          "prop": "29",
+          "time": "65",
+          "x": "5"
+        },
+        {
+          "damage": "50",
+          "hs": "h10",
+          "mpCon": "31",
+          "prop": "30",
+          "time": "70",
+          "x": "5"
+        },
+        {
+          "damage": "55",
+          "hs": "h11",
+          "mpCon": "30",
+          "prop": "31",
+          "time": "75",
+          "x": "5"
+        },
+        {
+          "damage": "60",
+          "hs": "h12",
+          "mpCon": "29",
+          "prop": "32",
+          "time": "80",
+          "x": "5"
+        },
+        {
+          "damage": "65",
+          "hs": "h13",
+          "mpCon": "28",
+          "prop": "33",
+          "time": "85",
+          "x": "5"
+        },
+        {
+          "damage": "70",
+          "hs": "h14",
+          "mpCon": "27",
+          "prop": "34",
+          "time": "90",
+          "x": "5"
+        },
+        {
+          "damage": "75",
+          "hs": "h15",
+          "mpCon": "26",
+          "prop": "35",
+          "time": "95",
+          "x": "5"
+        },
+        {
+          "damage": "80",
+          "hs": "h16",
+          "mpCon": "25",
+          "prop": "36",
+          "time": "100",
+          "x": "5"
+        },
+        {
+          "damage": "85",
+          "hs": "h17",
+          "mpCon": "24",
+          "prop": "37",
+          "time": "105",
+          "x": "5"
+        },
+        {
+          "damage": "90",
+          "hs": "h18",
+          "mpCon": "23",
+          "prop": "38",
+          "time": "110",
+          "x": "5"
+        },
+        {
+          "damage": "95",
+          "hs": "h19",
+          "mpCon": "22",
+          "prop": "39",
+          "time": "115",
+          "x": "5"
+        },
+        {
+          "damage": "100",
+          "hs": "h20",
+          "mpCon": "20",
+          "prop": "40",
+          "time": "120",
+          "x": "5"
+        }
+      ]
+    }
+  ]
+}

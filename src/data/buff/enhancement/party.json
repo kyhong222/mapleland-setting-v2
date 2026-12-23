@@ -253,5 +253,24 @@
         "field": "x"
       }
     }
+  },
+  {
+    "id": "21120007",
+    "type": "skill",
+    "name": "콤보 배리어",
+    "scope": "party",
+    "mode": "active",
+    "masterLevel": 30,
+    "icon": "/skill-icons/21120007.png",
+    "owners": [
+      "aran"
+    ],
+    "derive": {
+      "comboBarrierReduceP": {
+        "field": "x",
+        "scale": -0.1,
+        "offset": 100
+      }
+    }
   }
 ]

@@ -125,7 +125,9 @@ export function skillDamageType(skill: MobSkill): IncomingType {
 /**
  * 데미지 타입별 스킬 감소 배율 (v1 getReductionMultiplier 대응, 곱연산).
  *  - 파워가드(damageReflectP): touch만, 보스는 절반
- *  - 아킬레스(damageReduce, 전사): 전 타입
+ *  - 아킬레스(damageReduce, 전사): 전 타입. 아란 하이 디펜스도 같은 스킬 계열이라 같은 채널
+ *  - 콤보 배리어(comboBarrierReduceP, 아란 파티 버프): 전 타입. 아킬레스를 뺀 나머지에 다시 곱한다
+ *    (kinoko HitHandler.getComboBarrierReduce — `(damage − achillesReduce) × (1000 − x) / 1000`)
  *  - 엘리먼트/파셜 레지스턴스(allRes / *Res): 속성 타입
  *  - physicalRes: 물리/접촉
  *  - 매직가드(incomingDamageReduceP): 전 타입 (데미지를 MP로 대신 받아 HP 관점 n% 감경)
@@ -140,7 +142,8 @@ export function reductionMultiplier(type: IncomingType, effects: EffectMap, jobC
     m *= 1 - pg / 100
   }
   m *= 1 - v('incomingDamageReduceP') / 100 // 매직가드·블루 오라 (전 타입 감경)
-  if (jobClass === 'warrior') m *= 1 - v('damageReduce') / 100 // 아킬레스
+  if (jobClass === 'warrior') m *= 1 - v('damageReduce') / 100 // 아킬레스·하이 디펜스
+  m *= 1 - v('comboBarrierReduceP') / 100 // 콤보 배리어 (파티 버프라 직업 무관)
   if (ELEM_TYPES.includes(type)) {
     m *= 1 - v('allRes') / 100
     const specific = SPECIFIC_RES[type]
