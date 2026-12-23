@@ -80,6 +80,8 @@ export type EffectId =
   | 'allRes'
   | 'physicalRes'
   | 'incomingDamageReduceP'
+  // 콤보 배리어(아란 파티 버프) — 아킬레스 뒤에 따로 곱하는 피격 감소. 매직가드 채널과 섞지 않는다
+  | 'comboBarrierReduceP'
   // mobility
   | 'speed'
   | 'jump'
@@ -184,6 +186,7 @@ export const EFFECTS: Record<EffectId, EffectDef> = {
   allRes: { id: 'allRes', label: '모든속성저항', category: 'defense', unit: 'percent', appliesToItem: false },
   physicalRes: { id: 'physicalRes', label: '물리속성저항', category: 'defense', unit: 'percent', appliesToItem: false },
   incomingDamageReduceP: { id: 'incomingDamageReduceP', label: '피격 데미지 감소', category: 'defense', unit: 'percent', appliesToItem: false },
+  comboBarrierReduceP: { id: 'comboBarrierReduceP', label: '피격 데미지 흡수', category: 'defense', unit: 'percent', appliesToItem: false },
 
   // ── mobility ──
   speed: { id: 'speed', label: '이동속도', category: 'mobility', unit: 'flat', appliesToItem: true },

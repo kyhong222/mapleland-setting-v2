@@ -1213,7 +1213,7 @@
       "description": {
         "id": 21120009,
         "desc": "[마스터 레벨 : 30]",
-        "name": "(hidden) 오버 스윙 - 더블 스윙",
+        "name": "오버 스윙 - 더블 스윙",
         "bookName": ""
       },
       "levelProperties": [
@@ -1440,7 +1440,7 @@
       "description": {
         "id": 21120010,
         "desc": "[마스터 레벨 : 30]",
-        "name": "(hidden) 오버 스윙 - 트리플 스윙",
+        "name": "오버 스윙 - 트리플 스윙",
         "bookName": ""
       },
       "levelProperties": [

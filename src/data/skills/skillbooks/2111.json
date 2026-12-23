@@ -1181,7 +1181,7 @@
       "description": {
         "id": 21110007,
         "desc": "[마스터 레벨 : 20]",
-        "name": "(hidden) 풀 스윙 - 더블 스윙",
+        "name": "풀 스윙 - 더블 스윙",
         "bookName": ""
       },
       "levelProperties": [
@@ -1338,7 +1338,7 @@
       "description": {
         "id": 21110008,
         "desc": "[마스터 레벨 : 20]",
-        "name": "(hidden) 풀 스윙 - 트리플 스윙",
+        "name": "풀 스윙 - 트리플 스윙",
         "bookName": ""
       },
       "levelProperties": [

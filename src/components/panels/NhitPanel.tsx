@@ -67,10 +67,14 @@ import { speedLabel } from '../../lib/speedLabel'
  * 차지류는 무기 속성을 바꾸는 방식이라 스킬 자체에 elemAttr가 붙지 않고(팔라딘도 동일),
  * 게다가 이 데이터셋은 시그너스 98개 스킬 전부 속성값이 비어 있다(플레임위자드
  * 파이어 에로우조차 undefined). 즉 elemAttr 부재는 판단 근거가 못 된다.
+ *
+ * 아란 스노우 차지도 같은 구조라 여기 둔다 — "폴암에 얼음 속성 부여", 데미지 100→110%,
+ * z 13→100(팔라딘 아이스 차지와 같은 곡선 → 마스터 약점 1.5 / 반감 0.5 / 무효 0).
  */
 const SKILL_CHARGES: Record<string, { id: number; element: ChargeElement }> = {
   striker: { id: 15101006, element: 'lightning' }, // 라이트닝 차지
   soulMaster: { id: 11111007, element: 'holy' },   // 소울 차지
+  aran: { id: 21111005, element: 'ice' },          // 스노우 차지
 }
 
 /** 변형 스킬(…(스턴) 등)은 아이콘이 따로 없으므로 원래 스킬 id로 받는다 */

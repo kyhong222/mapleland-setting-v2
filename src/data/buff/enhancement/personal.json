@@ -829,5 +829,43 @@
         "field": "prop"
       }
     }
+  },
+  {
+    "id": "21001003",
+    "type": "skill",
+    "name": "폴암 부스터",
+    "scope": "personal",
+    "mode": "active",
+    "masterLevel": 20,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21001003.png",
+    "weaponTypes": [
+      "polearm"
+    ],
+    "derive": {
+      "attackSpeedBoost": {
+        "field": "x",
+        "scale": -1
+      }
+    }
+  },
+  {
+    "id": "21121003",
+    "type": "skill",
+    "name": "프리즈 스탠딩",
+    "scope": "personal",
+    "mode": "active",
+    "masterLevel": 30,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21121003.png",
+    "derive": {
+      "stanceP": {
+        "field": "prop"
+      }
+    }
   }
 ]

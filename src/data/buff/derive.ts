@@ -10,7 +10,8 @@
  *   { "id": "2110001", "derive": { "amplifiedMagicDamageP": { "field": "y", "offset": -100 } } }
  *
  * 변환은 전부 선형식 하나로 표현된다 — `효과값 = WZ필드값 × scale + offset`.
- * (scale 기본 1, offset 기본 0)
+ * (scale 기본 1, offset 기본 0) 중첩형 패시브는 두 필드의 곱이라 `mulField`를 함께 쓴다
+ * (아란 콤보 어빌리티·콤보 크리티컬: 중첩당 값 × 최대 중첩 수 x).
  *
  * 파생할 수 없는 값은 종전대로 `effectsByLevel`에 직접 적는다. 두 방식은 함께 쓸 수 있고,
  * 같은 효과 id가 양쪽에 있으면 `effectsByLevel` 쪽이 이긴다(메소 가드·위협처럼 일부
@@ -22,10 +23,15 @@ import type { Buff, SkillBuff } from '../../domain/buff'
 import type { EffectId, EffectMap } from '../../domain/effects'
 import { findSkillById, skillPropsAtLevel } from '../skills'
 
-/** 스킬북 levelProperties의 한 필드 → 효과값 변환식 (값 = field × scale + offset) */
+/** 스킬북 levelProperties의 한 필드 → 효과값 변환식 (값 = field × [mulField] × scale + offset) */
 export interface BuffDeriveRule {
   /** 스킬북 levelProperties의 필드명 (x / y / pad / pdd / prop / mastery 등) */
   field: string
+  /**
+   * 함께 곱할 두 번째 필드 — "중첩당 값 × 최대 중첩 수"처럼 두 필드의 곱일 때.
+   * 예: 아란 콤보 크리티컬 확률 = y(중첩당 %) × x(최대 중첩). 해당 레벨에 이 필드가 없으면 키를 넣지 않는다.
+   */
+  mulField?: string
   /** 곱할 배율. 예: 숙련도 ×5, 부스터 단계 ×-1(WZ가 음수 표기) */
   scale?: number
   /** 더할 상수. 예: 앰플리피케이션 -100(140 → +40%) */
@@ -76,7 +82,9 @@ function deriveTable(id: string, masterLevel: number, derive: BuffDeriveMap): Ef
     for (const [id, rule] of Object.entries(derive) as [EffectId, BuffDeriveRule][]) {
       const raw = props?.[rule.field]
       if (raw === undefined) continue
-      const value = round3(Number(raw) * (rule.scale ?? 1) + (rule.offset ?? 0))
+      const mul = rule.mulField === undefined ? '1' : props?.[rule.mulField]
+      if (mul === undefined) continue
+      const value = round3(Number(raw) * Number(mul) * (rule.scale ?? 1) + (rule.offset ?? 0))
       if (value !== 0) eff[id] = value
     }
     table.push(eff)

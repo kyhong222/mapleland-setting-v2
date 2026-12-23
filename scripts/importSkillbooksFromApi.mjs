@@ -54,7 +54,13 @@ async function fetchBook(code) {
 function stripSkill(s) {
   const { icon, iconDisabled, iconMouseOver, soundPath, effect, hit, affected, ...rest } = s
   void icon; void iconDisabled; void iconMouseOver; void soundPath; void effect; void hit; void affected
-  return { ...rest, weapons: (rest.weapons ?? []).map(String) }
+  // 숨김 스킬 이름의 "(hidden) " 접두어는 떼어 낸다 — 아란 풀 스윙/오버 스윙이 더블·트리플 스윙을
+  // 대체하는 실제 공격 항목이라 n방컷 목록에 그대로 보인다. 숨김 여부는 invisible 필드가 따로 들고 있다.
+  const description = rest.description && {
+    ...rest.description,
+    name: String(rest.description.name ?? '').replace(/^\(hidden\)\s*/, ''),
+  }
+  return { ...rest, description, weapons: (rest.weapons ?? []).map(String) }
 }
 
 async function writeGenerated() {

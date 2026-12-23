@@ -1,0 +1,130 @@
+/**
+ * 아란 스모크.
+ *
+ *   npx tsx scripts/aranSmoke.ts
+ *
+ * 기대값: OK만 출력. FAIL이 하나라도 있으면 아란 배선이 깨진 것.
+ *
+ * 스킬북은 maplestory.io GMS v77(아란 최초 버전)에서 받았고, 버프 해석은
+ * maplearchive.app의 GMS v77 레벨별 설명 문구와 대조했다(아래 각 기대값 주석).
+ *
+ * 확인하는 것:
+ *  §1 직업 규칙 — 레전드 계열, 전사 10레벨 전직, AP는 모험가와 같다
+ *  §2 공격 스킬 목록 — 파이널 차지는 공격, 스노우 차지·콤보 크리티컬·바디 프레셔는 아님,
+ *     풀/오버 스윙 숨김 스킬은 "(hidden)" 없이 보인다, 전부 DPM 미산출
+ *  §3 무기 게이팅 — 폴암 마스터리·하이 마스터리·폴암 부스터는 폴암을 들었을 때만
+ *  §4 중첩형 패시브 — 콤보 어빌리티·콤보 크리티컬이 x(최대 중첩) × 중첩당 값으로 파생된다
+ *  §5 피격 감소 — 하이 디펜스(아킬레스 채널), 콤보 배리어(별도 곱연산)
+ *  §6 기존 직업 회귀 — 차지 제외 규칙을 바꾼 뒤에도 차지 블로우는 공격, 속성 차지는 제외
+ */
+
+import { attackSkillsForJob, findSkillById, skillPropsAtLevel, skillNum } from '../src/data/skills'
+import { getBuff } from '../src/data/buff'
+import { NO_SPEED_DATA } from '../src/data/attackSpeed'
+import { activeBuffEffects } from '../src/store/aggregate'
+import type { BuffContext } from '../src/store/aggregate'
+import { masteryRatio } from '../src/domain/attackPower'
+import { reductionMultiplier } from '../src/domain/incomingDamage'
+import { JOBS } from '../src/domain/jobs'
+import { totalAP, minLevelForClass, maxLevelForOrder } from '../src/domain/stats'
+import type { SkillBuff } from '../src/domain/buff'
+
+let fails = 0
+
+function expect(label: string, actual: unknown, want: unknown) {
+  const ok = JSON.stringify(actual) === JSON.stringify(want)
+  if (!ok) fails++
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ${label} → ${JSON.stringify(actual)}${ok ? '' : ` (기대 ${JSON.stringify(want)})`}`)
+}
+
+/** 아란 버프 문맥 (기본 폴암 장착) */
+function ctx(
+  activeBuffs: Record<string, number>,
+  appliedBuffs: Record<string, number> = {},
+  weaponType: BuffContext['weaponType'] = 'polearm',
+): BuffContext {
+  return { activeBuffs, appliedBuffs, masteryLevels: {}, jobId: 'aran', weaponType }
+}
+
+const POLEARM_BOOSTER = '21001003'
+const COMBO_ABILITY = '21000000', COMBO_CRITICAL = '21110000'
+const HIGH_DEFENSE = '21120004', COMBO_BARRIER = '21120007', FREEZE_STANDING = '21121003'
+
+// ── §1 직업 규칙 ──────────────────────────────────────────────────
+console.log('── 직업 규칙 ──')
+const aran = JOBS.aran
+expect('계열/클래스/주스탯/부스탯', [aran.order, aran.classId, aran.primaryStat, aran.secondaryStats], ['legend', 'warrior', 'STR', ['DEX']])
+expect('AP 70/120 (모험가와 동일)', [totalAP(70, 'legend'), totalAP(120, 'legend')], [totalAP(70, 'explorer'), totalAP(120, 'explorer')])
+expect('최소/최대 레벨', [minLevelForClass('warrior', 'legend'), maxLevelForOrder('legend')], [10, 200])
+
+// ── §2 공격 스킬 ─────────────────────────────────────────────────
+console.log('\n── 공격 스킬 ──')
+const attacks = attackSkillsForJob('aran')
+const ids = attacks.map((s) => s.id).sort((a, b) => a - b)
+expect('공격 스킬 목록', ids, [
+  21000002, // 더블 스윙
+  21100001, 21100002, 21100004, // 트리플 스윙·파이널 차지·콤보 스매쉬
+  21110003, 21110004, 21110006, 21110007, 21110008, // 파이널 토스·콤보 펜릴·롤링 스핀·풀 스윙 2종
+  21120005, 21120006, 21120009, 21120010, // 파이널 블로우·콤보 템페스트·오버 스윙 2종
+])
+expect('숨김 스킬 이름에 (hidden)이 없다', attacks.filter((s) => s.description?.name?.includes('hidden')).length, 0)
+expect('풀 스윙 - 더블 스윙 이름', findSkillById(21110007)?.description?.name, '풀 스윙 - 더블 스윙')
+expect('전부 DPM 미산출 (시전 간격 실측 없음)', attacks.filter((s) => !NO_SPEED_DATA.has(s.id)).map((s) => s.id), [])
+
+// ── §3 무기 게이팅 ───────────────────────────────────────────────
+console.log('\n── 무기 게이팅 ──')
+// GMS v77 설명: 폴암 마스터리 M "숙련도 60%, 명중률 20", 하이 마스터리 M "숙련도 90%, 물리공격력 10"
+const polearm = activeBuffEffects(ctx({}))
+expect('폴암: 마스터리 20 + 하이 마스터리 30 → 숙련도 90%', masteryRatio(polearm), 0.9)
+expect('폴암: 명중 20 / 공격력 10', [polearm.acc, polearm.pad], [20, 10])
+const spear = activeBuffEffects(ctx({}, {}, 'spear'))
+expect('창이면 마스터리 미적용', [spear.mastery, spear.pad], [undefined, undefined])
+// 폴암 부스터: 스킬북 x = -1(1~7) / -2(8~14) / -3(15~20). 다크나이트 폴암 부스터(전 레벨 -2)와 다르다
+expect('폴암 부스터 1/8/20', [1, 8, 20].map((lv) => activeBuffEffects(ctx({}, { [POLEARM_BOOSTER]: lv })).attackSpeedBoost), [1, 2, 3])
+expect('창이면 폴암 부스터 미적용', activeBuffEffects(ctx({}, { [POLEARM_BOOSTER]: 20 }, 'spear')).attackSpeedBoost, undefined)
+
+// ── §4 중첩형 패시브 ─────────────────────────────────────────────
+console.log('\n── 중첩형 패시브 ──')
+// GMS v77 설명: 콤보 어빌리티 "공격력 1, 물리방어력 5, 마법방어력 5 만큼 최대 x회 증가"
+const ability = activeBuffEffects(ctx({ [COMBO_ABILITY]: 10 }, {}, 'spear'))
+expect('콤보 어빌리티 10 → 공 10 / 물방 50 / 마방 50', [ability.pad, ability.pdef, ability.mdef], [10, 50, 50])
+// GMS v77 설명: 콤보 크리티컬 M "크리티컬 데미지 10%, 확률 6%씩 최대 10회 증가"
+const crit = activeBuffEffects(ctx({ [COMBO_CRITICAL]: 20 }, {}, 'spear'))
+expect('콤보 크리티컬 20 → 확률 60% / 크리 데미지 +100%', [crit.criticalP, crit.criticalDamage], [60, 100])
+expect('콤보 크리티컬 5 → 확률 2%×3 / 데미지 3%×3', (() => {
+  const e = activeBuffEffects(ctx({ [COMBO_CRITICAL]: 5 }, {}, 'spear'))
+  return [e.criticalP, e.criticalDamage]
+})(), [6, 9])
+// mulField 파생이 전 레벨에서 스킬북 곱과 같은지 (스킬북이 바뀌어도 따라가는지)
+const mulOk = (buffId: string, effect: 'pad' | 'pdef' | 'criticalP' | 'criticalDamage', a: string, b: string) => {
+  const buff = getBuff(buffId) as SkillBuff
+  const skill = findSkillById(Number(buffId))!
+  return buff.effectsByLevel.every((e, i) => {
+    const p = skillPropsAtLevel(skill, i + 1)
+    return (e[effect] ?? 0) === skillNum(p, a) * skillNum(p, b)
+  })
+}
+expect('콤보 어빌리티 전 레벨 pad = x×y, pdef = x×z', [mulOk(COMBO_ABILITY, 'pad', 'x', 'y'), mulOk(COMBO_ABILITY, 'pdef', 'x', 'z')], [true, true])
+expect('콤보 크리티컬 전 레벨 확률 = x×y, 데미지 = x×damage', [mulOk(COMBO_CRITICAL, 'criticalP', 'x', 'y'), mulOk(COMBO_CRITICAL, 'criticalDamage', 'x', 'damage')], [true, true])
+expect('프리즈 스탠딩 30 → 스탠스 90%', activeBuffEffects(ctx({}, { [FREEZE_STANDING]: 30 }, 'spear')).stanceP, 90)
+
+// ── §5 피격 감소 ─────────────────────────────────────────────────
+console.log('\n── 피격 감소 ──')
+// GMS v77 설명: 하이 디펜스 M "적에게 입는 데미지 15% 감소", 콤보 배리어 M "20%의 데미지를 흡수"
+const hd = activeBuffEffects(ctx({ [HIGH_DEFENSE]: 30 }, {}, 'spear'))
+expect('하이 디펜스 1/30', [activeBuffEffects(ctx({ [HIGH_DEFENSE]: 1 }, {}, 'spear')).damageReduce, hd.damageReduce], [0.5, 15])
+const barrier = activeBuffEffects(ctx({}, { [COMBO_BARRIER]: 30 }, 'spear'))
+expect('콤보 배리어 30 (파티 버프)', barrier.comboBarrierReduceP, 20)
+expect('하이 디펜스 × 콤보 배리어 = 0.85 × 0.8', reductionMultiplier('physical', { damageReduce: 15, comboBarrierReduceP: 20 }, 'warrior', false), 0.68)
+// 파티원으로 받은 마법사: 매직가드 채널과 더해지지 않고 따로 곱해진다
+expect('매직가드 80 + 콤보 배리어 20 = 0.2 × 0.8', Math.round(reductionMultiplier('magic', { incomingDamageReduceP: 80, comboBarrierReduceP: 20 }, 'magician', false) * 1000) / 1000, 0.16)
+
+// ── §6 기존 직업 회귀 ────────────────────────────────────────────
+console.log('\n── 기존 직업 회귀 ──')
+const paladin = attackSkillsForJob('paladin').map((s) => s.description?.name)
+expect('팔라딘: 차지 블로우는 공격', paladin.includes('차지 블로우'), true)
+expect('팔라딘: 속성 차지는 공격 아님', paladin.some((n) => n?.endsWith(' 차지')), false)
+expect('소울마스터: 소울 차지는 공격 아님', attackSkillsForJob('soulMaster').some((s) => s.description?.name === '소울 차지'), false)
+
+console.log(fails ? `\n${fails}건 실패` : '\n전부 통과')
+process.exit(fails ? 1 : 0)

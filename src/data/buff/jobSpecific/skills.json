@@ -1462,5 +1462,137 @@
     "icon": "/skill-icons/32111005.png",
     "note": "켜진 오라를 강화",
     "derive": {}
+  },
+  {
+    "id": "21100000",
+    "type": "skill",
+    "name": "폴암 마스터리",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 20,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21100000.png",
+    "weaponTypes": [
+      "polearm"
+    ],
+    "derive": {
+      "mastery": {
+        "field": "mastery",
+        "scale": 5
+      },
+      "acc": {
+        "field": "x"
+      }
+    }
+  },
+  {
+    "id": "21120001",
+    "type": "skill",
+    "name": "하이 마스터리",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 30,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21120001.png",
+    "weaponTypes": [
+      "polearm"
+    ],
+    "derive": {
+      "mastery": {
+        "field": "mastery",
+        "scale": 5,
+        "offset": -50
+      },
+      "pad": {
+        "field": "x"
+      }
+    }
+  },
+  {
+    "id": "21000000",
+    "type": "skill",
+    "name": "콤보 어빌리티",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 10,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21000000.png",
+    "note": "콤보 최대 중첩 가정",
+    "derive": {
+      "pad": {
+        "field": "x",
+        "mulField": "y"
+      },
+      "pdef": {
+        "field": "x",
+        "mulField": "z"
+      },
+      "mdef": {
+        "field": "x",
+        "mulField": "z"
+      }
+    }
+  },
+  {
+    "id": "21110000",
+    "type": "skill",
+    "name": "콤보 크리티컬",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 20,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21110000.png",
+    "note": "콤보 최대 중첩 가정",
+    "derive": {
+      "criticalP": {
+        "field": "x",
+        "mulField": "y"
+      },
+      "criticalDamage": {
+        "field": "x",
+        "mulField": "damage"
+      }
+    }
+  },
+  {
+    "id": "21120004",
+    "type": "skill",
+    "name": "하이 디펜스",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 30,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21120004.png",
+    "derive": {
+      "damageReduce": {
+        "field": "x",
+        "scale": -0.1,
+        "offset": 100
+      }
+    }
+  },
+  {
+    "id": "21111005",
+    "type": "skill",
+    "name": "스노우 차지",
+    "scope": "personal",
+    "mode": "passive",
+    "masterLevel": 20,
+    "jobs": [
+      "aran"
+    ],
+    "icon": "/skill-icons/21111005.png",
+    "note": "얼음 속성 부여",
+    "derive": {}
   }
 ]

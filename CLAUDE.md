@@ -58,6 +58,7 @@ yarn tsx scripts/transferSkillSmoke.ts # 전이 스킬(체인 라이트닝·에�
 yarn tsx scripts/capsuleSkillSmoke.ts  # 캡슐 스킬(파이어 버너·쿨링 이펙트) 캡슐/불릿 항목·배율·속성강화 패시브
 yarn tsx scripts/healSmoke.ts          # 힐 회복량 공식·대상 수 1~6·저장/복원
 yarn tsx scripts/finishAttackSmoke.ts  # 블로우 + 피니쉬 어택 연계·단독 항목·시전 합치기·기본 공격력·실측 대조
+yarn tsx scripts/aranSmoke.ts          # 아란 직업 규칙·공격 목록·폴암 게이팅·콤보 중첩 패시브(mulField)·하이 디펜스/콤보 배리어
 ```
 
 변경 후에는 최소한 `yarn typecheck`를 돌린다.
