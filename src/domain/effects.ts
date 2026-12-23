@@ -90,6 +90,8 @@ export type EffectId =
   | 'eva_botf'
   | 'hpP_botf'
   | 'mpP_botf'
+  // 버서크 — 켜져 있으면 최대 HP가 절반(최종 HP의 50%). 1이면 적용
+  | 'hpHalve'
   // 버닝(버닝 서버 전용) — 항상 중첩되는 독립 보너스
   | 'pad_burning'
   | 'mad_burning'
@@ -193,6 +195,7 @@ export const EFFECTS: Record<EffectId, EffectDef> = {
   acc_botf: { id: 'acc_botf', label: '명중률', category: 'offense', unit: 'flat', appliesToItem: false },
   eva_botf: { id: 'eva_botf', label: '회피율', category: 'defense', unit: 'flat', appliesToItem: false },
   hpP_botf: { id: 'hpP_botf', label: 'HP%', category: 'resource', unit: 'percent', appliesToItem: false },
+  hpHalve: { id: 'hpHalve', label: '최대 HP 절반', category: 'resource', unit: 'flat', appliesToItem: false },
   mpP_botf: { id: 'mpP_botf', label: 'MP%', category: 'resource', unit: 'percent', appliesToItem: false },
 
   // ── 버닝(버닝 서버 전용) — 항상 중첩되는 독립 보너스 ──
