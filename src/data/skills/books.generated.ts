@@ -56,6 +56,10 @@ import b1411 from './skillbooks/1411.json'
 import b1500 from './skillbooks/1500.json'
 import b1510 from './skillbooks/1510.json'
 import b1511 from './skillbooks/1511.json'
+import b2100 from './skillbooks/2100.json'
+import b2110 from './skillbooks/2110.json'
+import b2111 from './skillbooks/2111.json'
+import b2112 from './skillbooks/2112.json'
 import b3200 from './skillbooks/3200.json'
 import b3210 from './skillbooks/3210.json'
 import b3211 from './skillbooks/3211.json'
@@ -119,6 +123,10 @@ export const SKILLBOOKS: Record<number, IJobSkillBook> = {
   1500: b1500 as unknown as IJobSkillBook,
   1510: b1510 as unknown as IJobSkillBook,
   1511: b1511 as unknown as IJobSkillBook,
+  2100: b2100 as unknown as IJobSkillBook,
+  2110: b2110 as unknown as IJobSkillBook,
+  2111: b2111 as unknown as IJobSkillBook,
+  2112: b2112 as unknown as IJobSkillBook,
   3200: b3200 as unknown as IJobSkillBook,
   3210: b3210 as unknown as IJobSkillBook,
   3211: b3211 as unknown as IJobSkillBook,

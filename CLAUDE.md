@@ -259,6 +259,9 @@ id가 먼저 존재해야 하기 때문.
 - `convertV1.mjs` — v1 레포 아이템 → `src/data/catalog/<slot>.json`
 - `buildScrolls.mjs` — maplestory.io → `src/data/scrolls.json`
 - `importSkills.mjs` — ms-skill-simulator → `src/data/skills/skillbooks/`, 아이콘은 `public/skill-icons/`로 분리
+- `importSkillbooksFromApi.mjs` — 상류에 아직 없는 직업의 스킬북을 maplestory.io에서 직접 받는다
+  (`<region> <version> <code...> --write`, 없으면 드라이런). 아란(2100~2112)은 최초 버전인 GMS v77로 받았다.
+  상류에 들어오면 `importSkills.mjs`로 갈아탄다
 - `skillbookUpstreamDiff.mjs` — 스킬북이 상류(ms-skill-simulator)와 어긋난 곳 탐지. 읽기 전용이고
   형제 디렉토리에 상류 레포가 있어야 한다. 상류를 일부러 안 따르는 건 스크립트 안
   `EXPECTED_DIVERGENCE`에 사유와 함께 적는다(현재 파이어 샷 설명 문구 1건뿐)
