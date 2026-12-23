@@ -350,6 +350,53 @@ function ShareCard({ cardRef }: { cardRef: Ref<HTMLDivElement> }) {
   )
 }
 
+async function fetchAsDataUrl(src: string, cache?: RequestCache): Promise<string> {
+  const res = await fetch(src, { mode: 'cors', cache })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const b = await res.blob()
+  return new Promise<string>((resolve, reject) => {
+    const fr = new FileReader()
+    fr.onload = () => resolve(String(fr.result))
+    fr.onerror = () => reject(fr.error)
+    fr.readAsDataURL(b)
+  })
+}
+
+/** crossOrigin 이미지로 다시 받아 캔버스로 data URL을 만든다 (fetch가 막힐 때의 마지막 수단) */
+function canvasDataUrl(src: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const im = new Image()
+    im.crossOrigin = 'anonymous'
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas')
+        c.width = im.naturalWidth
+        c.height = im.naturalHeight
+        c.getContext('2d')?.drawImage(im, 0, 0)
+        resolve(c.toDataURL('image/png'))
+      } catch (e) { reject(e) }
+    }
+    im.onerror = () => reject(new Error('icon load'))
+    im.src = src
+  })
+}
+
+/**
+ * 아이콘 URL → data URL. 한 번 실패했다고 아이콘이 통째로 빠지지 않게 단계별로 재시도한다:
+ * 기본 fetch → 캐시 무시 재요청(비-CORS로 캐시된 응답이 걸리는 경우) → 캔버스 변환.
+ */
+async function iconToDataUrl(src: string): Promise<string> {
+  try {
+    return await fetchAsDataUrl(src)
+  } catch {
+    try {
+      return await fetchAsDataUrl(src, 'reload')
+    } catch {
+      return canvasDataUrl(src)
+    }
+  }
+}
+
 /**
  * 카드 노드 → PNG Blob (선명도를 위해 2배 해상도).
  * 카드는 시스템 글꼴만 쓰므로 웹폰트 임베드(스타일시트 전체 순회라 느리다)는 건너뛴다.
@@ -369,15 +416,7 @@ async function renderCard(node: HTMLElement): Promise<Blob> {
     const src = img.src
     if (!src || src.startsWith('data:')) return
     try {
-      const res = await fetch(src, { mode: 'cors' })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const fr = new FileReader()
-        fr.onload = () => resolve(String(fr.result))
-        fr.onerror = () => reject(fr.error)
-        const blobPromise = res.blob()
-        blobPromise.then((b) => fr.readAsDataURL(b), reject)
-      })
+      const dataUrl = await iconToDataUrl(src)
       img.src = dataUrl
       restore.push(() => { img.src = src })
       await img.decode().catch(() => undefined)
