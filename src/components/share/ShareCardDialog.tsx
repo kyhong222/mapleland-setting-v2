@@ -361,10 +361,54 @@ async function renderCard(node: HTMLElement): Promise<Blob> {
     await new Promise((r) => setTimeout(r, 50))
   }
   await Promise.all([...node.querySelectorAll('img')].map((img) => img.decode().catch(() => undefined)))
-  const blob = await toBlob(node, { pixelRatio: 2, skipFonts: true })
-  if (!blob) throw new Error('이미지 생성 실패')
-  return blob
+  // 외부 아이콘을 캡처 전에 data URL로 바꿔 둔다 — html-to-image가 캡처 중에 직접 받다가
+  // 실패(img error 이벤트)하면 카드 전체가 실패하던 문제 방어. 바꾸지 못한 아이콘은 failed에 모은다.
+  const restore: Array<() => void> = []
+  const failed = new Set<Element>()
+  await Promise.all([...node.querySelectorAll('img')].map(async (img) => {
+    const src = img.src
+    if (!src || src.startsWith('data:')) return
+    try {
+      const res = await fetch(src, { mode: 'cors' })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const fr = new FileReader()
+        fr.onload = () => resolve(String(fr.result))
+        fr.onerror = () => reject(fr.error)
+        const blobPromise = res.blob()
+        blobPromise.then((b) => fr.readAsDataURL(b), reject)
+      })
+      img.src = dataUrl
+      restore.push(() => { img.src = src })
+      await img.decode().catch(() => undefined)
+    } catch (e) {
+      console.warn('[공유 카드] 아이콘 선로딩 실패', src, e)
+      failed.add(img)
+    }
+  }))
+  try {
+    try {
+      const blob = await toBlob(node, { pixelRatio: 2, skipFonts: true, imagePlaceholder: TRANSPARENT_PX })
+      if (blob) return blob
+    } catch (e) {
+      console.warn('[공유 카드] 캡처 실패 — 불러오지 못한 아이콘을 빼고 재시도', e)
+    }
+    // 폴백: 선로딩에 실패한 아이콘은 빼고, 해상도도 낮춰 다시 찍는다(아이콘 한두 칸이 비어도 카드는 나온다)
+    const blob = await toBlob(node, {
+      pixelRatio: 1,
+      skipFonts: true,
+      imagePlaceholder: TRANSPARENT_PX,
+      filter: (n) => !failed.has(n as Element),
+    })
+    if (!blob) throw new Error('이미지 생성 실패')
+    return blob
+  } finally {
+    restore.forEach((fn) => fn())
+  }
 }
+
+/** 불러오지 못한 이미지 자리에 쓰는 투명 1px GIF */
+const TRANSPARENT_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 function downloadBlob(blob: Blob) {
   const url = URL.createObjectURL(blob)
