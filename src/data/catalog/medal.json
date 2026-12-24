@@ -405,5 +405,74 @@
     "reqLevel": 10,
     "iconUrl": "https://maplestory.io/api/GMS/83/item/1142136/icon",
     "tuc": 0
+  },
+  {
+    "id": 1142129,
+    "name": "깨어난 아란",
+    "slot": "medal",
+    "effects": {
+      "hp": 50,
+      "mp": 50
+    },
+    "reqLevel": 10,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142129/icon",
+    "tuc": 0
+  },
+  {
+    "id": 1142130,
+    "name": "기억속의 아란",
+    "slot": "medal",
+    "effects": {
+      "hp": 100,
+      "mp": 100
+    },
+    "reqLevel": 30,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142130/icon",
+    "tuc": 0
+  },
+  {
+    "id": 1142131,
+    "name": "시련속의 아란",
+    "slot": "medal",
+    "effects": {
+      "STR": 1,
+      "DEX": 1,
+      "INT": 1,
+      "LUK": 1,
+      "hp": 150,
+      "mp": 150
+    },
+    "reqLevel": 70,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142131/icon",
+    "tuc": 0
+  },
+  {
+    "id": 1142132,
+    "name": "희망속의 아란",
+    "slot": "medal",
+    "effects": {
+      "STR": 2,
+      "DEX": 2,
+      "INT": 2,
+      "LUK": 2,
+      "hp": 200,
+      "mp": 200
+    },
+    "reqLevel": 120,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142132/icon",
+    "tuc": 0
+  },
+  {
+    "id": 1142133,
+    "name": "영웅 아란",
+    "slot": "medal",
+    "effects": {
+      "pad": 3,
+      "acc": 5,
+      "hp": 50
+    },
+    "reqLevel": 200,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142133/icon",
+    "tuc": 0
   }
 ]
