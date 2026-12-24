@@ -478,6 +478,20 @@
     "reqStr": 15
   },
   {
+    "id": 1442004,
+    "name": "지저분한 대걸레",
+    "slot": "weapon",
+    "effects": {
+      "pad": 47,
+      "attackSpeed": 8
+    },
+    "reqLevel": 25,
+    "weaponType": "polearm",
+    "iconUrl": "https://maplestory.io/api/GMS/200/item/1442004/icon",
+    "tuc": 7,
+    "reqStr": 25
+  },
+  {
     "id": 1452003,
     "name": "합금 활",
     "slot": "weapon",
