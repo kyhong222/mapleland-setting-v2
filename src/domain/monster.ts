@@ -145,8 +145,15 @@ const NEO_TOKYO_MOB_RANGES: ReadonlyArray<readonly [number, number]> = [
  */
 const MOB_API_NINJA_CASTLE = 'https://maplestory.io/api/gms/95'
 
+/**
+ * 황금사원 몹(사나운 원숭이~돌 도깨비, 9500383~9500389)은 gms/82에 없다(아이콘 404).
+ * GMS 첫 수록이 86이라 리마스터 전인 87을 쓴다.
+ */
+const MOB_API_GOLDEN_TEMPLE = 'https://maplestory.io/api/gms/87'
+
 function mobApiFor(id: number): string {
   if (id >= 8800100 && id <= 8800116) return MOB_API_LATE
+  if (id >= 9500383 && id <= 9500389) return MOB_API_GOLDEN_TEMPLE
   if (id >= 9400400 && id <= 9400410) return MOB_API_NINJA_CASTLE
   if (NEO_TOKYO_MOB_RANGES.some(([min, max]) => id >= min && id <= max)) return MOB_API_NEO_TOKYO
   return MOB_API

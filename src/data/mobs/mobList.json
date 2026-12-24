@@ -6102,5 +6102,75 @@
     "foundAt": [
       "행복한 마을"
     ]
+  },
+  {
+    "id": 9500383,
+    "name": "Wild Monkey",
+    "koreanName": "사나운 원숭이",
+    "level": 15,
+    "isBoss": false,
+    "foundAt": [
+      "황금사원"
+    ]
+  },
+  {
+    "id": 9500384,
+    "name": "Mama Monkey",
+    "koreanName": "어미 원숭이",
+    "level": 21,
+    "isBoss": false,
+    "foundAt": [
+      "황금사원"
+    ]
+  },
+  {
+    "id": 9500385,
+    "name": "White Baby Monkey",
+    "koreanName": "흰털 아기 원숭이",
+    "level": 27,
+    "isBoss": false,
+    "foundAt": [
+      "황금사원"
+    ]
+  },
+  {
+    "id": 9500386,
+    "name": "White Mama Monkey",
+    "koreanName": "흰털 어미 원숭이",
+    "level": 34,
+    "isBoss": false,
+    "foundAt": [
+      "황금사원"
+    ]
+  },
+  {
+    "id": 9500387,
+    "name": "Blue Goblin",
+    "koreanName": "파란 도깨비",
+    "level": 43,
+    "isBoss": false,
+    "foundAt": [
+      "황금사원"
+    ]
+  },
+  {
+    "id": 9500388,
+    "name": "Red Goblin",
+    "koreanName": "빨간 도깨비",
+    "level": 54,
+    "isBoss": false,
+    "foundAt": [
+      "황금사원"
+    ]
+  },
+  {
+    "id": 9500389,
+    "name": "Strong Stone Goblin",
+    "koreanName": "돌 도깨비",
+    "level": 66,
+    "isBoss": false,
+    "foundAt": [
+      "황금사원"
+    ]
   }
 ]
