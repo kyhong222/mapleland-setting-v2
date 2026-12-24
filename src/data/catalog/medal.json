@@ -363,5 +363,47 @@
     },
     "iconUrl": "https://maplestory.io/api/GMS/200/item/1142032/icon",
     "tuc": 0
+  },
+  {
+    "id": 1142134,
+    "name": "콤보 매니아의 훈장",
+    "slot": "medal",
+    "effects": {
+      "acc": 2
+    },
+    "reqLevel": 10,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142134/icon",
+    "tuc": 0
+  },
+  {
+    "id": 1142135,
+    "name": "콤보의 달인의 훈장",
+    "slot": "medal",
+    "effects": {
+      "STR": 1,
+      "DEX": 1,
+      "INT": 1,
+      "LUK": 1,
+      "acc": 3
+    },
+    "reqLevel": 10,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142135/icon",
+    "tuc": 0
+  },
+  {
+    "id": 1142136,
+    "name": "콤보왕의 훈장",
+    "slot": "medal",
+    "effects": {
+      "STR": 2,
+      "DEX": 2,
+      "INT": 2,
+      "LUK": 2,
+      "hp": 50,
+      "acc": 5
+    },
+    "reqLevel": 10,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1142136/icon",
+    "tuc": 0
   }
 ]

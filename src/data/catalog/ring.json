@@ -136,5 +136,14 @@
     "effects": { "STR": 3, "DEX": 3, "INT": 3, "LUK": 3, "mp": 60 },
     "iconUrl": "https://maplestory.io/api/GMS/200/item/1112311/icon",
     "tuc": 0
+  },
+  {
+    "id": 1112405,
+    "name": "리린의 반지",
+    "slot": "ring",
+    "effects": { "STR": 3, "DEX": 3, "INT": 3, "LUK": 3, "hp": 30, "mp": 30, "pad": 1, "mad": 4 },
+    "reqLevel": 10,
+    "iconUrl": "https://maplestory.io/api/GMS/83/item/1112405/icon",
+    "tuc": 0
   }
 ]
