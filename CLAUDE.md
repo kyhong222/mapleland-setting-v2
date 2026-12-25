@@ -263,10 +263,11 @@ id가 먼저 존재해야 하기 때문.
 - `importSkills.mjs` — ms-skill-simulator → `src/data/skills/skillbooks/`, 아이콘은 `public/skill-icons/`로 분리
 - `importSkillbooksFromApi.mjs` — 상류에 아직 없는 직업의 스킬북을 maplestory.io에서 직접 받는다
   (`<region> <version> <code...> --write`, 없으면 드라이런). 아란(2100~2112)도 처음엔 이걸로 GMS v77에서 받았다가 상류에 들어와 갈아탔다.
+  ⚠ 지금 아란 수치는 상류(v77)가 아니라 GMS v83 기준이다 — `importSkills.mjs`로 다시 받으면 되돌아간다(docs/aran.md §2)
   상류에 들어오면 `importSkills.mjs`로 갈아탄다
 - `skillbookUpstreamDiff.mjs` — 스킬북이 상류(ms-skill-simulator)와 어긋난 곳 탐지. 읽기 전용이고
   형제 디렉토리에 상류 레포가 있어야 한다. 상류를 일부러 안 따르는 건 스크립트 안
-  `EXPECTED_DIVERGENCE`에 사유와 함께 적는다(현재 파이어 샷 설명 문구 1건뿐)
+  `EXPECTED_DIVERGENCE`에 사유와 함께 적는다(파이어 샷 설명 문구, 에너지 버스터 `prop`, 아란 8종)
 - `refreshReq.mjs` / `patchMissingTuc.mjs` / `fetch*.mjs` — 카탈로그 요구치·업횟·신규 아이템 보강
 - `migrateBuffDerive.mjs` — 버프 `effectsByLevel` → `derive` 전환. 이미 끝난 마이그레이션이라
   다시 돌릴 일은 없지만, 파생 규칙을 어떻게 뽑았는지 근거가 남아 있다.
@@ -285,6 +286,7 @@ id가 먼저 존재해야 하기 때문.
   추정 절차와 검증 · 후딜(spamming/delay) 분리 목록 · DPM 미산출 목록 · 결정 이력.
   `src/data/attackSpeed.ts`가 이 문서를 §번호로 참조한다.
 - [docs/plan.md](docs/plan.md) — 세부스탯/몬스터/공격력/성장템/시그너스/피격데미지/방컷 기획 확정본.
+- [docs/aran.md](docs/aran.md) — 아란 스킬의 메랜 변경점과 원작 버전 대조, 스킬북 기준 버전(GMS v83)의 근거. 메랜 변경점은 스킬북 미반영.
 - [docs/feedback.md](docs/feedback.md) — 문의하기(계정 기반) 확정본. 문의/답변 스키마·RLS,
   대문 공개 규칙, 어드민 화면, 디스코드 봇(접수 DM · 디스코드에서 답변). `src/data/cloud/feedback.ts`가 이 문서를 §번호로 참조한다.
 - [docs/cloud-sync.md](docs/cloud-sync.md) — 디스코드 로그인/계정 동기화 확정본. Supabase 스키마·RLS,

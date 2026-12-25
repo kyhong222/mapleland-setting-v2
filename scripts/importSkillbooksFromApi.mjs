@@ -15,7 +15,8 @@
  * --write 없이는 드라이런(받은 스킬 목록만 출력). --write면 스킬북·아이콘을 쓰고
  * books.generated.ts를 skillbooks/ 디렉토리 기준으로 다시 만든다.
  *
- * 아란은 GMS v77이 최초 버전이라 v77로 받았다(v76엔 직업 자체가 없음).
+ * 아란은 GMS v77이 최초 버전이라 v77로 받았다(v76엔 직업 자체가 없음). 이후 수치만 v83으로 옮겼다 —
+ * v77의 트리플 스윙이 메랜 실측과 달라서다(docs/aran.md §2).
  * v80에서 컴뱃 스텝 수치·설명 언어(한국어→영어)가 바뀌는데, v77~79 설명은 KMS 원문 한국어다.
  */
 import { readdir, writeFile, mkdir } from 'node:fs/promises'

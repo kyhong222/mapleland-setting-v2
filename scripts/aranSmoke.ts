@@ -5,8 +5,9 @@
  *
  * 기대값: OK만 출력. FAIL이 하나라도 있으면 아란 배선이 깨진 것.
  *
- * 스킬북은 상류(ms-skill-simulator)가 GMS v77(아란 최초 버전)에서 만든 것을 받았고, 버프 해석은
- * maplearchive.app의 GMS v77 레벨별 설명 문구와 대조했다(아래 각 기대값 주석).
+ * 스킬북 수치는 GMS v83 기준이다(v77로 시작했다가 메랜 실측과 달라 옮김 — docs/aran.md §2).
+ * 버프 해석은 maplearchive.app의 GMS v77 레벨별 설명 문구와 대조했다(아래 각 기대값 주석).
+ * 여기 나오는 버프 수치는 v77과 v83이 같다.
  *
  * 확인하는 것:
  *  §1 직업 규칙 — 영웅 계열, 전사 10레벨 전직, AP는 모험가와 같다
@@ -93,13 +94,15 @@ const sw = (id: number, on: Record<string, number>) => {
   const u = swingUpgradeFor(id, on)
   return u ? [u.upgradeId, u.damage, u.attackCount] : null
 }
-// GMS v77 숨김 스킬 값(풀 스윙 - 더블 1:72%×2 / M:110%×2, 트리플 M:260%×1 · 오버 스윙 M: 170%×2 / 190%×2)
+// 메랜 실측: 트리플 스윙 3레벨 199%, 4레벨 202% — 이 값이 깨지면 스킬북이 v77로 되돌아간 것
+expect('트리플 스윙 3·4·20레벨 데미지', [3, 4, 20].map((lv) => skillNum(skillPropsAtLevel(findSkillById(TRIPLE)!, lv), 'damage')), [199, 202, 250])
+// GMS v83 숨김 스킬 값(풀 스윙 - 더블 1:72%×2 / M:110%×2, 트리플 M:350%×1 · 오버 스윙 M: 170%×2 / 240%×2)
 expect('강화 없음 → 대체 없음', [sw(DOUBLE, {}), sw(TRIPLE, {})], [null, null])
 expect('풀 스윙 1 → 더블 72%×2', sw(DOUBLE, { [FULL_SWING]: 1 }), [21110002, 72, 2])
-expect('풀 스윙 20 → 더블 110%×2 · 트리플 260%×1', [sw(DOUBLE, { [FULL_SWING]: 20 }), sw(TRIPLE, { [FULL_SWING]: 20 })], [[21110002, 110, 2], [21110002, 260, 1]])
-expect('오버 스윙 우선 → 더블 170%×2 · 트리플 190%×2',
+expect('풀 스윙 20 → 더블 110%×2 · 트리플 350%×1', [sw(DOUBLE, { [FULL_SWING]: 20 }), sw(TRIPLE, { [FULL_SWING]: 20 })], [[21110002, 110, 2], [21110002, 350, 1]])
+expect('오버 스윙 우선 → 더블 170%×2 · 트리플 240%×2',
   [sw(DOUBLE, { [FULL_SWING]: 20, [OVER_SWING]: 30 }), sw(TRIPLE, { [FULL_SWING]: 20, [OVER_SWING]: 30 })],
-  [[21120002, 170, 2], [21120002, 190, 2]])
+  [[21120002, 170, 2], [21120002, 240, 2]])
 expect('다른 공격은 대체 안 함 (파이널 차지)', sw(21100002, { [OVER_SWING]: 30 }), null)
 expect('풀/오버 스윙 토글은 효과표가 비어 있다 (계산은 n방컷에서)', [FULL_SWING, OVER_SWING].map((id) => (getBuff(id) as SkillBuff).effectsByLevel.length), [20, 30])
 expect('오버 스윙 → 풀 스윙 20 고정', (getBuff(OVER_SWING) as SkillBuff).pins, { id: FULL_SWING, level: 20 })
