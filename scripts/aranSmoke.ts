@@ -126,13 +126,13 @@ console.log('\n── 중첩형 패시브 ──')
 // GMS v77 설명: 콤보 어빌리티 "공격력 1, 물리방어력 5, 마법방어력 5 만큼 최대 x회 증가"
 const ability = activeBuffEffects(ctx({ [COMBO_ABILITY]: 10 }, {}, 'spear'))
 expect('콤보 어빌리티 10 → 공 10 / 물방 50 / 마방 50', [ability.pad, ability.pdef, ability.mdef], [10, 50, 50])
-// GMS v77 설명: 콤보 크리티컬 M "크리티컬 데미지 10%, 확률 6%씩 최대 10회 증가"
+// 메랜 변경값(docs/aran.md §1): 콤보 크리티컬 M "크리티컬 데미지 7%, 확률 5%씩 최대 10회 증가"
 const crit = activeBuffEffects(ctx({ [COMBO_CRITICAL]: 20 }, {}, 'spear'))
-expect('콤보 크리티컬 20 → 확률 60% / 크리 데미지 +100%', [crit.criticalP, crit.criticalDamage], [60, 100])
-expect('콤보 크리티컬 5 → 확률 2%×3 / 데미지 3%×3', (() => {
+expect('콤보 크리티컬 20 → 확률 50% / 크리 데미지 +70%', [crit.criticalP, crit.criticalDamage], [50, 70])
+expect('콤보 크리티컬 5 → 확률 1%×3 / 데미지 2%×3', (() => {
   const e = activeBuffEffects(ctx({ [COMBO_CRITICAL]: 5 }, {}, 'spear'))
   return [e.criticalP, e.criticalDamage]
-})(), [6, 9])
+})(), [3, 6])
 // mulField 파생이 전 레벨에서 스킬북 곱과 같은지 (스킬북이 바뀌어도 따라가는지)
 const mulOk = (buffId: string, effect: 'pad' | 'pdef' | 'criticalP' | 'criticalDamage', a: string, b: string) => {
   const buff = getBuff(buffId) as SkillBuff
@@ -149,12 +149,12 @@ const stacked = (n: number | undefined, abilityLv = 10, critLv = 20) => {
   const e = activeBuffEffects(ctx({ [COMBO_ABILITY]: abilityLv, [COMBO_CRITICAL]: critLv }, {}, 'spear', n === undefined ? {} : { aranCombo: n }))
   return [e.pad, e.pdef, e.criticalP, e.criticalDamage]
 }
-expect('중첩 미설정 = 최대 중첩', stacked(undefined), [10, 50, 60, 100])
-expect('콤보 5중첩 → 공 5·물방 25·크리 30%·크뎀 +50%', stacked(5), [5, 25, 30, 50])
-expect('1중첩 미만(예전에 저장된 0)은 1중첩 = 콤보 10', stacked(0), [1, 5, 6, 10])
-expect('최대보다 크게 정하면 최대로 잘림', stacked(15), [10, 50, 60, 100])
-// 콤보 크리티컬 5레벨은 최대 3중첩(확률 2%·데미지 3%씩) — 5중첩을 정해도 3중첩
-expect('레벨별 최대 중첩으로 잘림 (크리티컬 5 → 3중첩)', stacked(5, 10, 5).slice(2), [6, 9])
+expect('중첩 미설정 = 최대 중첩', stacked(undefined), [10, 50, 50, 70])
+expect('콤보 5중첩 → 공 5·물방 25·크리 25%·크뎀 +35%', stacked(5), [5, 25, 25, 35])
+expect('1중첩 미만(예전에 저장된 0)은 1중첩 = 콤보 10', stacked(0), [1, 5, 5, 7])
+expect('최대보다 크게 정하면 최대로 잘림', stacked(15), [10, 50, 50, 70])
+// 콤보 크리티컬 5레벨은 최대 3중첩(확률 1%·데미지 2%씩) — 5중첩을 정해도 3중첩
+expect('레벨별 최대 중첩으로 잘림 (크리티컬 5 → 3중첩)', stacked(5, 10, 5).slice(2), [3, 6])
 expect('프리즈 스탠딩 30 → 스탠스 90%', activeBuffEffects(ctx({}, { [FREEZE_STANDING]: 30 }, 'spear')).stanceP, 90)
 
 // ── §5 피격 감소 ─────────────────────────────────────────────────
