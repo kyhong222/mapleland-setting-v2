@@ -485,12 +485,8 @@ function BuffRow({ buff, onOpen }: { buff: Buff; onOpen: (b: Buff) => void }) {
   const shieldOk = !requiresShield || equippedHasShield(equipped, invItems)
   const active = level !== undefined && reqActive && shieldOk
   const shownLevel = Math.min(active ? (level as number) : remembered ?? defaultBuffLevel(buff, jobId), effectiveMasterLevel(buff, jobId))
-  // 중첩형(아란 콤보)은 정한 중첩 수만큼만 — 캡션에 중첩 수를 붙인다
+  // 중첩형(아란 콤보)은 정한 중첩 수만큼만 (콤보 수는 위의 StackCountRow에 있다)
   const eff = buffEffectsWithStacks(buff, shownLevel, buffStacks)
-  const stackN = effectiveStacks(buff, shownLevel, buffStacks)
-  const stackText = stackN !== null && buff.type === 'skill' && buff.stacks
-    ? `${buff.stacks.counter} ${stackN}/${maxStacksAtLevel(buff, shownLevel)}중첩`
-    : null
   const comboText = comboEffectText(buff, activeBuffs, jobId)
   // 어드밴스드 차지: 차지 블로우 계수 강화 설명
   const advText = buff.id === '1220010' ? advChargeCaption(shownLevel) : null
@@ -501,7 +497,7 @@ function BuffRow({ buff, onOpen }: { buff: Buff; onOpen: (b: Buff) => void }) {
   const ebText = buff.id === ELEMENTAL_BOOST_BUFF_ID ? elementalBoostCaption(shownLevel) : null
   const mgText = magicGuardCaption(buff, shownLevel)
   const lcText = skillChargeCaption(buff, shownLevel, eff)
-  const effText = [formatEffects(eff), stackText].filter(Boolean).join(' · ')
+  const effText = formatEffects(eff)
   // note는 보조 안내문 — 효과가 있으면 뒤에 덧붙이고(스턴 마스터리의 적용 범위 안내),
   // 효과가 없으면 단독 표시(미구현 스킬 표기)
   const noteText = buff.note ? (effText ? `${effText} · ${buff.note}` : buff.note) : null
