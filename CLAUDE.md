@@ -61,6 +61,7 @@ yarn tsx scripts/finishAttackSmoke.ts  # 블로우 + 피니쉬 어택 연계·�
 yarn tsx scripts/aranSmoke.ts          # 아란 직업 규칙·공격 목록·계수 5.0·폴암 게이팅·콤보 중첩(mulField·buffStacks)·풀/오버 스윙 대체·고정(pins)·하이 디펜스/콤보 배리어
 yarn tsx scripts/targetShareSmoke.ts   # 아란 다수 타겟 분산 배율·대상 스킬·상한·저장/복원
 yarn tsx scripts/basicAttackSmoke.ts   # 전 직업 기본 공격(아대 일반식·마법사 STR·공속 곡선) + 아란 스윙 연계
+yarn tsx scripts/hitRateSmoke.ts       # 물리/마법 명중확률·필요 명중률(메랜 제보 2건 대조)
 ```
 
 변경 후에는 최소한 `yarn typecheck`를 돌린다.

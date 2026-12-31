@@ -8,7 +8,7 @@ import Chip from '@mui/material/Chip'
 import Tooltip from '@mui/material/Tooltip'
 import { inkOnDark } from '../../theme'
 import CollapsiblePanel from '../common/CollapsiblePanel'
-import InfoTip, { InfoTitle, Formula, InfoWarn } from '../common/InfoTip'
+import InfoTip, { InfoTitle, Formula } from '../common/InfoTip'
 import MonsterIcon from '../monster/MonsterIcon'
 import MonsterSelectDialog from '../monster/MonsterSelectDialog'
 import { useMonsterStore } from '../../store/monsterStore'
@@ -75,18 +75,15 @@ function StatLine({
   )
 }
 
-/** 필요 마법명중률 설명 (공식 + 25레벨 차 불가 사유) */
+/** 필요 마법명중률 설명 */
 const REQ_MACC_HELP = (
   <>
     <InfoTitle>필요 마법명중률 (100% 명중 기준)</InfoTitle>
-    <Formula>⌈(몬스터 회피 + 1) ÷ (1 + 0.0415 × (캐릭터레벨 − 몬스터레벨))⌉</Formula>
+    <Formula>⌈몬스터 회피 × (51 + 2 × D) ÷ 50⌉</Formula>
     <Box>
       마법 명중확률을 100%로 만드는 데 필요한 마법명중치입니다.
+      D = max(0, 몬스터레벨 − 캐릭터레벨). 캐릭터가 더 높아도 필요치는 줄지 않습니다.
     </Box>
-    <InfoWarn>
-      몬스터가 캐릭터보다 <b>25레벨 이상 높으면</b> 레벨 보정값(1 + 0.0415 × 레벨차)이 0 이하가 되어,
-      마법명중을 아무리 올려도 100% 명중이 불가능합니다 → <b>불가</b>
-    </InfoWarn>
   </>
 )
 
@@ -94,7 +91,7 @@ const REQ_MACC_HELP = (
 const REQ_ACC_HELP = (
   <>
     <InfoTitle>필요 명중률 (100% 명중 기준)</InfoTitle>
-    <Formula>2 × (11/6 + 0.07 × D) × 몬스터 회피</Formula>
+    <Formula>⌈몬스터 회피 × (255 + 10 × D) ÷ 70⌉</Formula>
     <Box>D = max(0, 몬스터레벨 − 캐릭터레벨). 몬스터가 높을수록 필요 명중치가 커집니다.</Box>
   </>
 )
@@ -102,16 +99,22 @@ const REQ_ACC_HELP = (
 const HIT_MAGIC_HELP = (
   <>
     <InfoTitle>마법 명중확률</InfoTitle>
-    <Formula>마법명중 ÷ (몬스터 회피 + 1) × (1 + 0.0415 × (캐릭터레벨 − 몬스터레벨))</Formula>
-    <Box>0~100%로 제한됩니다.</Box>
+    <Formula>(1.2 × s − 몬스터 회피) ÷ (0.7 × s)</Formula>
+    <Box>
+      s = 마법명중 × 500 ÷ (255 + 10 × D), D = max(0, 몬스터레벨 − 캐릭터레벨).
+      s의 0.5~1.2배 난수가 몬스터 회피 이상이면 명중합니다. 0~100%로 제한됩니다.
+    </Box>
   </>
 )
 
 const HIT_PHYS_HELP = (
   <>
     <InfoTitle>명중확률</InfoTitle>
-    <Formula>명중치 ÷ ((11/6 + 0.07 × D) × 몬스터 회피) − 1</Formula>
-    <Box>D = max(0, 몬스터레벨 − 캐릭터레벨). 0~100%로 제한됩니다.</Box>
+    <Formula>(1.3 × s − 몬스터 회피) ÷ (0.6 × s)</Formula>
+    <Box>
+      s = 명중치 × 100 ÷ (255 + 10 × D), D = max(0, 몬스터레벨 − 캐릭터레벨).
+      s의 0.7~1.3배 난수가 몬스터 회피 이상이면 명중합니다. 0~100%로 제한됩니다.
+    </Box>
   </>
 )
 
@@ -209,7 +212,7 @@ function VsPerformance({ result, evadeBadges }: { result: VsMonsterResult | null
         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr', rowGap: 0.25 }}>
           <StatLine
             label={result.isMagician ? '필요 마법명중률' : '필요 명중률'}
-            value={result.requiredAcc === Infinity ? '불가' : result.requiredAcc}
+            value={result.requiredAcc}
             help={result.isMagician ? REQ_MACC_HELP : REQ_ACC_HELP}
           />
           <StatLine
