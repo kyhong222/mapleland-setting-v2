@@ -64,15 +64,16 @@ export interface MotionComponent {
 
 /**
  * 스킬의 라인별 모션 성분. 반환 = 라인 배열, 각 라인 = 성분 배열.
- * null = 미지원(파이널어택 등).
+ * null = 미지원(파이널어택 등). motion을 주면 스킬 id의 규칙 대신 쓴다.
  */
 export function skillMotionLines(
   skillId: number,
   weaponType: WeaponType,
   attackCount: number,
+  motion?: MotionRule,
 ): MotionComponent[][] | null {
   const wc = WEAPON_CONSTANTS[weaponType]
-  const rule = SKILL_MOTION[skillId] ?? { kind: 'general' as const }
+  const rule = motion ?? SKILL_MOTION[skillId] ?? { kind: 'general' as const }
   if (rule.kind === 'unsupported') return null
 
   const stabC = wc.constMin
@@ -165,6 +166,8 @@ export interface CastDamageParams {
   weaponType: WeaponType
   skillId: number
   attackCount: number
+  /** 모션 규칙 덮어쓰기 — 같은 스킬이라도 직업마다 모션이 다를 때 (아란 기본 공격 = 베기 고정) */
+  motion?: MotionRule
   /** 물리: 주/부스탯·총공격력·숙련도 / 마법: 총마력·INT·spellAtk(mad) */
   kind: 'physical' | 'magic'
   primary?: number
@@ -447,7 +450,7 @@ export function computeCast(p: CastDamageParams): CastResult | null {
     const n = Math.max(1, p.attackCount || 1)
     for (let i = 0; i < n; i++) push([motionOf(p.lineBase, 1, postMultOf(i))])
   } else {
-    const lines = skillMotionLines(p.skillId, p.weaponType, p.attackCount)
+    const lines = skillMotionLines(p.skillId, p.weaponType, p.attackCount, p.motion)
     if (!lines) return null
     lines.forEach((comps, lineIdx) => {
       push(comps.map(({ weight, mult }) => motionOf(

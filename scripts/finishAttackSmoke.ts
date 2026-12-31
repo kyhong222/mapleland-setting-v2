@@ -37,11 +37,11 @@ check(nameOf(death) === '데스 블로우 + 피니쉬 어택', `데스 (${nameOf
 check(nameOf(finish) === '피니쉬 블로우 + 피니쉬 어택', `피니쉬 (${nameOf(finish)})`)
 check(list.filter((s) => baseSkillId(s.id) === FINISH_ATTACK_ID).length === 8, '피니쉬 어택 항목은 연계 4개 + 단독 4개')
 check(list.some((s) => s.id === 32001000) && list.some((s) => s.id === 32121002), '블로우 단독 항목은 그대로')
-const order = list.slice(0, 12).map((s) => s.description?.name).join(' / ')
+const order = list.slice(1, 13).map((s) => s.description?.name).join(' / ')
 check(
   order === ['트리플 블로우', '쿼드 블로우', '데스 블로우', '피니쉬 블로우']
     .map((b) => `${b} / ${b} + 피니쉬 어택 / 피니쉬 어택(${b})`).join(' / '),
-  `블로우·연계·단독 12개가 맨 앞 (${list.map((s) => s.description?.name).join(' / ')})`,
+  `블로우·연계·단독 12개가 기본 공격 바로 뒤 (${list.map((s) => s.description?.name).join(' / ')})`,
 )
 for (const [blowId, comboId] of [[32001000, FINISH_ATTACK_ID], [32101000, quad], [32111002, death], [32121002, finish]]) {
   check(list.findIndex((s) => s.id === comboId) === list.findIndex((s) => s.id === blowId) + 1, `${nameOf(comboId)} 는 블로우 바로 아래`)

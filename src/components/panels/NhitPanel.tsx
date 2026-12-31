@@ -30,7 +30,7 @@ import {
 } from '../../domain/attackPower'
 import type { DamageRange } from '../../domain/attackPower'
 import { healRecovery, healTargetMult, HEAL_TARGETS_MIN, HEAL_TARGETS_MAX } from '../../domain/heal'
-import { JOBS } from '../../domain/jobs'
+import { JOBS, basicAttackStats } from '../../domain/jobs'
 import { getMonster } from '../../data/mobs'
 import { effectivePDDamage, elementReaction, formatElements, PHYSICAL_ELEMENT } from '../../domain/monster'
 import type { ElementReaction } from '../../domain/damage'
@@ -42,10 +42,12 @@ import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
   finishAttackSpellAtk, finishAttackComboOf, finishAttackLevelBlowOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
+  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, mainSkillId, basicAttackMotion,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
-import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, chainCasts, SKILL_MOTION } from '../../domain/skillCombat'
+import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, chainCasts } from '../../domain/skillCombat'
+import type { CastResult } from '../../domain/skillCombat'
 import { staffElementMult } from '../../domain/damage'
 import { capDist, chargeFollowUp, convolve, scaleDist } from '../../domain/nhitProb'
 import type { Dist } from '../../domain/nhitProb'
@@ -77,8 +79,10 @@ const SKILL_CHARGES: Record<string, { id: number; element: ChargeElement }> = {
   aran: { id: 21111005, element: 'ice' },          // 스노우 차지
 }
 
-/** 변형 스킬(…(스턴) 등)은 아이콘이 따로 없으므로 원래 스킬 id로 받는다 */
-const skillIconSrc = (id: number) => `/skill-icons/${baseSkillId(id)}.png`
+/** 변형 스킬(…(스턴) 등)·연계 항목은 아이콘이 따로 없으므로 원래 스킬(연계는 마지막 타) id로 받는다 */
+const skillIconSrc = (id: number) => `/skill-icons/${mainSkillId(id)}.png`
+/** 기본 공격 항목인지 ('기본 공격 (스턴)' 포함) — 레벨이 없어 레벨 표기·입력칸을 감춘다 */
+const isBasicAttack = (id: number) => baseSkillId(id) === BASIC_ATTACK_ID
 const hideOnError = (e: SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.visibility = 'hidden' }
 /**
  * 확률 내림 표기 — 정말 확실할 때(부동소수 오차 범위)만 100%, 그 외에는 소수 둘째 자리 아래를 버린다.
@@ -121,14 +125,17 @@ const rng = (r: { min: number; max: number }) => `${Math.round(r.min).toLocaleSt
  * 곱해져 있으면, 전체 라인의 min/max를 그대로 뽑을 경우 서로 다른 배율의 값이 섞인다
  * (예: 최솟값은 ×1 라인, 최댓값은 ×4 라인) → 배율이 없는(=1) 라인만으로 계산한다.
  */
-/** 연계 항목(블로우 + 피니쉬 어택)의 구성 스킬별 데미지 줄 */
+/** 연계 항목(블로우 + 피니쉬 어택, 아란 스윙 연계)의 구성 스킬별 데미지 줄 */
 interface ComboPart {
   label: string
   range: DamageRange
 }
 
-/** 연계 항목(블로우 + 피니쉬 어택)이면 앞 블로우 스킬, 아니면 undefined */
-function comboBlowOf(skillId: number): IJobSkill | undefined {
+/**
+ * 연계 항목에서 레벨·계수를 따로 받는 앞 스킬 — 블로우 + 피니쉬 어택의 블로우. 없으면 undefined.
+ * 아란 스윙 연계의 더블 스윙은 마스터 고정이라 해당하지 않는다 (buildSwingCombo)
+ */
+function comboSubOf(skillId: number): IJobSkill | undefined {
   const combo = finishAttackComboOf(skillId)
   return combo ? findSkillById(FINISH_ATTACK_COMBOS[combo].blowId) : undefined
 }
@@ -137,12 +144,15 @@ function comboBlowOf(skillId: number): IJobSkill | undefined {
  * 레벨을 따로 받는 블로우 — 연계 항목의 블로우, 또는 피니쉬 어택 기본 공격력이 블로우 레벨을 따르는
  * 단독 항목(피니쉬 어택(피니쉬 블로우))의 블로우. 단독 항목은 블로우를 치지 않고 기본 공격력만 바뀐다.
  */
-function levelBlowOf(skillId: number): IJobSkill | undefined {
-  const comboBlow = comboBlowOf(skillId)
+function levelSubOf(skillId: number): IJobSkill | undefined {
+  const comboBlow = comboSubOf(skillId)
   if (comboBlow) return comboBlow
   const blowId = finishAttackLevelBlowOf(skillId)
   return blowId != null ? findSkillById(blowId) : undefined
 }
+
+/** 연계 항목의 마지막 스킬 이름 (피니쉬 어택 · 더블 스윙 · 트리플 스윙) — 항목 레벨이 가리키는 스킬 */
+const mainPartName = (skillId: number) => findSkillById(mainSkillId(skillId))?.description?.name ?? ''
 
 /** 레벨을 1 ~ 마스터 레벨로 자른다 */
 const clampLevel = (lv: number, master: number) => Math.max(1, Math.min(master, lv))
@@ -203,13 +213,13 @@ export default function NhitPanel() {
   const addPreCast = useNhitStore((s) => s.addPreCast)
   const setPreCastLevel = useNhitStore((s) => s.setPreCastLevel)
   const setPreCastSubLevel = useNhitStore((s) => s.setPreCastSubLevel)
-  // 연계 항목(블로우 + 피니쉬 어택)의 블로우 레벨 — skillLevel은 피니쉬 어택 레벨
+  // 연계 항목의 블로우 레벨 — skillLevel은 피니쉬 어택 레벨
   const skillSubLevel = useNhitStore((s) => s.skillSubLevel)
   const setSkillSubLevel = useNhitStore((s) => s.setSkillSubLevel)
   const subCoefOverride = useNhitStore((s) => s.subCoefOverride)
   const setSubCoefOverride = useNhitStore((s) => s.setSubCoefOverride)
   // 메인 스킬에 직접 입력한 계수가 있는지 (연계면 블로우 쪽 포함)
-  const anyCoefOverride = coefOverride != null || (subCoefOverride != null && !!comboBlowOf(Number(skillId)))
+  const anyCoefOverride = coefOverride != null || (subCoefOverride != null && !!comboSubOf(Number(skillId)))
   const removePreCast = useNhitStore((s) => s.removePreCast)
 
   const { finalStats, effects } = aggregateBuild(baseStats, builts, buffEffects)
@@ -381,7 +391,7 @@ export default function NhitPanel() {
       staffElementMult(
         baseElementMult(elementReaction(elemAttr, element ?? (isMagic ? undefined : PHYSICAL_ELEMENT))),
         element,
-        staffElement,
+        isMagic ? staffElement : undefined, // 속성 스태프는 마법에만 붙는다 — 마법사 기본 공격(물리)은 제외
       )
     // 속성배율 — 차지 우선, 복합속성(매직 컴포지션)은 데미지를 반씩 나눠 각각 판정
     let elementMult: number = charge
@@ -390,7 +400,7 @@ export default function NhitPanel() {
         ? skillElems.reduce((acc, e) => acc + reactionMult(monster.elemAttr, e) / skillElems.length, 0)
         : reactionMult(monster.elemAttr, att.element)
     // 엘리멘탈 리셋(플위): 무속성화 blend. 무속성이 된 몫에는 속성 스태프 감산이 붙는다
-    if (jobId === 'flameWizard') {
+    if (jobId === 'flameWizard' && isMagic) {
       const rLv = activeBuffs['12101005']
       if (rLv) {
         const r = Math.min(1, skillNumAt(12101005, rLv, 'x') / 100)
@@ -431,13 +441,17 @@ export default function NhitPanel() {
     // 피스트: 타수별 배율(5타×2·6타×4)
     const hitMultipliers = FIST_SKILLS.has(baseId) ? FIST_HIT_MULT : undefined
 
+    // 마법사의 기본 공격은 INT가 아니라 STR·DEX로 때린다
+    const stats = baseId === BASIC_ATTACK_ID ? basicAttackStats(job) : job
+
     const cast = computeCast({
       weaponType: atkWeapon ?? 'oneHandedSword',
       skillId: baseId,
       attackCount: swing ? swing.attackCount : skillLineCount(sk, lv),
+      motion: baseId === BASIC_ATTACK_ID ? basicAttackMotion(job.id) : undefined,
       kind: att.kind,
-      primary: finalStats[job.primaryStat],
-      secondary: job.secondaryStats.reduce((a, s) => a + finalStats[s], 0),
+      primary: finalStats[stats.primaryStat],
+      secondary: stats.secondaryStats.reduce((a, s) => a + finalStats[s], 0),
       watk,
       // 마법 숙련도는 스킬 자체에서(기본 10% + 스킬 mastery×5%), 물리는 무기 마스터리 버프에서 온다.
       // 마법이라도 무기 마스터리가 있으면(배틀메이지 스태프 마스터리) 높은 쪽 — 기본 60% → 최대 80%
@@ -487,14 +501,46 @@ export default function NhitPanel() {
   }
 
   /**
+   * 아란 스윙 연계 — 기본 공격 → (더블 스윙) → 트리플 스윙(또는 더블 스윙)을 한 시전으로 묶는다.
+   * lv·coef는 마지막 스킬. 그 앞의 더블 스윙은 트리플 스윙의 선행 조건이 마스터라 항상 마스터 레벨이다.
+   * 서로 다른 공격이라 피니쉬 어택 연계처럼 분포는 독립 합이다 (docs/nhit-dpm.md §4 기본 공격)
+   */
+  const buildSwingCombo = (id: number, lv: number, coef: number | null) => {
+    const main = findSkillById(mainSkillId(id))
+    const subId = SWING_COMBOS.get(id)?.subId
+    const sub = subId != null ? findSkillById(subId) : undefined
+    const last = main ? buildSingleCast(main, lv, coef) : null
+    if (!main || !last) return null
+    const steps = [
+      { sk: BASIC_ATTACK_SKILL, built: buildSingleCast(BASIC_ATTACK_SKILL, 1), custom: false },
+      ...(sub ? [{ sk: sub, built: buildSingleCast(sub, sub.masterLevel), custom: false }] : []),
+      { sk: main, built: last, custom: coef != null },
+    ]
+    const casts: CastResult[] = []
+    const comboParts: ComboPart[] = []
+    for (const { sk, built, custom } of steps) {
+      if (!built?.cast) return { ...last, cast: null, comboParts: undefined }
+      const hits = built.cast.lineRanges.length
+      const pct = `${Math.round(built.effSkillPercent)}%${custom ? '*' : ''}`
+      casts.push(built.cast)
+      comboParts.push({
+        label: `${sk.description?.name ?? ''} ${hits > 1 ? `1회 타격 (${hits}타, ${pct})` : `(${pct})`}`,
+        range: unitLineRange(built.cast.lineRanges),
+      })
+    }
+    return { ...last, cast: chainCasts(casts), comboParts }
+  }
+
+  /**
    * buildSingleCast + 블로우 연계. '블로우 + 피니쉬 어택' 항목이면 블로우 1회 시전 뒤
    * 피니쉬 어택 1타를 한 시전으로 묶는다. lv·coef는 피니쉬 어택, blowLevel·blowCoef는 블로우
    * (null이면 마스터 레벨 · 스킬북 계수). 서로 다른 공격이라 분포는 독립 합이다 (skillCombat.ts chainCasts, docs/nhit-dpm.md §4 피니쉬 어택)
    */
   const buildCast = (sk: IJobSkill, lv: number, coef: number | null = null, keydown: number | null = null, blowLevel: number | null = null, blowCoef: number | null = null) => {
+    if (SWING_COMBOS.has(sk.id)) return buildSwingCombo(sk.id, lv, coef)
     // 피니쉬 어택 기본 공격력도 블로우 레벨을 따른다 (피니쉬 블로우 뒤 — 단독 항목 포함)
     const built = buildSingleCast(sk, lv, coef, keydown, blowLevel)
-    const blow = comboBlowOf(sk.id)
+    const blow = comboSubOf(sk.id)
     if (!blow || !built?.cast) return built
     const blowBuilt = buildSingleCast(blow, clampLevel(blowLevel ?? blow.masterLevel, blow.masterLevel), blowCoef)
     if (!blowBuilt?.cast) return { ...built, cast: null }
@@ -514,13 +560,13 @@ export default function NhitPanel() {
     const sk = precastCandidates.find((s) => s.id === pc.id)
     const built = sk ? buildCast(sk, pc.level, null, null, pc.subLevel ?? null) : null
     const dist = built?.cast?.dist ?? null
-    const blow = levelBlowOf(pc.id)
+    const blow = levelSubOf(pc.id)
     return {
       uid: pc.uid,
       id: pc.id,
       level: pc.level,
       // 연계 항목이면 블로우 레벨 입력칸을 하나 더 둔다 (없으면 마스터)
-      blow: blow ? { level: pc.subLevel ?? blow.masterLevel, masterLevel: blow.masterLevel } : null,
+      blow: blow ? { level: pc.subLevel ?? blow.masterLevel, masterLevel: blow.masterLevel, name: blow.description?.name ?? '' } : null,
       name: sk?.description?.name ?? String(pc.id),
       masterLevel: sk?.masterLevel ?? 1,
       ok: !!dist,
@@ -573,10 +619,12 @@ export default function NhitPanel() {
       windBoostSteps: effects.windBoostStep ?? 0,
       skillLevel,
       kind: att.kind,
+      weaponType,
     }
     const effStep = att.kind === 'magic' ? effectiveCastStep(speedCtx) : effectiveSpeedStep(speedCtx)
     // 추가스킬을 섞으면 메인/추가 시전 비율이 정의되지 않아 분당횟수가 모호해진다 → DPM 미산출
-    const apm = preCastPrior ? null : attacksPerMinute(baseId, speedCtx)
+    // 아란은 기본 공격을 이어 치면 더블·트리플 스윙으로 넘어가 '기본 공격만 반복'이 없다 → DPM 미산출
+    const apm = preCastPrior || (jobId === 'aran' && isBasicAttack(selectedSkill.id)) ? null : attacksPerMinute(baseId, speedCtx)
     const dpm = apm != null ? computeDpm(cast.dist, apm) : null
     const killSec = dpm && dpm > 0 && hp > 0 ? hp / (dpm / 60) : null
     return {
@@ -596,8 +644,8 @@ export default function NhitPanel() {
       hasPreCast: !!preCastPrior,
       lines: cast.lineRanges.length,
       lineRange: unitLineRange(cast.lineRanges, hitMultipliers),
-      // 블로우 + 피니쉬 어택 연계면 구성 스킬별 줄 ('1회 타격' 줄 대신)
-      comboParts: 'comboParts' in built ? built.comboParts : undefined,
+      // 연계 항목(블로우 + 피니쉬 어택, 아란 스윙)이면 구성 스킬별 줄 ('1회 타격' 줄 대신)
+      comboParts: ('comboParts' in built ? built.comboParts : undefined) as ComboPart[] | undefined,
       isFist,
       totalRange: cast.totalRange,
       // 마법은 스킬%가 아니라 기본 공격력이 계수다. 직접 입력값이면 '*'로 표시
@@ -685,11 +733,13 @@ export default function NhitPanel() {
                 if (!sk) return <em>스킬 선택</em>
                 return (
                   <>
-                    <Box component="img" src={skillIconSrc(sk.id)} alt="" onError={hideOnError} sx={{ width: 32, height: 32, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
+                    <SkillIcon id={sk.id} size={32} />
                     <Box component="span" sx={{ lineHeight: 1.2 }}>
-                      [Lv. {levelBlowOf(sk.id) ? `${skillSubLevel ?? levelBlowOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{anyCoefOverride && '*'}] {sk.description?.name ?? sk.id}
+                      {isBasicAttack(sk.id)
+                        ? anyCoefOverride && '* '
+                        : <>[Lv. {levelSubOf(sk.id) ? `${skillSubLevel ?? levelSubOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{anyCoefOverride && '*'}] </>}
+                      {sk.description?.name ?? sk.id}
                     </Box>
-                    {SKILL_MOTION[baseSkillId(sk.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                   </>
                 )
               }}
@@ -703,9 +753,8 @@ export default function NhitPanel() {
               <MenuItem value=""><em>스킬 선택</em></MenuItem>
               {attackSkills.map((s) => (
                 <MenuItem key={s.id} value={s.id} sx={{ fontSize: 13, gap: 1.25, alignItems: 'center' }}>
-                  <Box component="img" src={skillIconSrc(s.id)} alt="" onError={hideOnError} sx={{ width: 32, height: 32, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }} />
+                  <SkillIcon id={s.id} size={32} />
                   <Box component="span" sx={{ lineHeight: 1.2 }}>{s.description?.name ?? s.id}</Box>
-                  {SKILL_MOTION[baseSkillId(s.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                 </MenuItem>
               ))}
             </Select>
@@ -762,27 +811,29 @@ export default function NhitPanel() {
             </Typography>
             {preCastInfos.map((p, idx) => (
               <Box key={p.uid} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.25 }}>
-                <Box component="img" src={skillIconSrc(p.id)} alt="" onError={hideOnError} sx={{ width: 24, height: 24, imageRendering: 'pixelated', flexShrink: 0 }} />
+                <SkillIcon id={p.id} size={24} />
                 <Box component="span" sx={{ fontSize: 12, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: p.ok ? 'text.primary' : 'warning.main' }}>
                   {p.name}{!p.ok && ' (미지원)'}
                 </Box>
                 {p.blow && (
                   <TextField
                     size="small" type="number" value={p.blow.level}
-                    title="블로우 레벨"
+                    title={`${p.blow.name} 레벨`}
                     onChange={(e) => setPreCastSubLevel(p.uid, clampLevel(Number(e.target.value) || 1, p.blow!.masterLevel))}
-                    slotProps={{ htmlInput: { style: { width: 38, textAlign: 'center' }, min: 1, max: p.blow.masterLevel, 'aria-label': '블로우 레벨' } }}
+                    slotProps={{ htmlInput: { style: { width: 38, textAlign: 'center' }, min: 1, max: p.blow.masterLevel, 'aria-label': `${p.blow.name} 레벨` } }}
                   />
                 )}
-                <TextField
-                  size="small" type="number" value={p.level}
-                  title={p.blow ? '피니쉬 어택 레벨' : undefined}
-                  onChange={(e) => {
-                    const v = Math.max(1, Math.min(p.masterLevel, Number(e.target.value) || 1))
-                    setPreCastLevel(p.uid, v)
-                  }}
-                  slotProps={{ htmlInput: { style: { width: 38, textAlign: 'center' }, min: 1, max: p.masterLevel } }}
-                />
+                {!isBasicAttack(p.id) && (
+                  <TextField
+                    size="small" type="number" value={p.level}
+                    title={p.blow || SWING_COMBOS.has(p.id) ? `${mainPartName(p.id)} 레벨` : undefined}
+                    onChange={(e) => {
+                      const v = Math.max(1, Math.min(p.masterLevel, Number(e.target.value) || 1))
+                      setPreCastLevel(p.uid, v)
+                    }}
+                    slotProps={{ htmlInput: { style: { width: 38, textAlign: 'center' }, min: 1, max: p.masterLevel } }}
+                  />
+                )}
                 <Button size="small" color="inherit" onClick={() => removePreCast(p.uid)} sx={{ minWidth: 24, px: 0.5, lineHeight: 1 }}>×</Button>
               </Box>
             ))}
@@ -799,7 +850,7 @@ export default function NhitPanel() {
               <MenuItem value=""><em>＋ 스킬 추가</em></MenuItem>
               {precastCandidates.map((s) => (
                 <MenuItem key={s.id} value={s.id} sx={{ fontSize: 12, gap: 1, alignItems: 'center' }}>
-                  <Box component="img" src={skillIconSrc(s.id)} alt="" onError={hideOnError} sx={{ width: 24, height: 24, imageRendering: 'pixelated', flexShrink: 0 }} />
+                  <SkillIcon id={s.id} size={24} />
                   <Box component="span">{s.description?.name ?? s.id}</Box>
                 </MenuItem>
               ))}
@@ -987,6 +1038,16 @@ export default function NhitPanel() {
   )
 }
 
+/** 스킬 아이콘. 기본 공격(`/skill-icons/1.png`)은 원작에 아이콘이 없어 게임 단축키 창의 '공격' 버튼을 본떠 만들었다 */
+function SkillIcon({ id, size }: { id: number; size: number }) {
+  return (
+    <Box
+      component="img" src={skillIconSrc(id)} alt="" onError={hideOnError}
+      sx={{ width: size, height: size, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }}
+    />
+  )
+}
+
 /** 레벨 퀵버튼 — 1 + 10단위 + 마스터 레벨 (예: 마스터 30 → 1·10·20·30, 마스터 15 → 1·10·15) */
 function quickLevels(master: number): number[] {
   const set = new Set([1, master])
@@ -1015,11 +1076,17 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
   const master = skill.masterLevel
   const [draftLevel, setDraftLevel] = useState(level)
   // blow: 연계 항목의 블로우(레벨 + 계수 입력). levelBlow: 레벨만 받는 블로우 — 연계 항목, 또는 피니쉬 블로우 단독 항목
-  const blow = comboBlowOf(skill.id)
-  const levelBlow = levelBlowOf(skill.id)
+  const blow = comboSubOf(skill.id)
+  const levelBlow = levelSubOf(skill.id)
   const [draftBlowLevel, setDraftBlowLevel] = useState(levelBlow ? clampLevel(blowLevel ?? levelBlow.masterLevel, levelBlow.masterLevel) : 1)
   const blowAtt = blow ? skillAttackAt(blow, draftBlowLevel) : null
-  const faName = levelBlow ? findSkillById(FINISH_ATTACK_ID)?.description?.name ?? '' : ''
+  const faName = levelBlow ? mainPartName(skill.id) : ''
+  // 아란 스윙 연계 — 레벨·계수가 어느 스킬 것인지 이름을 붙인다. 3연계의 더블 스윙은 마스터 고정이라 안내만 한다
+  const swingCombo = SWING_COMBOS.get(skill.id)
+  const swingMainName = swingCombo ? mainPartName(skill.id) : ''
+  const swingFixed = swingCombo?.subId != null ? findSkillById(swingCombo.subId) : undefined
+  // 더블/트리플 스윙(아란): 풀 스윙·오버 스윙이 켜져 있으면 계수는 그 패시브 레벨을 따른다 — 이 스킬의 레벨과 무관
+  const activeBuffs = useBuildStore((s) => s.activeBuffs)
   // 블로우 계수 직접 입력 (블로우는 마법이라 기본 공격력)
   const [blowCustom, setBlowCustom] = useState(blowCoefOverride != null)
   const [blowCoefText, setBlowCoefText] = useState(String(blowCoefOverride ?? blowAtt?.spellAtk ?? ''))
@@ -1030,9 +1097,7 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
   const isMagic = att?.kind === 'magic'
   // 힐은 데미지 계수가 없고 회복력%가 계수다
   const isHeal = skill.id === HEAL_SKILL_ID
-  // 더블/트리플 스윙(아란): 풀 스윙·오버 스윙이 켜져 있으면 계수는 그 패시브 레벨을 따른다 — 이 스킬의 레벨과 무관
-  const activeBuffs = useBuildStore((s) => s.activeBuffs)
-  const swing = swingUpgradeFor(baseSkillId(skill.id), activeBuffs)
+  const swing = swingUpgradeFor(mainSkillId(skill.id), activeBuffs)
   const swingName = swing ? findSkillById(swing.upgradeId)?.description?.name ?? '' : ''
   const levelCoef = isHeal ? skillNumAt(HEAL_SKILL_ID, draftLevel, 'hp') : swing ? swing.damage : att ?(isMagic ? finishAttackSpellAtk(skill.id, att.spellAtk, levelBlow ? draftBlowLevel : null) : att.skillPercent) : 0
   // 입력 중 빈칸을 허용하려고 문자열로 들고 있는다. 처음 켤 때는 현재 레벨 계수로 채운다.
@@ -1046,7 +1111,7 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Box component="img" src={skillIconSrc(skill.id)} alt="" onError={hideOnError} sx={{ width: 32, height: 32, imageRendering: 'pixelated' }} />
+        <SkillIcon id={skill.id} size={32} />
         {skill.description?.name ?? skill.id}
       </DialogTitle>
       <DialogContent>
@@ -1078,22 +1143,31 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
               <Divider sx={{ my: 1.5 }} />
             </>
           )}
-          <LevelPicker
-            label={levelBlow ? `${faName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
-          />
+          {!isBasicAttack(skill.id) && (
+            <LevelPicker
+              label={levelBlow ? `${faName} 레벨` : swingCombo ? `${swingMainName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
+            />
+          )}
           <Typography variant="body2" color={custom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
             {swing
               ? `${swingName} Lv.${swing.level} 계수: ${fmt(levelCoef)}${swing.attackCount > 1 ? ` · ${swing.attackCount}타` : ''}`
-              : `Lv.${draftLevel} 계수: ${att || isHeal ? fmt(levelCoef) : '—'}`}
+              : `${isBasicAttack(skill.id) ? '' : `Lv.${draftLevel} `}계수: ${att || isHeal ? fmt(levelCoef) : '—'}`}
           </Typography>
+
+          {swingFixed && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+              {swingFixed.description?.name}은 {swingMainName}의 선행 스킬이라 마스터(Lv.{swingFixed.masterLevel})로 고정됩니다
+            </Typography>
+          )}
 
           {!levelBlow && <Divider sx={{ my: 1.5 }} />}
           <CoefOverrideInput
             checked={custom} onToggle={setCustom}
+            skillName={swingMainName}
             text={coefText} onText={setCoefText} valid={coefValid}
             fieldLabel={isHeal ? '회복력 (%)' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 (%)'}
             unit={isHeal ? '회복력 %' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 %'}
-            levelNote={!isHeal}
+            levelNote={!isHeal && !isBasicAttack(skill.id)}
           />
         </Box>
       </DialogContent>
@@ -1115,8 +1189,10 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
 }
 
 /** '계수 직접 입력' 스위치 + 입력칸 — 연계 항목은 블로우·피니쉬 어택이 하나씩 쓴다 */
-function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel, unit, levelNote = true }: {
+function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel, unit, levelNote = true, skillName = '' }: {
   checked: boolean
+  /** 연계 항목에서 어느 스킬의 계수인지 스위치 라벨 앞에 붙이는 이름 */
+  skillName?: string
   onToggle: (on: boolean) => void
   text: string
   onText: (text: string) => void
@@ -1132,7 +1208,7 @@ function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel,
     <>
       <FormControlLabel
         control={<Switch checked={checked} onChange={(e) => onToggle(e.target.checked)} />}
-        label="계수 직접 입력"
+        label={skillName ? `${skillName} 계수 직접 입력` : '계수 직접 입력'}
       />
       {checked && (
         <>
