@@ -18,7 +18,7 @@
  *  §3 무기 게이팅 — 폴암 마스터리·하이 마스터리·폴암 부스터는 폴암을 들었을 때만
  *  §2-1 모션 — 아란 공격은 폴암 베기 계수 5.0 고정
  *  §4 중첩형 패시브 — 콤보 어빌리티·콤보 크리티컬이 x(최대 중첩) × 중첩당 값으로 파생되고,
- *     사용자가 정한 콤보 중첩(buffStacks.aranCombo)에 비례한다(0~최대로 잘림, 미설정은 최대)
+ *     사용자가 정한 콤보 중첩(buffStacks.aranCombo)에 비례한다(1~최대로 잘림, 미설정은 최대)
  *  §5 피격 감소 — 하이 디펜스(아킬레스 채널), 콤보 배리어(별도 곱연산)
  *  §6 기존 직업 회귀 — 차지 제외 규칙을 바꾼 뒤에도 차지 블로우는 공격, 속성 차지는 제외
  */
@@ -151,7 +151,7 @@ const stacked = (n: number | undefined, abilityLv = 10, critLv = 20) => {
 }
 expect('중첩 미설정 = 최대 중첩', stacked(undefined), [10, 50, 60, 100])
 expect('콤보 5중첩 → 공 5·물방 25·크리 30%·크뎀 +50%', stacked(5), [5, 25, 30, 50])
-expect('콤보 0중첩 → 효과 없음', stacked(0), [undefined, undefined, undefined, undefined])
+expect('1중첩 미만(예전에 저장된 0)은 1중첩 = 콤보 10', stacked(0), [1, 5, 6, 10])
 expect('최대보다 크게 정하면 최대로 잘림', stacked(15), [10, 50, 60, 100])
 // 콤보 크리티컬 5레벨은 최대 3중첩(확률 2%·데미지 3%씩) — 5중첩을 정해도 3중첩
 expect('레벨별 최대 중첩으로 잘림 (크리티컬 5 → 3중첩)', stacked(5, 10, 5).slice(2), [6, 9])
@@ -159,12 +159,13 @@ expect('프리즈 스탠딩 30 → 스탠스 90%', activeBuffEffects(ctx({}, { [
 
 // ── §5 피격 감소 ─────────────────────────────────────────────────
 console.log('\n── 피격 감소 ──')
-// GMS v77 설명: 하이 디펜스 M "적에게 입는 데미지 15% 감소", 콤보 배리어 M "20%의 데미지를 흡수"
+// 하이 디펜스: 메랜 변경값 5% + 0.5% × 레벨 (docs/aran.md §1). GMS v77 설명: 콤보 배리어 M "20%의 데미지를 흡수"
 const hd = activeBuffEffects(ctx({ [HIGH_DEFENSE]: 30 }, {}, 'spear'))
-expect('하이 디펜스 1/30', [activeBuffEffects(ctx({ [HIGH_DEFENSE]: 1 }, {}, 'spear')).damageReduce, hd.damageReduce], [0.5, 15])
+expect('하이 디펜스 1/30', [activeBuffEffects(ctx({ [HIGH_DEFENSE]: 1 }, {}, 'spear')).damageReduce, hd.damageReduce], [5.5, 20])
+expect('하이 디펜스 전 레벨 5 + 0.5 × 레벨', (getBuff(HIGH_DEFENSE) as SkillBuff).effectsByLevel.every((e, i) => e.damageReduce === 5 + 0.5 * (i + 1)), true)
 const barrier = activeBuffEffects(ctx({}, { [COMBO_BARRIER]: 30 }, 'spear'))
 expect('콤보 배리어 30 (파티 버프)', barrier.comboBarrierReduceP, 20)
-expect('하이 디펜스 × 콤보 배리어 = 0.85 × 0.8', reductionMultiplier('physical', { damageReduce: 15, comboBarrierReduceP: 20 }, 'warrior', false), 0.68)
+expect('하이 디펜스 × 콤보 배리어 = 0.8 × 0.8', Math.round(reductionMultiplier('physical', { damageReduce: 20, comboBarrierReduceP: 20 }, 'warrior', false) * 1000) / 1000, 0.64)
 // 파티원으로 받은 마법사: 매직가드 채널과 더해지지 않고 따로 곱해진다
 expect('매직가드 80 + 콤보 배리어 20 = 0.2 × 0.8', Math.round(reductionMultiplier('magic', { incomingDamageReduceP: 80, comboBarrierReduceP: 20 }, 'magician', false) * 1000) / 1000, 0.16)
 
@@ -210,6 +211,13 @@ st().toggleBuff(FULL_SWING)
 expect('오버 스윙을 끄면 풀 스윙을 끌 수 있다', FULL_SWING in st().activeBuffs, false)
 st().toggleBuff(OVER_SWING)
 expect('풀 스윙이 꺼진 채 오버 스윙을 켜도 풀 스윙 20으로 켜짐', st().activeBuffs[FULL_SWING], 20)
+
+st().setBuffStacks('aranCombo', 5)
+expect('콤보 카운트 50 → 5중첩 저장', st().buffStacks.aranCombo, 5)
+st().setBuffStacks('aranCombo', 0)
+const low = st().buffStacks.aranCombo
+st().setBuffStacks('aranCombo', 99)
+expect('콤보 카운트는 10~100 (1~10중첩)', [low, st().buffStacks.aranCombo], [1, 10])
 
 console.log(fails ? `\n${fails}건 실패` : '\n전부 통과')
 process.exit(fails ? 1 : 0)

@@ -130,6 +130,10 @@ export interface SkillBuff extends BuffBase {
   stacks?: BuffStacks
 }
 
+/** 사용자가 정하는 중첩 수의 범위 — 아란 콤보 카운트 10~100(10마다 1중첩) */
+export const STACKS_MIN = 1
+export const STACKS_MAX = 10
+
 /** 중첩형 버프의 중첩 정의 */
 export interface BuffStacks {
   /** 중첩 수를 공유하는 키 (빌드 상태 buffStacks의 키) */
@@ -187,14 +191,14 @@ export function maxStacksAtLevel(buff: Buff, level: number): number | null {
 }
 
 /**
- * 실제 적용 중첩 수 — 정한 값(없으면 최대)을 0~최대로 자른다. 중첩형이 아니면 null.
+ * 실제 적용 중첩 수 — 정한 값(없으면 최대)을 1~레벨별 최대로 자른다. 중첩형이 아니면 null.
  * 레벨을 낮춰 최대가 줄면 저장값보다 작게 잘린다(저장값은 그대로 둔다).
  */
 export function effectiveStacks(buff: Buff, level: number, stacks: Record<string, number> | undefined): number | null {
   const max = maxStacksAtLevel(buff, level)
   if (max === null || buff.type !== 'skill' || !buff.stacks) return null
   const want = stacks?.[buff.stacks.key]
-  return want === undefined ? max : Math.max(0, Math.min(max, Math.floor(want)))
+  return want === undefined ? max : Math.min(max, Math.max(STACKS_MIN, Math.floor(want)))
 }
 
 /**
