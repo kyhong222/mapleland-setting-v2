@@ -445,9 +445,6 @@ function StackCountRow({ stacks }: { stacks: BuffStacks }) {
     <Box sx={{ py: 0.25, px: 0.5 }}>
       <Typography variant="body2">
         {label}: <b>{count}</b>
-        <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.75 }}>
-          이만큼 쌓았다고 가정합니다
-        </Typography>
       </Typography>
       <Box sx={{ px: 1 }}>
         <Slider
