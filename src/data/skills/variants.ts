@@ -507,6 +507,13 @@ export function aranShareMaxTargets(jobId: JobId, skillId: number, skillLevel: n
   return skill ? skillNum(skillPropsAtLevel(skill, skillLevel), 'mobCount') || 1 : null
 }
 
+/** 쌓인 콤보 카운트를 소모해 발동하는 아란 스킬 → 소모량 (스킬북 desc의 '콤보 카운트가 N 이상'). 안내 문구용 */
+export const COMBO_COST_SKILLS: ReadonlyMap<number, number> = new Map([
+  [21100004, 30], // 콤보 스매쉬
+  [21110004, 100], // 콤보 펜릴
+  [21120006, 200], // 콤보 템페스트
+])
+
 /** 다수 타겟 분산을 받는 항목인지 (스윙 연계 포함) — 대상 수 입력칸 표시용 */
 export function hasTargetShare(jobId: JobId, skillId: number): boolean {
   return aranShareMaxTargets(jobId, mainSkillId(skillId), 1, 1) != null

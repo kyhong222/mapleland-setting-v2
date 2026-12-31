@@ -11,7 +11,8 @@ const mem = new Map<string, string>()
   removeItem: (k: string) => void mem.delete(k),
 }
 const { aranBasicMaxTargets, clampShareTargets, targetShareMult } = await import('../src/domain/targetShare')
-const { aranShareMaxTargets, damageSkillsForJob, hasTargetShare } = await import('../src/data/skills/variants')
+const { aranShareMaxTargets, COMBO_COST_SKILLS, damageSkillsForJob, hasTargetShare } = await import('../src/data/skills/variants')
+const { findSkillById } = await import('../src/data/skills')
 const { computeCast } = await import('../src/domain/skillCombat')
 const { expectedValue } = await import('../src/domain/nhitProb')
 const { useNhitStore } = await import('../src/store/nhitStore')
@@ -36,6 +37,13 @@ check(shared.join() === [1, 2, 3, 21000002, 21100001, 21100002, 21110003, 211100
 check([21100004, 21110004, 21120006].every((id) => !hasTargetShare('aran', id)), '콤보 스매쉬·펜릴·템페스트 제외')
 check(!hasTargetShare('darkKnight', 1) && !hasTargetShare('hero', 1), '다른 직업의 기본 공격 제외')
 check(aranShareMaxTargets('aran', 21110006, 1, 120) === 4 && aranShareMaxTargets('aran', 21110006, 20, 120) === 12, '롤링 스핀 최대 대상 1레벨 4 · 20레벨 12')
+
+console.log('콤보 소모 안내')
+check(
+  COMBO_COST_SKILLS.size === 3 && [...COMBO_COST_SKILLS].every(([id, n]) =>
+    findSkillById(id)?.description?.desc?.includes(`콤보 카운트가 ${n} 이상`) && damageSkillsForJob('aran').some((s) => s.id === id)),
+  '콤보 스매쉬 30 · 펜릴 100 · 템페스트 200 (스킬북 설명과 일치, 목록에 있음)',
+)
 
 console.log('데미지')
 const cast = (targetShare?: number) => computeCast({

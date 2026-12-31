@@ -43,7 +43,7 @@ import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
   finishAttackSpellAtk, finishAttackComboOf, finishAttackLevelBlowOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
-  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, mainSkillId, basicAttackMotion, aranShareMaxTargets, hasTargetShare,
+  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, mainSkillId, basicAttackMotion, aranShareMaxTargets, hasTargetShare, COMBO_COST_SKILLS,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
@@ -961,6 +961,12 @@ export default function NhitPanel() {
               {selectedSkill && usesCapsule(selectedSkill.id) && (
                 <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.25, lineHeight: 1.4 }}>
                   ※ 불릿은 데미지에 포함되지 않습니다.
+                </Typography>
+              )}
+
+              {selectedSkill && COMBO_COST_SKILLS.has(selectedSkill.id) && (
+                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.25, lineHeight: 1.4 }}>
+                  ※ 이 스킬은 {COMBO_COST_SKILLS.get(selectedSkill.id)} 콤보를 소모하여 발동하는 스킬입니다. 콤보 설정을 확인해주세요.
                 </Typography>
               )}
 
