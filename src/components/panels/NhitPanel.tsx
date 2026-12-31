@@ -46,7 +46,7 @@ import {
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
-import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, chainCasts, SKILL_MOTION } from '../../domain/skillCombat'
+import { computeCast, computeDotCast, computeSummonCast, computeNhit, computeDpm, baseElementMult, dotElementMult, mixCasts, chainCasts } from '../../domain/skillCombat'
 import type { CastResult } from '../../domain/skillCombat'
 import { staffElementMult } from '../../domain/damage'
 import { capDist, chargeFollowUp, convolve, scaleDist } from '../../domain/nhitProb'
@@ -740,7 +740,6 @@ export default function NhitPanel() {
                         : <>[Lv. {levelSubOf(sk.id) ? `${skillSubLevel ?? levelSubOf(sk.id)?.masterLevel} + ${skillLevel}` : skillLevel}{anyCoefOverride && '*'}] </>}
                       {sk.description?.name ?? sk.id}
                     </Box>
-                    {SKILL_MOTION[baseSkillId(sk.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                   </>
                 )
               }}
@@ -756,7 +755,6 @@ export default function NhitPanel() {
                 <MenuItem key={s.id} value={s.id} sx={{ fontSize: 13, gap: 1.25, alignItems: 'center' }}>
                   <SkillIcon id={s.id} size={32} />
                   <Box component="span" sx={{ lineHeight: 1.2 }}>{s.description?.name ?? s.id}</Box>
-                  {SKILL_MOTION[baseSkillId(s.id)] && <Box component="span" sx={{ fontSize: 10, color: 'text.disabled' }}>*</Box>}
                 </MenuItem>
               ))}
             </Select>
