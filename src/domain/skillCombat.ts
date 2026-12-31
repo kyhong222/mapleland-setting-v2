@@ -210,6 +210,11 @@ export interface CastDamageParams {
    * 방어 차감이 빠져 데미지가 과대평가됐다.
    */
   shadowRatio?: number
+  /**
+   * 다수 타겟 분산 배율 — 아란 기본 공격·스윙 등 (targetShare.ts). 기본 1.
+   * 다 계산된 타당 데미지(클램프 뒤)에 곱하고 소수점을 버린다.
+   */
+  targetShare?: number
 }
 
 export interface CastResult {
@@ -435,10 +440,10 @@ export function computeCast(p: CastDamageParams): CastResult | null {
   }
 
   /**
-   * 7단계 클램프 뒤 배율 = 타수배율(피스트 5타×2·6타×4) × (1 + 쉐도우 파트너 비율).
+   * 7단계 클램프 뒤 배율 = 타수배율(피스트 5타×2·6타×4) × (1 + 쉐도우 파트너 비율) × 다수 타겟 분산.
    * 분신은 본체 타격값의 복제라 방어 차감 뒤에 곱해야 한다(shadowRatio 주석 참고).
    */
-  const postMultOf = (lineIdx: number) => (p.hitMultipliers?.[lineIdx] ?? 1) * (1 + (p.shadowRatio ?? 0))
+  const postMultOf = (lineIdx: number) => (p.hitMultipliers?.[lineIdx] ?? 1) * (1 + (p.shadowRatio ?? 0)) * (p.targetShare ?? 1)
 
   if (p.kind === 'magic') {
     // 마법: 모션 무관. attackCount만큼 같은 범위의 라인 (매직 클로 2타, 배틀메이지 블로우 3~6타)

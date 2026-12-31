@@ -30,6 +30,7 @@ import {
 } from '../../domain/attackPower'
 import type { DamageRange } from '../../domain/attackPower'
 import { healRecovery, healTargetMult, HEAL_TARGETS_MIN, HEAL_TARGETS_MAX } from '../../domain/heal'
+import { targetShareMult, SHARE_TARGETS_MIN, SHARE_TARGETS_MAX } from '../../domain/targetShare'
 import { JOBS, basicAttackStats } from '../../domain/jobs'
 import { getMonster } from '../../data/mobs'
 import { effectivePDDamage, elementReaction, formatElements, PHYSICAL_ELEMENT } from '../../domain/monster'
@@ -42,7 +43,7 @@ import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
   finishAttackSpellAtk, finishAttackComboOf, finishAttackLevelBlowOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
-  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, mainSkillId, basicAttackMotion,
+  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, mainSkillId, basicAttackMotion, aranShareMaxTargets, hasTargetShare, COMBO_COST_SKILLS,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
@@ -209,6 +210,8 @@ export default function NhitPanel() {
   const setCoefOverride = useNhitStore((s) => s.setCoefOverride)
   const healTargets = useNhitStore((s) => s.healTargets)
   const setHealTargets = useNhitStore((s) => s.setHealTargets)
+  const shareTargets = useNhitStore((s) => s.shareTargets)
+  const setShareTargets = useNhitStore((s) => s.setShareTargets)
   const [levelDlgOpen, setLevelDlgOpen] = useState(false)
   const addPreCast = useNhitStore((s) => s.addPreCast)
   const setPreCastLevel = useNhitStore((s) => s.setPreCastLevel)
@@ -444,6 +447,10 @@ export default function NhitPanel() {
     // 마법사의 기본 공격은 INT가 아니라 STR·DEX로 때린다
     const stats = baseId === BASIC_ATTACK_ID ? basicAttackStats(job) : job
 
+    // 아란 기본 공격·스윙·파이널 계열·롤링 스핀: 맞은 대상 수만큼 데미지가 분산된다. 스킬의 최대 대상 수를 넘지 않게 자른다
+    const shareMax = aranShareMaxTargets(job.id, sk.id, lv, level)
+    const targetShare = shareMax != null ? targetShareMult(level, Math.min(shareTargets, shareMax)) : 1
+
     const cast = computeCast({
       weaponType: atkWeapon ?? 'oneHandedSword',
       skillId: baseId,
@@ -473,6 +480,7 @@ export default function NhitPanel() {
       lineBase,
       hitMultipliers,
       shadowRatio,
+      targetShare,
     })
     return { cast, att, effSkillPercent, spellAtk, isMagic, elements, displayMult, charge, hitMultipliers }
   }
@@ -594,6 +602,9 @@ export default function NhitPanel() {
   const dotPrior = sumDists([...dotTicks.values()].map((t) => scaleDist(t.dist, t.count)))
   const cappedDot = dotPrior && maxHP > 0 ? capDist(dotPrior, maxHP - 1) : dotPrior
   const preCastPrior = sumDists([cappedDot ?? null, ...preCastInfos.filter((p) => !p.isDot).map((p) => p.dist)])
+
+  /** 대상 수 입력칸을 띄울지 — 메인·추가스킬 중 하나라도 분산되면 */
+  const showShareTargets = !!jobId && [...(selectedSkill ? [selectedSkill.id] : []), ...preCast.map((p) => p.id)].some((id) => hasTargetShare(jobId, id))
 
   const result = (() => {
     if (!job || !monster || !selectedSkill) return null
@@ -791,6 +802,11 @@ export default function NhitPanel() {
               {stunNote}
             </Typography>
           )}
+          {selectedSkill && COMBO_COST_SKILLS.has(selectedSkill.id) && (
+            <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: -0.5, mb: 1 }}>
+              이 스킬은 {COMBO_COST_SKILLS.get(selectedSkill.id)} 콤보를 소모하여 발동하는 스킬입니다. 콤보 설정을 확인해주세요.
+            </Typography>
+          )}
           {healRec && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, mb: 1 }}>
               <TextField
@@ -802,6 +818,32 @@ export default function NhitPanel() {
               <Typography variant="caption" color="text.secondary">
                 자신 포함 · 1인당 배율 ×{healTargetMult(healTargets).toFixed(3)}
               </Typography>
+            </Box>
+          )}
+          {showShareTargets && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, mb: 1 }}>
+              <TextField
+                size="small" type="number" label="대상 수" value={shareTargets}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => setShareTargets(Number(e.target.value))}
+                slotProps={{ htmlInput: { style: { width: 44, textAlign: 'center' }, min: SHARE_TARGETS_MIN, max: SHARE_TARGETS_MAX } }}
+              />
+              <Typography variant="caption" color="text.secondary">
+                1마리당 데미지 {(targetShareMult(level, shareTargets) * 100).toFixed(1)}%
+              </Typography>
+              <InfoTip
+                title={
+                  <>
+                    <InfoTitle>다수 타겟 데미지 분산</InfoTitle>
+                    <Box sx={{ mb: 0.5 }}>
+                      기본 공격 · 스윙 · 파이널 차지/토스/블로우 · 롤링 스핀은 한 번에 맞은 몬스터가 많을수록 1마리당 데미지가 줄어듭니다.
+                      추가 스킬에도 함께 적용됩니다.
+                    </Box>
+                    <Box sx={{ mb: 0.5 }}>1마리당 배율 = (1 + (대상 수 − 1) × (20 + 레벨 ÷ 10)%) ÷ 대상 수</Box>
+                    <Box>스킬의 최대 대상 수를 넘으면 최대 대상 수로 계산합니다. (기본 공격: 레벨 ÷ 20 + 2마리)</Box>
+                  </>
+                }
+              />
             </Box>
           )}
           {/* 추가스킬 (1회 시전 후 잔여 HP 기준으로 방컷 계산) */}
