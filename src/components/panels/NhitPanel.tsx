@@ -1040,19 +1040,12 @@ export default function NhitPanel() {
   )
 }
 
-/**
- * 스킬 아이콘. 기본 공격은 게임에 스킬 아이콘이 없어 장착한 무기 아이콘을 대신 쓴다(무기가 없으면 빈칸).
- * 무기 아이콘은 크기가 제각각이라 비율을 유지해 맞춘다. key로 주소가 바뀔 때 새로 그려 숨김 상태가 남지 않게 한다.
- */
+/** 스킬 아이콘. 기본 공격(`/skill-icons/1.png`)은 원작에 아이콘이 없어 게임 단축키 창의 '공격' 버튼을 본떠 만들었다 */
 function SkillIcon({ id, size }: { id: number; size: number }) {
-  const weaponId = useBuildStore((s) => s.equipped.weapon)
-  const weaponIcon = useInventoryStore((s) => s.items.find((i) => i.id === weaponId)?.built.base.iconUrl)
-  const src = isBasicAttack(id) ? weaponIcon : skillIconSrc(id)
-  if (!src) return <Box sx={{ width: size, height: size, flexShrink: 0 }} />
   return (
     <Box
-      key={src} component="img" src={src} alt="" onError={hideOnError}
-      sx={{ width: size, height: size, objectFit: 'contain', imageRendering: 'pixelated', display: 'block', flexShrink: 0 }}
+      component="img" src={skillIconSrc(id)} alt="" onError={hideOnError}
+      sx={{ width: size, height: size, imageRendering: 'pixelated', display: 'block', flexShrink: 0 }}
     />
   )
 }

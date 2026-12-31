@@ -7,6 +7,7 @@
  *  - 아란만 '기본 공격 + 더블 스윙', '기본 공격 + 더블 스윙 + 트리플 스윙' 연계가 있고, 1회 시전은 구성 공격의 독립 합
  *  - 합성 id가 실제 스킬·변형 id와 겹치지 않는다
  */
+import { existsSync } from 'fs'
 import {
   BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, basicAttackMotion, baseSkillId, damageSkillsForJob, mainSkillId, nhitSkillsForJob, stunHitRatio, variantSkillId,
 } from '../src/data/skills/variants'
@@ -46,6 +47,8 @@ const stunId = variantSkillId(BASIC_ATTACK_ID, 'stun')
 check(damageSkillsForJob('viper').some((s) => s.id === stunId) && baseSkillId(stunId) === BASIC_ATTACK_ID && stunHitRatio(stunId, 1) === 1, '바이퍼 기본 공격 (스턴) 변형')
 const bishop = nhitSkillsForJob('bishop').map((s) => s.id)
 check(bishop[0] === BASIC_ATTACK_ID && bishop.indexOf(HEAL_SKILL_ID) > 1, '비숍: 힐이 기본 공격 앞으로 끼어들지 않음')
+
+check([BASIC_ATTACK_ID, ...SWING_COMBOS.keys()].every((id) => existsSync(`public/skill-icons/${mainSkillId(id)}.png`)), '기본 공격·연계 아이콘 파일 있음')
 
 console.log('데미지')
 const base: CastDamageParams = {
