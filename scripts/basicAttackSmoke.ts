@@ -77,7 +77,10 @@ check((['oneHandedSword', 'spear', 'bow', 'claw', 'dagger', 'knuckle', 'wand'] a
 
 console.log('아란 연계')
 const ctxAran: SpeedContext = { weaponSpeedStep: 6, boosterSteps: 0, castBoostSteps: 0, windBoostSteps: 0, skillLevel: 1, kind: 'physical', weaponType: 'polearm' }
-check([...SWING_COMBOS.keys()].every((id) => attackIntervalMs(id, ctxAran) === null), '연계는 DPM 미산출')
+check(attackIntervalMs(2, ctxAran) === null, '2연계는 DPM 미산출')
+const setMs = [2, 3, 4, 5, 6, 7, 8, 9].map((weaponSpeedStep) => attackIntervalMs(3, { ...ctxAran, weaponSpeedStep }))
+check(JSON.stringify(setMs) === JSON.stringify([1230, 1320, 1440, 1530, 1590, 1740, 1830, null]), `3연계 1세트 2~9속 = ${setMs.join('·')} (9속은 미측정 → 평타 폴백 금지)`)
+check(attackIntervalMs(3, { ...ctxAran, weaponSpeedStep: 8, boosterSteps: 2 }) === 1590, '3연계: 부스터 2단계 적용 (8 → 6속)')
 check(mainSkillId(2) === 21000002 && mainSkillId(3) === 21100001 && SWING_COMBOS.get(3)?.subId === 21000002, '아이콘·레벨은 마지막 타 기준')
 const double = findSkillById(21000002)!
 check(findSkillById(21100001)?.requiredSkillLevels?.['21000002'] === double.masterLevel, `트리플 스윙 선행 = 더블 스윙 마스터(${double.masterLevel}) → 연계의 더블 스윙은 마스터 고정`)

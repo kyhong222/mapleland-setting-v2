@@ -44,6 +44,11 @@ const CURVES = {
    * (단 메랜 드래곤 로어는 내부 쿨타임으로 묶여 있어 이 곡선을 쓰지 않는다 — docs §6 #1)
    */
   shout: { 2: 1140, 3: 1230, 4: 1320, 5: 1440, 6: 1500, 7: 1620, 8: 1710 },
+  /**
+   * 아란 기본 공격 + 더블 스윙 + 트리플 스윙 1세트 — 메랜 실측(1230·1323·1436·1530·1600·1740·1830)을
+   * 30ms 눈금에 스냅한 값. 9속은 미측정 (docs §6-8).
+   */
+  aranSwingCombo: { 2: 1230, 3: 1320, 4: 1440, 5: 1530, 6: 1590, 7: 1740, 8: 1830 },
   // 활/석궁 — 활 계열은 평타 곡선과 같은 값이라 basic을 그대로 쓴다
   xbow: { 2: 630, 3: 690, 4: 720, 5: 780, 6: 870 },
   windShot: { 2: 960, 3: 1050, 4: 1110, 5: 1200, 6: 1260 },
@@ -118,6 +123,8 @@ const EXPLOSION_MS: Record<number, SpeedCurve> = {
 type SpeedSpec =
   /** 무기 공속 단계 의존 */
   | { type: 'curve'; curve: CurveId }
+  /** 여러 공격을 묶은 연계 1세트. curve와 같되 빈 단계는 평타 1타로 폴백하지 않고 데이터 없음(null) */
+  | { type: 'comboCurve'; curve: CurveId }
   /** 스킬 레벨로 곡선이 갈림 (버스터: 1~15 / 16~30) */
   | { type: 'byLevel'; upTo: number; low: CurveId; high: CurveId }
   /** 시전속도 단계 의존 (마법) */
@@ -135,6 +142,7 @@ type SpeedSpec =
  */
 export const SKILL_SPEED: Record<number, SpeedSpec> = {
   1: { type: 'basicAttack' }, // 기본 공격 (합성 id — variants.ts BASIC_ATTACK_ID)
+  3: { type: 'comboCurve', curve: 'aranSwingCombo' }, // 기본 공격 + 더블 스윙 + 트리플 스윙 1세트 (합성 id — variants.ts SWING_COMBOS)
 
   // ── 전사 ──
   1111008: { type: 'curve', curve: 'shout' }, // 샤우트
@@ -271,8 +279,8 @@ export const NO_SPEED_DATA = new Set([
   32001001, // 피니쉬 어택 (데미지는 앞 블로우별 항목으로 계산 — 시전 간격 실측 없음)
   32101001, 32111003, 32121004, // 다크 체인·다크 라이트닝·다크 제네시스
   32121003, // 싸이클론 — 10초 지속형
-  // 아란 — 메랜 시전 간격 실측이 아직 없다 (전용 액션이라 평타 곡선 폴백도 근거가 없다)
-  2, 3, // 기본 공격 + 더블 스윙 (+ 트리플 스윙) 연계 (합성 id — variants.ts SWING_COMBOS)
+  // 아란 — 3연계(id 3)만 실측이 있고 나머지는 DPM을 내지 않는다 (전용 액션이라 평타 곡선 폴백도 근거가 없다)
+  2, // 기본 공격 + 더블 스윙 연계 (합성 id — variants.ts SWING_COMBOS)
   21000002, 21100001, // 더블 스윙·트리플 스윙 (풀 스윙·오버 스윙을 배우면 계수·타수만 바뀐다)
   21100002, 21110003, 21120005, // 파이널 차지·파이널 토스·파이널 블로우 — 트리플 스윙 뒤 연계
   21100004, 21110004, 21120006, // 콤보 스매쉬·콤보 펜릴·콤보 템페스트
@@ -339,6 +347,8 @@ export function attackIntervalMs(skillId: number, ctx: SpeedContext): number | n
       return spec.ms
     case 'curve':
       return readCurve(curveOf(spec.curve), effectiveSpeedStep(ctx)) ?? null
+    case 'comboCurve':
+      return curveOf(spec.curve)[effectiveSpeedStep(ctx)] ?? null
     case 'byLevel': {
       const id = ctx.skillLevel <= spec.upTo ? spec.low : spec.high
       return readCurve(curveOf(id), effectiveSpeedStep(ctx)) ?? null
