@@ -42,7 +42,7 @@ import {
   damageSkillsForJob, nhitSkillsForJob, baseSkillId, stunHitRatio, VENOM_SKILLS, venomStacks, forcesWeakness, DEMON_WEAK_SUMMONS, chargeMultOf, transferMultOf,
   CAPSULE_SKILLS, CAPSULE_PAD, ELEMENTAL_BOOST_ID, usesCapsule, bulletOnlyMultOf,
   finishAttackSpellAtk, finishAttackComboOf, finishAttackLevelBlowOf, FINISH_ATTACK_COMBOS, FINISH_ATTACK_ID,
-  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, mainSkillId,
+  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, mainSkillId, basicAttackMotion,
 } from '../../data/skills/variants'
 import { resolveBuiltItem } from '../../domain/builtItem'
 import type { ChargeState } from '../../domain/paladinCharge'
@@ -450,6 +450,7 @@ export default function NhitPanel() {
       weaponType: atkWeapon ?? 'oneHandedSword',
       skillId: baseId,
       attackCount: swing ? swing.attackCount : skillLineCount(sk, lv),
+      motion: baseId === BASIC_ATTACK_ID ? basicAttackMotion(job.id) : undefined,
       kind: att.kind,
       primary: finalStats[stats.primaryStat],
       secondary: stats.secondaryStats.reduce((a, s) => a + finalStats[s], 0),

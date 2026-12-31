@@ -8,7 +8,7 @@
  *  - 합성 id가 실제 스킬·변형 id와 겹치지 않는다
  */
 import {
-  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, baseSkillId, damageSkillsForJob, mainSkillId, nhitSkillsForJob, stunHitRatio, variantSkillId,
+  BASIC_ATTACK_ID, BASIC_ATTACK_SKILL, SWING_COMBOS, basicAttackMotion, baseSkillId, damageSkillsForJob, mainSkillId, nhitSkillsForJob, stunHitRatio, variantSkillId,
 } from '../src/data/skills/variants'
 import { HEAL_SKILL_ID, findSkillById, skillAttackAt, skillLineCount } from '../src/data/skills'
 import { attackIntervalMs, BASIC_MS } from '../src/data/attackSpeed'
@@ -78,7 +78,11 @@ check([...SWING_COMBOS.keys()].every((id) => attackIntervalMs(id, ctxAran) === n
 check(mainSkillId(2) === 21000002 && mainSkillId(3) === 21100001 && SWING_COMBOS.get(3)?.subId === 21000002, '아이콘·레벨은 마지막 타 기준')
 const cast = (skillId: number, attackCount: number, skillPercent: number) =>
   computeCast({ ...base, weaponType: 'polearm', skillId, attackCount, skillPercent })!
-const parts = [cast(BASIC_ATTACK_ID, 1, 100), cast(21000002, 2, 170), cast(21100001, 2, 240)]
+const swingBasic = computeCast({ ...base, weaponType: 'polearm', motion: basicAttackMotion('aran') })!
+check(swingBasic.totalRange.min === Math.floor(800 * 5 * 0.9 * 0.6 + 150) && swingBasic.totalRange.max === 800 * 5 + 150, `기본 공격 베기 고정 5.0 (${swingBasic.totalRange.min}~${swingBasic.totalRange.max})`)
+const dkBasic = computeCast({ ...base, weaponType: 'polearm', motion: basicAttackMotion('darkKnight') })!
+check(dkBasic.totalRange.min === Math.floor(800 * 3 * 0.9 * 0.6 + 150), '다크나이트 폴암 기본 공격은 찌르기 포함 그대로')
+const parts = [swingBasic, cast(21000002, 2, 170), cast(21100001, 2, 240)]
 const chained = chainCasts(parts)
 const sum = parts.reduce((a, c) => a + expectedValue(c.dist), 0)
 check(chained.lineRanges.length === 5, '오버 스윙: 1 + 2 + 2 = 5타')

@@ -59,6 +59,7 @@
  */
 
 import type { JobId } from '../../domain/jobs'
+import type { MotionRule } from '../../domain/skillCombat'
 import type { IJobSkill } from './types'
 import { HEAL_SKILL_ID, attackSkillsForJob, findSkillById, isSummonSkill, skillsForJob, skillNum, skillPropsAtLevel } from './index'
 
@@ -447,6 +448,11 @@ export const BASIC_ATTACK_SKILL: IJobSkill = {
   weapons: [],
   description: { id: BASIC_ATTACK_ID, name: '기본 공격' },
   levelProperties: [{ hs: 'h1', damage: '100' }],
+}
+
+/** 직업별 기본 공격 모션 — 아란은 찌르기 없이 베기만 나간다(메랜 확인). 그 외는 무기 일반 모션(undefined) */
+export function basicAttackMotion(jobId: JobId): MotionRule | undefined {
+  return jobId === 'aran' ? { kind: 'swing' } : undefined
 }
 
 /** 아란 스윙 연계 — 기본 공격 뒤에 이어지는 스킬. main이 마지막 타(항목 레벨), sub는 그 앞(보조 레벨) */
