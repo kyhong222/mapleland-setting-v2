@@ -151,7 +151,7 @@ function levelSubOf(skillId: number): IJobSkill | undefined {
   return blowId != null ? findSkillById(blowId) : undefined
 }
 
-/** 연계 항목의 마지막 스킬 이름 (피니쉬 어택) — 항목 레벨이 가리키는 스킬 */
+/** 연계 항목의 마지막 스킬 이름 (피니쉬 어택 · 더블 스윙 · 트리플 스윙) — 항목 레벨이 가리키는 스킬 */
 const mainPartName = (skillId: number) => findSkillById(mainSkillId(skillId))?.description?.name ?? ''
 
 /** 레벨을 1 ~ 마스터 레벨로 자른다 */
@@ -828,7 +828,7 @@ export default function NhitPanel() {
                 {!isBasicAttack(p.id) && (
                   <TextField
                     size="small" type="number" value={p.level}
-                    title={p.blow ? `${mainPartName(p.id)} 레벨` : undefined}
+                    title={p.blow || SWING_COMBOS.has(p.id) ? `${mainPartName(p.id)} 레벨` : undefined}
                     onChange={(e) => {
                       const v = Math.max(1, Math.min(p.masterLevel, Number(e.target.value) || 1))
                       setPreCastLevel(p.uid, v)
@@ -1083,6 +1083,10 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
   const [draftBlowLevel, setDraftBlowLevel] = useState(levelBlow ? clampLevel(blowLevel ?? levelBlow.masterLevel, levelBlow.masterLevel) : 1)
   const blowAtt = blow ? skillAttackAt(blow, draftBlowLevel) : null
   const faName = levelBlow ? mainPartName(skill.id) : ''
+  // 아란 스윙 연계 — 레벨·계수가 어느 스킬 것인지 이름을 붙인다. 3연계의 더블 스윙은 마스터 고정이라 안내만 한다
+  const swingCombo = SWING_COMBOS.get(skill.id)
+  const swingMainName = swingCombo ? mainPartName(skill.id) : ''
+  const swingFixed = swingCombo?.subId != null ? findSkillById(swingCombo.subId) : undefined
   // 더블/트리플 스윙(아란): 풀 스윙·오버 스윙이 켜져 있으면 계수는 그 패시브 레벨을 따른다 — 이 스킬의 레벨과 무관
   const activeBuffs = useBuildStore((s) => s.activeBuffs)
   // 블로우 계수 직접 입력 (블로우는 마법이라 기본 공격력)
@@ -1143,7 +1147,7 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
           )}
           {!isBasicAttack(skill.id) && (
             <LevelPicker
-              label={levelBlow ? `${faName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
+              label={levelBlow ? `${faName} 레벨` : swingCombo ? `${swingMainName} 레벨` : '스킬 레벨'} level={draftLevel} master={master} onChange={(v) => setDraftLevel(clampLv(v))}
             />
           )}
           <Typography variant="body2" color={custom ? 'text.disabled' : 'success.main'} sx={{ mt: 0.5 }}>
@@ -1152,9 +1156,16 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
               : `${isBasicAttack(skill.id) ? '' : `Lv.${draftLevel} `}계수: ${att || isHeal ? fmt(levelCoef) : '—'}`}
           </Typography>
 
+          {swingFixed && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+              {swingFixed.description?.name}은 {swingMainName}의 선행 스킬이라 마스터(Lv.{swingFixed.masterLevel})로 고정됩니다
+            </Typography>
+          )}
+
           {!levelBlow && <Divider sx={{ my: 1.5 }} />}
           <CoefOverrideInput
             checked={custom} onToggle={setCustom}
+            skillName={swingMainName}
             text={coefText} onText={setCoefText} valid={coefValid}
             fieldLabel={isHeal ? '회복력 (%)' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 (%)'}
             unit={isHeal ? '회복력 %' : isMagic ? '기본 공격력' : isSummon ? '공격력' : '데미지 %'}
@@ -1180,8 +1191,10 @@ function SkillLevelDialog({ skill, level, blowLevel, coefOverride, blowCoefOverr
 }
 
 /** '계수 직접 입력' 스위치 + 입력칸 — 연계 항목은 블로우·피니쉬 어택이 하나씩 쓴다 */
-function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel, unit, levelNote = true }: {
+function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel, unit, levelNote = true, skillName = '' }: {
   checked: boolean
+  /** 연계 항목에서 어느 스킬의 계수인지 스위치 라벨 앞에 붙이는 이름 */
+  skillName?: string
   onToggle: (on: boolean) => void
   text: string
   onText: (text: string) => void
@@ -1197,7 +1210,7 @@ function CoefOverrideInput({ checked, onToggle, text, onText, valid, fieldLabel,
     <>
       <FormControlLabel
         control={<Switch checked={checked} onChange={(e) => onToggle(e.target.checked)} />}
-        label="계수 직접 입력"
+        label={skillName ? `${skillName} 계수 직접 입력` : '계수 직접 입력'}
       />
       {checked && (
         <>
