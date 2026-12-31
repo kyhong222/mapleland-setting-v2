@@ -1,7 +1,8 @@
 /**
  * vs 몬스터 전투 성능 계산 — 명중확률 · 필요명중률 · 물리/마법 회피확률.
  *
- * 출처: v1 mapleland-setting/src/components/DamageReceivedTable.tsx.
+ * 출처: 명중은 TWMS 077 서버 에뮬레이터 mnwvs077의 CalcDamage.cpp(docs/plan.md §2),
+ *       회피는 v1 mapleland-setting/src/components/DamageReceivedTable.tsx.
  *
  * 입력 명중/회피는 세부스탯(detailStats.ts)과 동일 규칙으로 산출한다.
  *  - 회피치: 모든 직업 computeDetailStats().eva
@@ -26,31 +27,34 @@ export function magicAccuracy(finalStats: BaseStats): number {
 }
 
 /**
- * 명중확률(%).
- *  - 마법사: {마법명중치 / (몬스터회피치 + 1)} × {1 + 0.0415 × (캐릭레벨 − 몬레벨)}
- *  - 그 외: {명중치 / ((11/6 + 0.07×D) × 몬스터회피치)} − 1,  D = max(0, 몬레벨 − 캐릭레벨)
+ * 명중 판정 계수. 명중 굴림값 s에 lo~hi 균등 난수를 곱한 값이 몬스터 회피 이상이면 명중한다.
+ *   s = 명중치 × scale ÷ (255 + 10 × D),  D = max(0, 몬레벨 − 캐릭레벨)
+ * 마법의 scale 500은 5 × 마법명중 × 100이다.
  */
-export function hitRate(playerAcc: number, playerLevel: number, monLevel: number, monEva: number, isMagician: boolean): number {
-  if (monEva <= 0) return 100
-  if (isMagician) {
-    const raw = (playerAcc / (monEva + 1)) * (1 + 0.0415 * (playerLevel - monLevel))
-    return clamp(raw * 100, 0, 100)
-  }
-  const D = Math.max(0, monLevel - playerLevel)
-  const raw = playerAcc / ((11 / 6 + 0.07 * D) * monEva) - 1
-  return clamp(raw * 100, 0, 100)
-}
+const HIT_ROLL = {
+  physical: { scale: 100, lo: 0.7, hi: 1.3 },
+  magical: { scale: 500, lo: 0.5, hi: 1.2 },
+} as const
 
-/** 100% 명중에 필요한 명중치 (모험 불가면 Infinity). */
+/** 레벨차 항 (255 + 10 × D). 캐릭터가 더 높으면 레벨차는 0으로 본다. */
+const levelTerm = (playerLevel: number, monLevel: number): number => 255 + 10 * Math.max(0, monLevel - playerLevel)
+
+/** 100% 명중에 필요한 명중치 — 난수 최솟값(lo)으로도 몬스터 회피 이상이 되는 최소 정수. */
 export function requiredAcc(playerLevel: number, monLevel: number, monEva: number, isMagician: boolean): number {
   if (monEva <= 0) return 0
-  if (isMagician) {
-    const modifier = 1 + 0.0415 * (playerLevel - monLevel)
-    if (modifier <= 0) return Infinity
-    return Math.ceil((monEva + 1) / modifier)
-  }
-  const D = Math.max(0, monLevel - playerLevel)
-  return Math.round(2 * (11 / 6 + 0.07 * D) * monEva)
+  const { scale, lo } = isMagician ? HIT_ROLL.magical : HIT_ROLL.physical
+  return Math.ceil((monEva * levelTerm(playerLevel, monLevel)) / (scale * lo))
+}
+
+/** 명중확률(%) = (hi × s − 몬스터회피) ÷ ((hi − lo) × s), 0~100 clamp. 명중치는 인게임처럼 정수로 버린다. */
+export function hitRate(playerAcc: number, playerLevel: number, monLevel: number, monEva: number, isMagician: boolean): number {
+  if (monEva <= 0) return 100
+  const acc = Math.floor(playerAcc + 1e-9)
+  if (acc <= 0) return 0
+  if (acc >= requiredAcc(playerLevel, monLevel, monEva, isMagician)) return 100
+  const { scale, lo, hi } = isMagician ? HIT_ROLL.magical : HIT_ROLL.physical
+  const s = (acc * scale) / levelTerm(playerLevel, monLevel)
+  return clamp(((hi * s - monEva) / ((hi - lo) * s)) * 100, 0, 100)
 }
 
 /** 페이크 등 추가회피(addEvadeP%)를 base 회피확률에 독립 판정으로 합성. */
@@ -88,7 +92,7 @@ export interface CombatMonster {
 export interface VsMonsterResult {
   /** 명중확률 % */
   hitRate: number
-  /** 100% 명중에 필요한 명중치 (Infinity 가능) */
+  /** 100% 명중에 필요한 명중치 */
   requiredAcc: number
   /** 물리 회피확률 % */
   physEvade: number
