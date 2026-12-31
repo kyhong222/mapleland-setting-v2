@@ -60,6 +60,7 @@
 
 import type { JobId } from '../../domain/jobs'
 import type { MotionRule } from '../../domain/skillCombat'
+import { aranBasicMaxTargets } from '../../domain/targetShare'
 import type { IJobSkill } from './types'
 import { HEAL_SKILL_ID, attackSkillsForJob, findSkillById, isSummonSkill, skillsForJob, skillNum, skillPropsAtLevel } from './index'
 
@@ -481,6 +482,34 @@ function swingComboSkills(skills: IJobSkill[]): IJobSkill[] {
 /** 스윙 연계 항목이면 마지막 타 스킬 id, 아니면 baseSkillId — 아이콘·스윙 강화 조회용 */
 export function mainSkillId(skillId: number): number {
   return SWING_COMBOS.get(skillId)?.mainId ?? baseSkillId(skillId)
+}
+
+/**
+ * 맞은 대상 수만큼 데미지가 분산되는 아란 스킬 (docs/nhit-dpm.md §4 아란 다수 타겟 분산).
+ * 기본 공격도 분산되지만 모든 직업이 같은 id를 쓰므로 aranShareMaxTargets에서 직업으로 가른다.
+ * 콤보 스매쉬·콤보 펜릴·콤보 템페스트는 대상이 여럿이어도 분산되지 않는다.
+ */
+export const ARAN_SHARE_SKILLS: ReadonlySet<number> = new Set([
+  21000002, 21100001, // 더블 스윙·트리플 스윙 (풀/오버 스윙으로 강화돼도 같은 id)
+  21100002, 21110003, 21120005, // 파이널 차지·파이널 토스·파이널 블로우
+  21110006, // 롤링 스핀
+])
+
+/**
+ * 분산이 적용되는 공격의 최대 대상 수. 분산이 없는 공격이면 null.
+ * 스윙 연계 id는 받지 않는다 — 구성 공격마다 따로 조회한다.
+ */
+export function aranShareMaxTargets(jobId: JobId, skillId: number, skillLevel: number, charLevel: number): number | null {
+  if (jobId !== 'aran') return null
+  const id = baseSkillId(skillId)
+  if (id === BASIC_ATTACK_ID) return aranBasicMaxTargets(charLevel)
+  const skill = ARAN_SHARE_SKILLS.has(id) ? findSkillById(id) : undefined
+  return skill ? skillNum(skillPropsAtLevel(skill, skillLevel), 'mobCount') || 1 : null
+}
+
+/** 다수 타겟 분산을 받는 항목인지 (스윙 연계 포함) — 대상 수 입력칸 표시용 */
+export function hasTargetShare(jobId: JobId, skillId: number): boolean {
+  return aranShareMaxTargets(jobId, mainSkillId(skillId), 1, 1) != null
 }
 
 /** 기본 스킬 → 변형 스킬 (id와 표시 이름만 바꾼 사본) */
