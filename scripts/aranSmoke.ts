@@ -18,7 +18,7 @@
  *  §3 무기 게이팅 — 폴암 마스터리·하이 마스터리·폴암 부스터는 폴암을 들었을 때만
  *  §2-1 모션 — 아란 공격은 폴암 베기 계수 5.0 고정
  *  §4 중첩형 패시브 — 콤보 어빌리티·콤보 크리티컬이 x(최대 중첩) × 중첩당 값으로 파생되고,
- *     사용자가 정한 콤보 중첩(buffStacks.aranCombo)에 비례한다(1~최대로 잘림, 미설정은 최대)
+ *     사용자가 정한 콤보 중첩(buffStacks.aranCombo)에 비례한다(0~최대로 잘림, 미설정은 최대)
  *  §5 피격 감소 — 하이 디펜스(아킬레스 채널), 콤보 배리어(별도 곱연산)
  *  §6 기존 직업 회귀 — 차지 제외 규칙을 바꾼 뒤에도 차지 블로우는 공격, 속성 차지는 제외
  */
@@ -151,7 +151,8 @@ const stacked = (n: number | undefined, abilityLv = 10, critLv = 20) => {
 }
 expect('중첩 미설정 = 최대 중첩', stacked(undefined), [10, 50, 50, 70])
 expect('콤보 5중첩 → 공 5·물방 25·크리 25%·크뎀 +35%', stacked(5), [5, 25, 25, 35])
-expect('1중첩 미만(예전에 저장된 0)은 1중첩 = 콤보 10', stacked(0), [1, 5, 5, 7])
+expect('콤보 0 → 효과 없음', stacked(0), [undefined, undefined, undefined, undefined])
+expect('음수는 0으로 잘림', stacked(-1), stacked(0))
 expect('최대보다 크게 정하면 최대로 잘림', stacked(15), [10, 50, 50, 70])
 // 콤보 크리티컬 5레벨은 최대 3중첩(확률 1%·데미지 2%씩) — 5중첩을 정해도 3중첩
 expect('레벨별 최대 중첩으로 잘림 (크리티컬 5 → 3중첩)', stacked(5, 10, 5).slice(2), [3, 6])
@@ -217,7 +218,7 @@ expect('콤보 카운트 50 → 5중첩 저장', st().buffStacks.aranCombo, 5)
 st().setBuffStacks('aranCombo', 0)
 const low = st().buffStacks.aranCombo
 st().setBuffStacks('aranCombo', 99)
-expect('콤보 카운트는 10~100 (1~10중첩)', [low, st().buffStacks.aranCombo], [1, 10])
+expect('콤보 카운트는 0~100 (0~10중첩)', [low, st().buffStacks.aranCombo], [0, 10])
 
 console.log(fails ? `\n${fails}건 실패` : '\n전부 통과')
 process.exit(fails ? 1 : 0)
