@@ -20,6 +20,7 @@ const RATE_ICON: Record<ScrollRate, string> = {
   100: 'https://maplestory.io/api/gms/62/item/2044500/icon',
   70: 'https://maplestory.io/api/gms/62/item/2044708/icon', // 메이플 무기 주문서(전용 아이콘 폴백)
   60: 'https://maplestory.io/api/gms/62/item/2044501/icon',
+  30: 'https://maplestory.io/api/gms/83/item/2040728/icon', // 발록 신발 주문서(전용 아이콘 폴백)
   10: 'https://maplestory.io/api/gms/62/item/2044502/icon',
 }
 
