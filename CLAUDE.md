@@ -59,6 +59,7 @@ yarn tsx scripts/capsuleSkillSmoke.ts  # 캡슐 스킬(파이어 버너·쿨링 
 yarn tsx scripts/healSmoke.ts          # 힐 회복량 공식·대상 수 1~6·저장/복원
 yarn tsx scripts/finishAttackSmoke.ts  # 블로우 + 피니쉬 어택 연계·단독 항목·시전 합치기·기본 공격력·실측 대조
 yarn tsx scripts/aranSmoke.ts          # 아란 직업 규칙·공격 목록·계수 5.0·폴암 게이팅·콤보 중첩(mulField·buffStacks)·풀/오버 스윙 대체·고정(pins)·하이 디펜스/콤보 배리어
+yarn tsx scripts/basicAttackSmoke.ts   # 전 직업 기본 공격(아대 일반식·마법사 STR·공속 곡선) + 아란 스윙 연계
 ```
 
 변경 후에는 최소한 `yarn typecheck`를 돌린다.
@@ -199,6 +200,9 @@ maplestory.io API ───┘   (로컬 카탈로그 우선 → GMS 62 → GMS 
 트리플/쿼드/데스/피니쉬 블로우 뒤 기본 공격력은 70/120/230/490(메랜 실측, docs/nhit-dpm.md §4 피니쉬 어택)이고,
 피니쉬 블로우 뒤만 블로우 레벨을 따른다(블로우 mad 1당 10 — 연계·단독 항목 모두 블로우 레벨을 받는다).
 `(불릿)`(20억)과 피니쉬 어택 변형(연계 17·18·19억, 단독 14·15·16·21억)은 오프셋이 커서 다른 변형과 겹칠 수 없다(int32).
+
+- **기본 공격(id 1)과 아란 스윙 연계(id 2·3)는 오프셋 변형이 아니라 합성 id다.** 스킬북에 없어 `findSkillById`로 찾을 수 없고,
+  아이콘·스윙 강화는 `mainSkillId()`(연계의 마지막 타)로 조회한다. 근거는 docs/nhit-dpm.md §4 기본 공격.
 
 - **변형은 겹칠 수 있다** — 바이퍼 스크류 펀치 `(최소 차징) (스턴)`은 두 오프셋이 함께 더해진다.
   "어떤 변형인가"는 `variantKindOf`(가장 바깥 하나)가 아니라 `variantKindsOf`(전부)로 판정할 것.

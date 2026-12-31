@@ -42,6 +42,11 @@
  * 피니쉬 어택은 사거리가 길어 블로우가 닿지 않은 다음 대상에 먼저 맞기도 한다. 그 1타만 따로(주로 추가 스킬로) 넣도록
  * '피니쉬 어택(트리플 블로우)' 같은 단독 항목 넷도 파생한다. 괄호 안은 앞서 쓴 블로우이고 블로우 데미지는 들어가지 않는다.
  *
+ * 기본 공격은 스킬북에 없어 합성 스킬(id 1, 물리 100% 1타)로 만들고 모든 직업 목록 맨 앞에 둔다.
+ * 아란은 공격 키를 이어 누르면 기본 공격 → 더블 스윙 → 트리플 스윙 순서로 나가므로,
+ * '기본 공격 + 더블 스윙'(id 2) · '기본 공격 + 더블 스윙 + 트리플 스윙'(id 3) 연계 항목도 둔다.
+ * 스윙 단독 항목은 그대로 남긴다. 이 셋은 오프셋 변형이 아니라 독립된 합성 id다.
+ *
  * 변형은 겹칠 수 있다 — 바이퍼 스크류 펀치는 '(최소 차징) (스턴)'처럼 차징 변형 위에 스턴 변형이 얹힌다.
  * 이때 id에는 두 오프셋이 모두 더해지고, baseSkillId()는 큰 오프셋부터 차례로 벗겨낸다.
  *
@@ -429,6 +434,49 @@ export function finishAttackSpellAtk(skillId: number, levelMad: number, blowLeve
   return Math.round((levelMad * base) / FINISH_ATTACK_COMBOS.afterTriple.mad)
 }
 
+/**
+ * 기본 공격의 합성 id. 실제 스킬 id(1000 이상)와 겹치지 않고, 스킬 선택에서 '없음'으로 읽히는 0은 피한다.
+ * 스킬북 순서(id 오름차순)를 가정하는 곳(nhitSkillsForJob)이 있어 가장 작은 값을 쓴다.
+ */
+export const BASIC_ATTACK_ID = 1
+
+/** 기본 공격 — 무기 일반 모션, 데미지 100%, 1타. 럭키세븐 예외식이 아니라 일반 스공·숙련도를 쓴다 */
+export const BASIC_ATTACK_SKILL: IJobSkill = {
+  id: BASIC_ATTACK_ID,
+  masterLevel: 1,
+  weapons: [],
+  description: { id: BASIC_ATTACK_ID, name: '기본 공격' },
+  levelProperties: [{ hs: 'h1', damage: '100' }],
+}
+
+/** 아란 스윙 연계 — 기본 공격 뒤에 이어지는 스킬. main이 마지막 타(항목 레벨), sub는 그 앞(보조 레벨) */
+export interface SwingCombo {
+  mainId: number
+  subId: number | null
+}
+
+/** 연계 항목 id → 구성. 기본 공격 → (sub) → main 순서로 한 번씩 친다 */
+export const SWING_COMBOS: ReadonlyMap<number, SwingCombo> = new Map([
+  [2, { mainId: 21000002, subId: null }], // 기본 공격 + 더블 스윙
+  [3, { mainId: 21100001, subId: 21000002 }], // 기본 공격 + 더블 스윙 + 트리플 스윙
+])
+
+/** 아란 스윙 연계 항목 목록 (구성 스킬이 없는 직업이면 빈 배열) */
+function swingComboSkills(skills: IJobSkill[]): IJobSkill[] {
+  return [...SWING_COMBOS].flatMap(([id, { mainId, subId }]) => {
+    const main = skills.find((s) => s.id === mainId)
+    const sub = subId != null ? skills.find((s) => s.id === subId) : undefined
+    if (!main || (subId != null && !sub)) return []
+    const name = [BASIC_ATTACK_SKILL, sub, main].flatMap((s) => (s ? [s.description?.name ?? String(s.id)] : [])).join(' + ')
+    return [{ ...main, id, description: { ...main.description, id, name } }]
+  })
+}
+
+/** 스윙 연계 항목이면 마지막 타 스킬 id, 아니면 baseSkillId — 아이콘·스윙 강화 조회용 */
+export function mainSkillId(skillId: number): number {
+  return SWING_COMBOS.get(skillId)?.mainId ?? baseSkillId(skillId)
+}
+
 /** 기본 스킬 → 변형 스킬 (id와 표시 이름만 바꾼 사본) */
 function makeVariant(skill: IJobSkill, kind: SkillVariantKind): IJobSkill {
   const id = variantSkillId(skill.id, kind)
@@ -445,13 +493,11 @@ export function hasStunMastery(jobId: JobId): boolean {
   return skillsForJob(jobId).some((s) => s.id === STUN_MASTERY_ID)
 }
 
-/**
- * 데미지 계산용 스킬 목록 — 공격 스킬 + 변형.
- * 스턴 마스터리가 없는 직업은 `attackSkillsForJob`과 같다.
- */
+/** 데미지 계산용 스킬 목록 — 기본 공격 + (아란 스윙 연계) + 공격 스킬 + 변형 */
 export function damageSkillsForJob(jobId: JobId): IJobSkill[] {
   let skills = attackSkillsForJob(jobId).flatMap(expandVenom).flatMap(expandSummon).flatMap(expandCharge).flatMap(expandTransfer).flatMap(expandCapsule)
   skills = placeFinishAttackCombos(skills)
+  skills = [BASIC_ATTACK_SKILL, ...swingComboSkills(skills), ...skills]
   if (!hasStunMastery(jobId)) return skills
   return skills.flatMap((s) => [s, makeVariant(s, 'stun')])
 }

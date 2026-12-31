@@ -94,6 +94,14 @@ export const JOBS: Record<JobId, JobDef> = {
   aran: { id: 'aran', label: '아란', classId: 'warrior', order: 'legend', primaryStat: 'STR', secondaryStats: ['DEX'], attackType: 'physical' },
 }
 
+/**
+ * 기본 공격(물리)에 쓰는 주/부스탯. 마법사는 INT가 아니라 STR·DEX로 때린다
+ * (mnwvs077 CalcDamage.cpp PDamage — 완드·스태프: STR × 4.4/3.2 + DEX). 그 외 직업은 직업 스탯 그대로.
+ */
+export function basicAttackStats(job: JobDef): { primaryStat: StatId; secondaryStats: StatId[] } {
+  return job.attackType === 'magical' ? { primaryStat: 'STR', secondaryStats: ['DEX'] } : job
+}
+
 export const ALL_CLASSES: ClassDef[] = Object.values(CLASSES)
 export const ALL_JOBS: JobDef[] = Object.values(JOBS)
 

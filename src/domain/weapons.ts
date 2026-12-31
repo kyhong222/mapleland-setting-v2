@@ -77,8 +77,10 @@ export const WEAPON_CONSTANTS: Record<WeaponType, WeaponConst> = {
   knuckle: { type: 'knuckle', label: '너클', constMin: 4.8, constMax: 4.8, secondary: [] },
   // 건: 캡슐은 투사체가 아니라 요구 목록에서 빠진다(불릿만 인정)
   gun: { type: 'gun', label: '건', constMin: 3.6, constMax: 3.6, secondary: ['bullet', 'capsule'], secondaryRequired: ['bullet'] },
-  wand: { type: 'wand', label: '완드', constMin: 1, constMax: 1, secondary: ['shield'] },
-  staff: { type: 'staff', label: '스태프', constMin: 1, constMax: 1, secondary: ['shield'] },
+  // 완드/스태프: 마법에는 쓰이지 않고 기본 공격(물리)에만 쓰인다. 한손도끼·둔기와 같은 계수다
+  // (mnwvs077 CalcDamage.cpp PDamage — case 31/32/37/38: 베기 4.4 · 찌르기 3.2)
+  wand: { type: 'wand', label: '완드', constMin: 3.2, constMax: 4.4, secondary: ['shield'] },
+  staff: { type: 'staff', label: '스태프', constMin: 3.2, constMax: 4.4, secondary: ['shield'] },
 }
 
 export const ALL_WEAPONS: WeaponConst[] = Object.values(WEAPON_CONSTANTS)

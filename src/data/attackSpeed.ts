@@ -12,6 +12,8 @@
  * (6 = 노말, 5 = 부스터1, 4 = 부스터2, 3·2 = 윈드 부스터 중첩 → docs/attack-speed.md §4-1 추정).
  */
 
+import type { WeaponType } from '../domain/weapons'
+
 /** 공속/시전속도 단계 → 시전 간격(ms). 빈 단계 = 해당 공속 무기가 없어 도달 불가 */
 type SpeedCurve = Partial<Record<number, number>>
 
@@ -75,6 +77,8 @@ const CURVES = {
    */
   fist: { 2: 2220, 3: 2400, 4: 2520, 5: 2670, 6: 2850 },
   // 건
+  /** 건 평타 — 원자료 `gun.basic` 행. 인비지블샷과 한 눈금씩 달라 따로 둔다 */
+  gunBasic: { 2: 630, 3: 690, 4: 750, 5: 780, 6: 810 },
   gunDoubleShot: { 2: 390, 3: 420, 4: 450, 5: 480, 6: 480 },
   battleshipCannon: { 2: 600, 3: 630, 4: 690, 5: 750, 6: 780 },
   blankShot: { 2: 660, 3: 690, 4: 750, 5: 810, 6: 840 },
@@ -122,12 +126,16 @@ type SpeedSpec =
   | { type: 'fixed'; ms: number }
   /** 익스플로전 전용 2차원 */
   | { type: 'explosion' }
+  /** 기본 공격 — 무기 종류로 곡선이 갈린다 (석궁·건만 다르고 나머지는 평타 곡선) */
+  | { type: 'basicAttack' }
 
 /**
  * skill id → 공속 스펙. 미등록 물리는 `BASIC_MS`(평타 곡선), 미등록 마법은 데이터 없음(null).
  * 매핑 근거는 docs/attack-speed.md §3.
  */
 export const SKILL_SPEED: Record<number, SpeedSpec> = {
+  1: { type: 'basicAttack' }, // 기본 공격 (합성 id — variants.ts BASIC_ATTACK_ID)
+
   // ── 전사 ──
   1111008: { type: 'curve', curve: 'shout' }, // 샤우트
   1121008: { type: 'curve', curve: 'brandish' }, // 브랜디쉬
@@ -264,6 +272,7 @@ export const NO_SPEED_DATA = new Set([
   32101001, 32111003, 32121004, // 다크 체인·다크 라이트닝·다크 제네시스
   32121003, // 싸이클론 — 10초 지속형
   // 아란 — 메랜 시전 간격 실측이 아직 없다 (전용 액션이라 평타 곡선 폴백도 근거가 없다)
+  2, 3, // 기본 공격 + 더블 스윙 (+ 트리플 스윙) 연계 (합성 id — variants.ts SWING_COMBOS)
   21000002, 21100001, // 더블 스윙·트리플 스윙 (풀 스윙·오버 스윙을 배우면 계수·타수만 바뀐다)
   21100002, 21110003, 21120005, // 파이널 차지·파이널 토스·파이널 블로우 — 트리플 스윙 뒤 연계
   21100004, 21110004, 21120006, // 콤보 스매쉬·콤보 펜릴·콤보 템페스트
@@ -289,6 +298,8 @@ export interface SpeedContext {
   /** 스킬 레벨 (버스터의 1~15 / 16~30 분기용) */
   skillLevel: number
   kind: 'physical' | 'magic'
+  /** 장착 주무기 종류 (기본 공격 곡선 분기용). 없으면 평타 곡선 */
+  weaponType?: WeaponType
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(v)))
@@ -334,6 +345,10 @@ export function attackIntervalMs(skillId: number, ctx: SpeedContext): number | n
     }
     case 'cast':
       return curveOf(spec.curve)[effectiveCastStep(ctx)] ?? null
+    case 'basicAttack': {
+      const id: CurveId = ctx.weaponType === 'crossbow' ? 'xbow' : ctx.weaponType === 'gun' ? 'gunBasic' : 'basic'
+      return readCurve(curveOf(id), effectiveSpeedStep(ctx)) ?? null
+    }
     case 'explosion': {
       // 시전속도 축은 스펠 부스터만, 무기 공속 축은 윈드 부스터만 태운다 (docs §6-1)
       const cast = clamp(6 - ctx.castBoostSteps, 4, 6)
