@@ -40,5 +40,16 @@ async function main() {
     const scrolls = it ? listScrollsForItem(it) : []
     console.log(`${it?.name}(${id}) 가네샤 주문서:`, scrolls.filter((s) => s.maple).map((s) => `${s.name} ${JSON.stringify(s.options[0].effects)}`), `(총 ${scrolls.length}종)`)
   }
+  // 발록 신발 2종 → 신발 주문서 3종 + 발록 주문서 11종(30%, GMS 83), 다른 신발에는 발록 주문서 없음. 석양의 발록은 미구현
+  let fail = 0
+  for (const [id, balrog, total] of [[1072375, 11, 14], [1072376, 11, 14], [1072136, 0, 3]] as const) {
+    const it = await getItem(id)
+    const scrolls = it ? listScrollsForItem(it) : []
+    const mine = scrolls.filter((s) => s.name.includes('발록'))
+    const ok = mine.length === balrog && scrolls.length === total && mine.every((s) => s.options.length === 1 && s.options[0].rate === 30) && !mine.some((s) => s.name.includes('석양'))
+    if (!ok) fail++
+    console.log(`${ok ? 'OK  ' : 'FAIL'} ${it?.name}(${id}) 발록 주문서 ${mine.length}종 / 총 ${scrolls.length}종:`, mine.map((s) => `${s.name} ${JSON.stringify(s.options[0].effects)}`).join(' · '))
+  }
+  if (fail) process.exit(1)
 }
 main()

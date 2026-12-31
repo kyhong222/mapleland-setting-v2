@@ -2989,5 +2989,215 @@
         "icon": "/scroll-icons/christmas-epaulet-chaos.png"
       }
     ]
+  },
+  {
+    "key": "item::발록의 힘 주문서",
+    "name": "발록의 힘 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "STR": 2
+        },
+        "itemId": 2040728,
+        "icon": "https://maplestory.io/api/gms/83/item/2040728/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 민첩 주문서",
+    "name": "발록의 민첩 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "DEX": 2
+        },
+        "itemId": 2040731,
+        "icon": "https://maplestory.io/api/gms/83/item/2040731/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 지력 주문서",
+    "name": "발록의 지력 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "INT": 2
+        },
+        "itemId": 2040729,
+        "icon": "https://maplestory.io/api/gms/83/item/2040729/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 행운 주문서",
+    "name": "발록의 행운 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "LUK": 2
+        },
+        "itemId": 2040730,
+        "icon": "https://maplestory.io/api/gms/83/item/2040730/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 체력 주문서",
+    "name": "발록의 체력 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "hp": 30
+        },
+        "itemId": 2040732,
+        "icon": "https://maplestory.io/api/gms/83/item/2040732/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 마나 주문서",
+    "name": "발록의 마나 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "mp": 30
+        },
+        "itemId": 2040733,
+        "icon": "https://maplestory.io/api/gms/83/item/2040733/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 이동속도 주문서",
+    "name": "발록의 이동속도 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "speed": 3
+        },
+        "itemId": 2040734,
+        "icon": "https://maplestory.io/api/gms/83/item/2040734/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 점프력 주문서",
+    "name": "발록의 점프력 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "jump": 5
+        },
+        "itemId": 2040735,
+        "icon": "https://maplestory.io/api/gms/83/item/2040735/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 명중치 주문서",
+    "name": "발록의 명중치 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "acc": 5
+        },
+        "itemId": 2040736,
+        "icon": "https://maplestory.io/api/gms/83/item/2040736/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 회피치 주문서",
+    "name": "발록의 회피치 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "eva": 5
+        },
+        "itemId": 2040737,
+        "icon": "https://maplestory.io/api/gms/83/item/2040737/icon"
+      }
+    ]
+  },
+  {
+    "key": "item::발록의 방어력 주문서",
+    "name": "발록의 방어력 주문서",
+    "slot": "shoes",
+    "itemIds": [
+      1072375,
+      1072376
+    ],
+    "options": [
+      {
+        "rate": 30,
+        "effects": {
+          "pdef": 10,
+          "mdef": 10
+        },
+        "itemId": 2040738,
+        "icon": "https://maplestory.io/api/gms/83/item/2040738/icon"
+      }
+    ]
   }
 ]
