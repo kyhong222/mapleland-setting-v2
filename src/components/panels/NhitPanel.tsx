@@ -802,6 +802,11 @@ export default function NhitPanel() {
               {stunNote}
             </Typography>
           )}
+          {selectedSkill && COMBO_COST_SKILLS.has(selectedSkill.id) && (
+            <Typography variant="caption" color="success.main" sx={{ display: 'block', mt: -0.5, mb: 1 }}>
+              이 스킬은 {COMBO_COST_SKILLS.get(selectedSkill.id)} 콤보를 소모하여 발동하는 스킬입니다. 콤보 설정을 확인해주세요.
+            </Typography>
+          )}
           {healRec && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, mb: 1 }}>
               <TextField
@@ -961,12 +966,6 @@ export default function NhitPanel() {
               {selectedSkill && usesCapsule(selectedSkill.id) && (
                 <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.25, lineHeight: 1.4 }}>
                   ※ 불릿은 데미지에 포함되지 않습니다.
-                </Typography>
-              )}
-
-              {selectedSkill && COMBO_COST_SKILLS.has(selectedSkill.id) && (
-                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 0.25, lineHeight: 1.4 }}>
-                  ※ 이 스킬은 {COMBO_COST_SKILLS.get(selectedSkill.id)} 콤보를 소모하여 발동하는 스킬입니다. 콤보 설정을 확인해주세요.
                 </Typography>
               )}
 
