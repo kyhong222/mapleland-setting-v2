@@ -455,7 +455,7 @@ export function basicAttackMotion(jobId: JobId): MotionRule | undefined {
   return jobId === 'aran' ? { kind: 'swing' } : undefined
 }
 
-/** 아란 스윙 연계 — 기본 공격 뒤에 이어지는 스킬. main이 마지막 타(항목 레벨), sub는 그 앞(보조 레벨) */
+/** 아란 스윙 연계 — 기본 공격 뒤에 이어지는 스킬. main이 마지막 타(항목 레벨), sub는 그 앞(선행 조건이라 마스터 고정) */
 export interface SwingCombo {
   mainId: number
   subId: number | null

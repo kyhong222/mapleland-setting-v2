@@ -76,6 +76,8 @@ console.log('아란 연계')
 const ctxAran: SpeedContext = { weaponSpeedStep: 6, boosterSteps: 0, castBoostSteps: 0, windBoostSteps: 0, skillLevel: 1, kind: 'physical', weaponType: 'polearm' }
 check([...SWING_COMBOS.keys()].every((id) => attackIntervalMs(id, ctxAran) === null), '연계는 DPM 미산출')
 check(mainSkillId(2) === 21000002 && mainSkillId(3) === 21100001 && SWING_COMBOS.get(3)?.subId === 21000002, '아이콘·레벨은 마지막 타 기준')
+const double = findSkillById(21000002)!
+check(findSkillById(21100001)?.requiredSkillLevels?.['21000002'] === double.masterLevel, `트리플 스윙 선행 = 더블 스윙 마스터(${double.masterLevel}) → 연계의 더블 스윙은 마스터 고정`)
 const cast = (skillId: number, attackCount: number, skillPercent: number) =>
   computeCast({ ...base, weaponType: 'polearm', skillId, attackCount, skillPercent })!
 const swingBasic = computeCast({ ...base, weaponType: 'polearm', motion: basicAttackMotion('aran') })!
