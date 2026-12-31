@@ -1060,7 +1060,7 @@ export default function NhitPanel() {
                   {result.dpm != null ? (
                     <>
                       <Row label="DPM" value={Math.round(result.dpm).toLocaleString()} strong />
-                      <Row label={SWING_COMBOS.has(selectedSkill?.id ?? 0) ? '분당 연계횟수' : '분당 공격횟수'} value={`${result.apm}회`} />
+                      <Row label="분당 공격횟수" value={`${result.apm}회`} />
                       {result.isBoss && result.killSec != null && <Row label="처치 소요(참고)" value={`${result.killSec.toFixed(1)}초`} />}
                     </>
                   ) : (
