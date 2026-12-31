@@ -15,7 +15,7 @@ import { JOBS } from '../domain/jobs'
 import type { JobId } from '../domain/jobs'
 import type { BaseStats, StatId } from '../domain/stats'
 import { STAT_BASE, STAT_IDS, totalAP, minLevelForClass, maxLevelForOrder, statDefaults, statMinimums } from '../domain/stats'
-import { defaultBuffLevel, effectiveMasterLevel } from '../domain/buff'
+import { defaultBuffLevel, effectiveMasterLevel, STACKS_MAX, STACKS_MIN } from '../domain/buff'
 import { baseLevelOf } from '../domain/resource'
 import { getBuff, pinnedBy } from '../data/buff'
 import type { EquipInstance } from './equipInstance'
@@ -439,7 +439,7 @@ export const useBuildStore = create<BuildState>()(
           return { masteryOff: next }
         }),
       setCharge: (patch) => set((s) => ({ charge: { ...(s.charge ?? DEFAULT_CHARGE), ...patch } })),
-      setBuffStacks: (key, n) => set((s) => ({ buffStacks: { ...(s.buffStacks ?? {}), [key]: Math.max(0, Math.floor(n) || 0) } })),
+      setBuffStacks: (key, n) => set((s) => ({ buffStacks: { ...(s.buffStacks ?? {}), [key]: Math.max(STACKS_MIN, Math.min(STACKS_MAX, Math.floor(n) || STACKS_MIN)) } })),
       setBaseResources: (patch) =>
         set((s) => ({
           baseHp: patch.hp === undefined ? s.baseHp : patch.hp,
