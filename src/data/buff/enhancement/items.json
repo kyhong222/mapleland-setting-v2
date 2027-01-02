@@ -126,6 +126,18 @@
     "icon": "/buff-icons/2022108.png"
   },
   {
+    "id": "2022449",
+    "type": "item",
+    "name": "핑크빈 원정대의 승리",
+    "effects": {
+      "pad": 35,
+      "mad": 45,
+      "pdef": 250,
+      "mdef": 250
+    },
+    "icon": "/buff-icons/2022449.png"
+  },
+  {
     "id": "2002003",
     "type": "item",
     "name": "현자의 물약",
